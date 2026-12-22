@@ -27,8 +27,11 @@
     <XAxis dataKey="day" tickLine={false} minTickGap={16} />
     <YAxis axisLine={false} tickLine={false} width={40} />
     <Tooltip />
-    <Bar dataKey="orders" name="Orders" fill="#1f63d0" radius={[4, 4, 0, 0]} hide={kind !== 'bars'} />
-    <Line dataKey="orders" name="Orders" stroke="#1f63d0" strokeWidth={2} dot={false} hide={kind !== 'line'} />
+    {#if kind === 'bars'}
+      <Bar dataKey="orders" name="Orders" fill="#1f63d0" radius={[4, 4, 0, 0]} />
+    {:else}
+      <Line dataKey="orders" name="Orders" stroke="#1f63d0" strokeWidth={2} dot={false} />
+    {/if}
   </ComposedChart>
 </ResponsiveContainer>
 
