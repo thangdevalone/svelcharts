@@ -1,8 +1,12 @@
 <script lang="ts">
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
+  import Bars from '#lib/examples/Bars.svelte';
+  import Bubbles from '#lib/examples/Bubbles.svelte';
+  import Composed from '#lib/examples/Composed.svelte';
   import CustomTooltip from '#lib/examples/CustomTooltip.svelte';
   import Dark from '#lib/examples/Dark.svelte';
+  import StackedAreas from '#lib/examples/StackedAreas.svelte';
   import { github, npm } from '#lib/links.js';
   import First from '#lib/examples/First.svelte';
   import Simple from '#lib/examples/Simple.svelte';
@@ -32,8 +36,8 @@
         <a class="button" href="/examples/">See examples</a>
       </p>
       <p class="status">
-        Early release, version {data.version}: <strong>LineChart</strong> is ready, other charts follow. See the
-        <a href="/docs/roadmap/">roadmap</a>.
+        Early release, version {data.version}: lines, bars, areas, scatter and combined charts are ready. Pie and radar
+        charts are on the <a href="/docs/roadmap/">roadmap</a>.
       </p>
     </div>
     <div class="demo"><Simple /></div>
@@ -45,6 +49,17 @@
     <div class="split">
       <Code {...data.first} label="Source of the chart" />
       <div class="panel"><First /></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lines, bars, areas, points</h2>
+    <p>And any mixture of them in one chart. <a href="/examples/">See all examples with their code</a></p>
+    <div class="gallery">
+      <div class="panel"><Bars /></div>
+      <div class="panel"><StackedAreas /></div>
+      <div class="panel"><Composed /></div>
+      <div class="panel"><Bubbles /></div>
     </div>
   </section>
 
@@ -71,7 +86,7 @@
     <dl>
       <div>
         <dt>The same picture as Recharts</dt>
-        <dd>Every change is compared with Recharts 3.11.3: 46 line charts, drawn by both, equal to 0.01 pixels.</dd>
+        <dd>Every change is compared with Recharts 3.11.3: 160 charts, drawn by both, equal to 0.01 pixels.</dd>
       </div>
       <div>
         <dt>Charts in the HTML</dt>
@@ -81,7 +96,7 @@
       </div>
       <div>
         <dt>Room for a lot of data</dt>
-        <dd>10,000 points appear about ten times as fast as in Recharts, in a bundle a little over half the size.</dd>
+        <dd>10,000 points appear about ten times as fast as in Recharts, in a bundle 40% smaller.</dd>
       </div>
       <div>
         <dt>Works without a mouse</dt>
@@ -89,8 +104,8 @@
       </div>
     </dl>
     <p class="note">
-      Measured with production builds in Chrome 159 on a desktop: main thread time to show the chart 46 and 491 ms, gzip
-      size 66.5 and 117.7 KB without the framework.
+      Measured with production builds in Chrome 159 on a desktop: main thread time to show the chart 44 and 503 ms, gzip
+      size 69.8 and 117.7 KB without the framework.
       <a href="https://github.com/thangdevalone/svelcharts/tree/main/packages/parity/bench">Run it yourself</a>
     </p>
   </section>
@@ -110,7 +125,7 @@
     <h2>Documentation</h2>
     <ul class="links">
       <li><a href="/docs/">Get started</a>Install it and draw the first chart</li>
-      <li><a href="/docs/axes/">Guides</a>Axes, tooltip, legend, styling, animation, events</li>
+      <li><a href="/docs/axes/">Guides</a>Every kind of chart, axes, tooltip, styling, events</li>
       <li><a href="/docs/ssr/">Server rendering</a>Use it with SvelteKit</li>
       <li><a href="/docs/migrate/">Migrate from Recharts</a>What to change, side by side</li>
       <li><a href="/docs/api/">API reference</a>Every component, prop and type</li>
@@ -153,7 +168,8 @@
     align-self: start;
     margin-top: 1rem;
   }
-  .split {
+  .split,
+  .gallery {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
@@ -192,6 +208,7 @@
   @media (max-width: 860px) {
     .hero,
     .split,
+    .gallery,
     dl {
       grid-template-columns: minmax(0, 1fr);
     }

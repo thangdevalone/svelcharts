@@ -11,6 +11,7 @@ import type {
   DataKey,
   ScaleType,
 } from '../core/util/types.js';
+import type { LabelProp } from '../component/Label.svelte';
 import type { TextProps } from '../component/Text.svelte';
 import type { SvgProps } from '../types.js';
 
@@ -77,7 +78,10 @@ export interface CartesianAxisProps extends Omit<
   allowDataOverflow?: boolean;
   /** Lets hidden series count towards the domain. */
   includeHidden?: boolean;
+  /** Title of the axis: text, attributes of a `<Label>`, or a snippet. */
+  label?: LabelProp;
   zIndex?: number;
+  children?: Snippet;
 }
 
 export type { AxisId };

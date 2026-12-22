@@ -1,0 +1,61 @@
+import { getContext, setContext } from 'svelte';
+import type { AxisId } from '../core/state/cartesianAxisSlice.js';
+import type { ErrorBarDirection } from '../core/cartesian/ErrorBar.js';
+import type { CartesianViewBoxRequired, TrapezoidViewBox } from '../core/util/types.js';
+import type { ItemClipArea } from '../state/clip.js';
+
+const BOX = Symbol('svelcharts.labelBox');
+const SERIES = Symbol('svelcharts.series');
+
+export const toTrapezoid = ({ x, y, width, height }: CartesianViewBoxRequired): TrapezoidViewBox => ({
+  x,
+  y,
+  width,
+  height,
+  upperWidth: width,
+  lowerWidth: width,
+});
+
+/** Tells the labels inside of a component what they belong to. Without a box they are not drawn. */
+export const setLabelBox = (box: () => CartesianViewBoxRequired | undefined) => setContext(BOX, box);
+/** `undefined` when nothing but the chart is around the label. */
+export const getLabelBox = () => getContext<(() => CartesianViewBoxRequired | undefined) | undefined>(BOX);
+
+/** One label of a LabelList. */
+export interface LabelEntry {
+  value: unknown;
+  payload: unknown;
+  viewBox: CartesianViewBoxRequired;
+  parentViewBox?: CartesianViewBoxRequired;
+  fill?: string;
+  index: number;
+}
+
+export interface ErrorPoint {
+  x: number | null | undefined;
+  y: number | null | undefined;
+  value?: unknown;
+  payload?: unknown;
+}
+
+/** What a series offers to the parts inside of it. */
+export interface SeriesContext {
+  readonly name: string;
+  readonly id: string;
+  readonly xAxisId: AxisId;
+  readonly yAxisId: AxisId;
+  /** `undefined` while the shapes move: labels appear when they have arrived. */
+  labels: () => readonly LabelEntry[] | undefined;
+  clip: () => { area: ItemClipArea; path: string } | undefined;
+  /** Absent for series that cannot have error bars. */
+  errorPoints?: (direction: ErrorBarDirection) => readonly ErrorPoint[] | undefined;
+  /** From the corner of a shape to its middle. */
+  errorOffset?: () => number;
+}
+
+export const setSeries = (series: SeriesContext) => setContext(SERIES, series);
+export function getSeries(component: string): SeriesContext {
+  const series = getContext<SeriesContext | undefined>(SERIES);
+  if (!series) throw new Error(`<${component}> has to be placed inside a series, for example <Bar>.`);
+  return series;
+}

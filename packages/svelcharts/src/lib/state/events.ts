@@ -79,7 +79,7 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
   const step = (key: string) => {
     const { index } = tooltip.keyboard;
     const current = index != null && tooltip.isReachable(Number(index)) ? Number(index) : undefined;
-    const count = chart.tooltipAxis.tooltipTicks?.length || chart.tooltipAxis.displayedData.length;
+    const count = tooltip.pointCount;
 
     if (key === 'Enter') {
       if (current !== undefined) tooltip.setKeyboard(!tooltip.keyboard.active, String(current));
@@ -127,7 +127,7 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
       onmouseup: forward('onmouseup'),
       onfocusin: () => {
         if (!chart.props.accessibilityLayer || tooltip.keyboard.active || tooltip.keyboard.index != null) return;
-        if (chart.displayedData.length > 0) tooltip.setKeyboard(true, '0');
+        if (tooltip.pointCount > 0) tooltip.setKeyboard(true, '0');
       },
       onfocusout: () => {
         if (tooltip.keyboard.active) tooltip.keyboard = { ...tooltip.keyboard, active: false };

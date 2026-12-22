@@ -6,6 +6,43 @@ const usage: Record<string, string> = {
   LineChart: `<LineChart {data} width={560} height={260} title="Orders per day">
   <Line dataKey="orders" />
 </LineChart>`,
+  BarChart: `<BarChart {data} width={560} height={260} barCategoryGap="20%">
+  <XAxis dataKey="day" />
+  <Bar dataKey="orders" fill="#1f63d0" />
+</BarChart>`,
+  AreaChart: `<AreaChart {data} width={560} height={260}>
+  <XAxis dataKey="day" />
+  <Area dataKey="orders" />
+</AreaChart>`,
+  ScatterChart: `<ScatterChart width={560} height={260}>
+  <XAxis type="number" dataKey="area" />
+  <YAxis type="number" dataKey="price" />
+  <Scatter data={houses} fill="#1f63d0" />
+</ScatterChart>`,
+  ComposedChart: `<ComposedChart {data} width={560} height={260}>
+  <XAxis dataKey="month" />
+  <Bar dataKey="orders" fill="#8fb4ee" />
+  <Line dataKey="returns" />
+</ComposedChart>`,
+  Bar: `<Bar dataKey="orders" fill="#1f63d0" radius={[4, 4, 0, 0]} />`,
+  BarStack: `<BarStack radius={6}>
+  <Bar dataKey="done" fill="#0f766e" />
+  <Bar dataKey="open" fill="#8a94a8" />
+</BarStack>`,
+  Area: `<Area dataKey="orders" type="monotone" stroke="#1f63d0" fill="#1f63d0" />`,
+  Scatter: `<Scatter data={houses} name="Houses" fill="#1f63d0" shape="diamond" />`,
+  ZAxis: `<ZAxis dataKey="age" range={[60, 400]} />`,
+  ReferenceLine: `<ReferenceLine y={10} stroke="red" strokeDasharray="4 4" label="Limit" />`,
+  ReferenceArea: `<ReferenceArea x1="Mar" x2="May" fill="gold" label="Sale" />`,
+  ReferenceDot: `<ReferenceDot x="Apr" y={148} r={6} fill="red" />`,
+  ErrorBar: `<Bar dataKey="mean">
+  <ErrorBar dataKey="error" />
+</Bar>`,
+  Label: `<YAxis><Label value="Growth" angle={-90} position="insideLeft" /></YAxis>`,
+  LabelList: `<Bar dataKey="value">
+  <LabelList dataKey="name" position="top" />
+</Bar>`,
+  Rectangle: `<Rectangle x={10} y={10} width={80} height={40} radius={6} fill="#1f63d0" />`,
   ResponsiveContainer: `<ResponsiveContainer width="100%" height={300}>
   <LineChart {data}>…</LineChart>
 </ResponsiveContainer>`,
@@ -24,6 +61,20 @@ const usage: Record<string, string> = {
   Surface: `<Surface width={100} height={100}>…</Surface>`,
 };
 const guides: Record<string, string> = {
+  BarChart: 'bars',
+  Bar: 'bars',
+  BarStack: 'bars',
+  AreaChart: 'areas',
+  Area: 'areas',
+  ScatterChart: 'scatter',
+  Scatter: 'scatter',
+  ZAxis: 'scatter',
+  ReferenceLine: 'labels',
+  ReferenceArea: 'labels',
+  ReferenceDot: 'labels',
+  ErrorBar: 'labels',
+  Label: 'labels',
+  LabelList: 'labels',
   LineChart: 'events',
   ResponsiveContainer: 'sizing',
   Line: 'lines',

@@ -1,5 +1,11 @@
 # svelcharts
 
+## 0.1.0
+
+### Minor Changes
+
+- New charts: `BarChart`, `AreaChart`, `ScatterChart` and `ComposedChart`, with `Bar`, `BarStack`, `Area`, `Scatter` and `ZAxis`. New parts for all of them: `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea`, `ReferenceDot`, `ErrorBar` and `Rectangle`. Axes take a `label` as their title.
+
 ## 0.0.2
 
 ### Patch Changes

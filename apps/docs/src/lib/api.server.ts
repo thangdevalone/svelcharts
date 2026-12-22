@@ -42,6 +42,11 @@ const constants: Record<string, string> = {
   'DefaultZIndexes.axis': '500',
   'DefaultZIndexes.grid': '-100',
   'DefaultZIndexes.line': '400',
+  'DefaultZIndexes.area': '100',
+  'DefaultZIndexes.bar': '300',
+  'DefaultZIndexes.scatter': '600',
+  'DefaultZIndexes.label': '2000',
+  'implicitZAxis.range as [number, number]': '[64, 64]',
 };
 
 // The files of the components come first: some names exist in core/ too, with another meaning.
@@ -163,16 +168,32 @@ const elementNames: Record<string, string> = {
 };
 
 export const components: Array<[name: string, summary: string]> = [
-  ['LineChart', 'The chart itself. Holds the data and draws the parts placed inside it.'],
+  ['LineChart', 'A chart for lines.'],
+  ['BarChart', 'A chart for bars. The tooltip can show a whole category or a single bar.'],
+  ['AreaChart', 'A chart for areas.'],
+  ['ScatterChart', 'A chart for points by two or three values.'],
+  ['ComposedChart', 'A chart for any mixture of lines, bars, areas and points.'],
   ['ResponsiveContainer', 'Gives the chart inside it the size of its surroundings.'],
-  ['Line', 'One series. Use as many as you like.'],
+  ['Line', 'One line. Use as many as you like.'],
+  ['Bar', 'One series of bars.'],
+  ['BarStack', 'Stacks the bars inside, and rounds the corners of the stack.'],
+  ['Area', 'One area.'],
+  ['Scatter', 'One group of points.'],
   ['XAxis', 'The horizontal axis. Without one there are no labels, and the scale still works.'],
   ['YAxis', 'The vertical axis. Give several of them ids to use different scales in one chart.'],
+  ['ZAxis', 'Gives the points of a Scatter a size.'],
   ['CartesianGrid', 'Lines behind the chart, at the ticks of the axes.'],
   ['Tooltip', 'Shows the values at the pointer, or at the point chosen with the arrow keys.'],
   ['Legend', 'Names the series.'],
+  ['ReferenceLine', 'A line at a fixed value.'],
+  ['ReferenceArea', 'Marks a part of the chart.'],
+  ['ReferenceDot', 'Marks a point of the chart.'],
+  ['ErrorBar', 'Shows the error of the values. Goes inside a Line, Bar or Scatter.'],
+  ['Label', 'Text at a named position of the chart, or of the component around it.'],
+  ['LabelList', 'Writes a label next to every shape of a series.'],
   ['Text', 'SVG text with line breaks, rotation and an ellipsis.'],
   ['Curve', 'A path through a list of points.'],
+  ['Rectangle', 'A rectangle, with rounded corners if you like.'],
   ['Symbols', 'Circle, cross, diamond, square, star, triangle and wye.'],
   ['Dot', 'A circle.'],
   ['Cross', 'Two lines that cross.'],
@@ -196,13 +217,15 @@ export function readTypes(): TypeApi[] {
     .map((name) => ({ name, source: typeSources.get(name)! }));
 }
 
+const isChart = (name: string) => name.endsWith('Chart');
+
 export function readApi(): ComponentApi[] {
   return components.map(([name, summary]) => {
     const props = new Map<string, Omit<Prop, 'defaultValue'>>();
-    const interfaceName = name === 'LineChart' ? 'CartesianChartProps' : `${name}Props`;
+    const interfaceName = isChart(name) ? 'CartesianChartProps' : `${name}Props`;
     const passesOn = collect(interfaceName, new Set(['ref', 'svgRef']), props);
     if (props.size === 0 && !passesOn) throw new Error(`No props found for ${name}`);
-    const own = defaults.get(name === 'LineChart' ? 'CartesianChart' : name);
+    const own = defaults.get(isChart(name) ? 'CartesianChart' : name);
     return {
       name,
       summary,

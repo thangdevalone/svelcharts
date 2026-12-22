@@ -49,6 +49,7 @@
   }));
   const axis = $derived(chart.axis('yAxis', yAxisId));
 
+  let labelElement = $state<SVGTextElement | null>(null);
   const autoSize = new AutoSize(chart);
   function measure(labels: SVGGElement) {
     if (width !== 'auto') return;
@@ -56,7 +57,7 @@
       axisKey('yAxis', yAxisId),
       getCalculatedYAxisWidth({
         ticks: labels.getElementsByClassName('recharts-cartesian-axis-tick-value'),
-        label: undefined,
+        label: labelElement,
         labelGapWithTick: 5,
         tickSize: others.tickSize ?? 6,
         tickMargin: others.tickMargin ?? 2,
@@ -72,5 +73,6 @@
   owner={entry.id}
   {zIndex}
   tickTextProps={{ width: width === 'auto' ? undefined : width }}
+  bind:labelElement
   onlabels={measure}
 />

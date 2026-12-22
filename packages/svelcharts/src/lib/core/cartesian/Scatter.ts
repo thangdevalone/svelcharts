@@ -1,5 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/Scatter.tsx (the parts that need no React)
 
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import { withEntryFillColor } from '../fill/fillDefinitions.js';
 import type { ReactElement } from '../platform.js';
 import { type BaseAxisWithScale, type ZAxisWithScale, implicitZAxis } from '../state/selectors/axisSelectors.js';
@@ -8,8 +9,8 @@ import type { TooltipPayload, TooltipPayloadEntry } from '../state/tooltipSlice.
 import type { ScatterSettings } from '../state/types/ScatterSettings.js';
 import { type UnthemedColors, hasOwnColors } from '../theme/dataEntryStyles.js';
 import { getCateCoordinateOfLine, getValueByDataKey } from '../util/ChartUtils.js';
-import { isNan, isNullish } from '../util/DataUtils.js';
-import type { Coordinate, LayoutType, TickItem } from '../util/types.js';
+import { interpolate, isNan, isNullish } from '../util/DataUtils.js';
+import type { CartesianLayout, Coordinate, LayoutType, TickItem } from '../util/types.js';
 
 /**
  * @public
@@ -230,3 +231,28 @@ export function computeScatterPoints({
     );
   });
 }
+
+export const defaultScatterAnimateItems: AnimationInterpolateFn<ScatterPointItem, CartesianLayout> = (
+  items,
+  animationElapsedTime,
+) => {
+  if (items == null) return [];
+  if (animationElapsedTime === 1) {
+    return items.flatMap((item) => (item.status === 'removed' ? [] : [item.next]));
+  }
+  return items.flatMap((item) => {
+    if (item.status === 'removed') return [];
+    if (item.status === 'matched') {
+      return [
+        {
+          ...item.next,
+          cx: item.next.cx == null ? undefined : interpolate(item.prev.cx, item.next.cx, animationElapsedTime),
+          cy: item.next.cy == null ? undefined : interpolate(item.prev.cy, item.next.cy, animationElapsedTime),
+          size: interpolate(item.prev.size, item.next.size, animationElapsedTime),
+        },
+      ];
+    }
+    // added
+    return [{ ...item.next, size: interpolate(0, item.next.size, animationElapsedTime) }];
+  });
+};

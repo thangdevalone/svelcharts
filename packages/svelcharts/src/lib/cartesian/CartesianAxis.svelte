@@ -5,6 +5,8 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Label, { toLabelProps } from '../component/Label.svelte';
+  import { setLabelBox } from '../component/labelContext.js';
   import Text, { type TextProps } from '../component/Text.svelte';
   import { getTickLineCoord, getTickTextAnchor, getTickVerticalAnchor } from '../core/cartesian/CartesianAxis.js';
   import { isValidTextAnchor } from '../core/component/Text.js';
@@ -26,6 +28,7 @@
     zIndex: number;
     /** Passed to the text of every tick. */
     tickTextProps?: TextProps;
+    labelElement?: SVGTextElement | null;
     /** Called with the labels after they were drawn. */
     onlabels?: (labels: SVGGElement) => void;
   }
@@ -48,6 +51,9 @@
     class: className,
     style,
     hide = false,
+    label,
+    labelElement = $bindable(null),
+    children,
     ...others
   }: Props = $props();
 
@@ -64,6 +70,9 @@
       : getYAxisSize(chart.offset, axis.settings as YAxisSettings),
   );
   const isShown = $derived(!hide && size.width > 0 && size.height > 0);
+
+  setLabelBox(() => (isShown ? { ...axis.position, width: size.width, height: size.height } : undefined));
+  const labelProps = $derived(toLabelProps(label));
 
   const own = $derived(svgPropertiesNoEvents(others) as Record<string, unknown>);
   const strokes = $derived({ stroke, strokeWidth, strokeOpacity, strokeDasharray });
@@ -153,6 +162,9 @@
     return handlers;
   }
 </script>
+
+{#if labelProps}<Label {...labelProps} bind:ref={labelElement} />{/if}
+{@render children?.()}
 
 {#snippet lines()}
   {#if isShown}

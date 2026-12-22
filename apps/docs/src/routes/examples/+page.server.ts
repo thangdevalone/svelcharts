@@ -2,6 +2,14 @@ import { exampleSource } from '#lib/server.js';
 
 const examples = [
   ['Simple', 'Two lines', 'One Line for each series. The legend and the tooltip pick them up.'],
+  ['Bars', 'Grouped bars', 'Several bars for every category.'],
+  ['StackedBars', 'Stacked bars', 'Horizontal, with rounded ends of the stack.'],
+  ['StackedAreas', 'Stacked areas', 'As numbers or as shares of the whole.'],
+  ['Composed', 'Bars and a line', 'Two axes, and a line that marks a limit.'],
+  ['Bubbles', 'Bubbles', 'Three values for every point.'],
+  ['BarColors', 'Colours from the data', 'A fill in the data entry colours its bar.'],
+  ['RangeArea', 'A range', 'The value is a list of two numbers.'],
+  ['ErrorBars', 'Error bars', 'With titles at the axes.'],
   ['LiveData', 'Data that changes', 'Assign new data. The line moves from where it is.'],
   ['CustomTooltip', 'Your own tooltip', 'The content snippet receives the active values.'],
   ['LegendToggle', 'Hide and show lines', 'With checkboxes, or a click on the legend.'],

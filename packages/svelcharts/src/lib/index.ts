@@ -1,14 +1,43 @@
 export { default as LineChart, type LineChartProps } from './chart/LineChart.svelte';
+export { default as AreaChart, type AreaChartProps } from './chart/AreaChart.svelte';
+export { default as BarChart, type BarChartProps } from './chart/BarChart.svelte';
+export { default as ComposedChart, type ComposedChartProps } from './chart/ComposedChart.svelte';
+export { default as ScatterChart, type ScatterChartProps } from './chart/ScatterChart.svelte';
 export type { CartesianChartProps } from './chart/CartesianChart.svelte';
 
+export { default as Area, type AreaPointItem, type AreaProps } from './cartesian/Area.svelte';
+export {
+  default as Bar,
+  type BarProps,
+  type BarRectangleItem,
+  type BarShape,
+  type BarShapeProps,
+} from './cartesian/Bar.svelte';
+export { default as BarStack, type BarStackProps } from './cartesian/BarStack.svelte';
 export {
   default as CartesianGrid,
   type CartesianGridProps,
   type GridLineProps,
 } from './cartesian/CartesianGrid.svelte';
 export { default as Line, type LineDotProps, type LineProps } from './cartesian/Line.svelte';
+export { default as ErrorBar, type ErrorBarProps } from './cartesian/ErrorBar.svelte';
+export {
+  default as Scatter,
+  type ScatterPointItem,
+  type ScatterProps,
+  type ScatterShape,
+  type ScatterShapeProps,
+} from './cartesian/Scatter.svelte';
+export { default as ReferenceArea, type ReferenceAreaProps } from './cartesian/ReferenceArea.svelte';
+export { default as ReferenceDot, type ReferenceDotProps } from './cartesian/ReferenceDot.svelte';
+export {
+  default as ReferenceLine,
+  type ReferenceLineProps,
+  type ReferenceLineSegment,
+} from './cartesian/ReferenceLine.svelte';
 export { default as XAxis, type XAxisProps } from './cartesian/XAxis.svelte';
 export { default as YAxis, type YAxisProps } from './cartesian/YAxis.svelte';
+export { default as ZAxis, type ZAxisProps } from './cartesian/ZAxis.svelte';
 export type { AxisTickContentProps } from './cartesian/axisTypes.js';
 
 export {
@@ -20,6 +49,14 @@ export {
   default as DefaultTooltipContent,
   type DefaultTooltipContentProps,
 } from './component/DefaultTooltipContent.svelte';
+export {
+  default as Label,
+  type LabelContentProps,
+  type LabelPosition,
+  type LabelProp,
+  type LabelProps,
+} from './component/Label.svelte';
+export { default as LabelList, type LabelListProp, type LabelListProps } from './component/LabelList.svelte';
 export { default as Legend, type LegendProps } from './component/Legend.svelte';
 export { default as ResponsiveContainer, type ResponsiveContainerProps } from './component/ResponsiveContainer.svelte';
 export { default as Text, type TextProps } from './component/Text.svelte';
@@ -36,10 +73,12 @@ export { default as Surface, type SurfaceProps } from './container/Surface.svelt
 export { default as Cross, type CrossProps } from './shape/Cross.svelte';
 export { default as Curve, type CurveProps, type CurveType } from './shape/Curve.svelte';
 export { default as Dot, type DotProps } from './shape/Dot.svelte';
+export { default as Rectangle, type RectangleProps, type RectRadius } from './shape/Rectangle.svelte';
 export { default as Symbols, type SymbolsProps, type SymbolType } from './shape/Symbols.svelte';
 
 export { registerScale } from './core/util/scale/registry.js';
 export { matchAppend, matchByDataKey, matchByIndex } from './core/animation/matchBy.js';
+export type { ItemEventHandler } from './state/itemEvents.js';
 export type { ChartEventHandler, MouseHandlerDataParam } from './state/events.js';
 export type { TooltipIndex, TooltipPayload, TooltipPayloadEntry } from './core/state/tooltipSlice.js';
 export type { CartesianViewBox, SvgProps } from './types.js';

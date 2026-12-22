@@ -3,6 +3,7 @@
 
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
+  import type { LabelListProp } from '../component/LabelList.svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
   import type { AnimationInterpolateFn } from '../core/animation/AnimatedItems.js';
   import type { AnimationMatchByProp } from '../core/animation/matchBy.js';
@@ -59,12 +60,16 @@
     /** Which old point becomes which new one when the data changes. */
     animationMatchBy?: AnimationMatchByProp<LinePointItem>;
     animationInterpolateFn?: AnimationInterpolateFn<LinePointItem, CartesianLayout>;
+    /** `true` writes the value next to each point. More options: `<LabelList>`. */
+    label?: LabelListProp;
     zIndex?: number;
     children?: Snippet;
   }
 </script>
 
 <script lang="ts">
+  import { setSeries } from '../component/labelContext.js';
+  import LabelList, { toLabelListProps } from '../component/LabelList.svelte';
   import { ItemsAnimation } from '../animation/ItemsAnimation.svelte.js';
   import { matchByIndex } from '../core/animation/matchBy.js';
   import { computeLinePoints, defaultLineAnimateItems } from '../core/cartesian/Line.js';
@@ -79,6 +84,7 @@
   import { isClipDot } from '../core/util/ReactUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import Curve from '../shape/Curve.svelte';
+  import { getItemClip } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { useItem, useView } from '../state/register.svelte.js';
@@ -113,6 +119,7 @@
     animationInterpolateFn = defaultLineAnimateItems,
     onAnimationStart,
     onAnimationEnd,
+    label = false,
     zIndex = DefaultZIndexes.line,
     class: className,
     children,
@@ -212,22 +219,16 @@
 
   const clipId = $derived(`${item.id}-clip`);
   const clips = $derived.by(() => {
-    const [clipX, clipY] = [x.settings.allowDataOverflow, y.settings.allowDataOverflow];
-    if (!clipX && !clipY) return undefined;
+    const line = getItemClip(chart, x, y);
+    if (!line) return undefined;
     const { x: left, y: top, width, height } = chart.plotArea;
-    const [x0, x1] = clipX ? sorted(x.range) : [left - width / 2, left + width * 1.5];
-    const [y0, y1] = clipY ? sorted(y.range) : [top - height / 2, top + height * 1.5];
     const { r, strokeWidth: dotStroke } = getRadiusAndStrokeWidthFromDot(dot as DotType);
     const margin = (r * 2 + dotStroke) / 2;
     return {
-      line: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 },
+      line,
       dots: { x: left - margin, y: top - margin, width: width + 2 * margin, height: height + 2 * margin },
     };
   });
-  const sorted = (range: readonly [number, number] | undefined): [number, number] => {
-    const [a, b] = range ?? [0, 0];
-    return a < b ? [a, b] : [b, a];
-  };
   const lineClip = $derived(clips && `url(#${clipId})`);
   const dotsClip = $derived(clips && (isClipDot(dot as DotType) ? lineClip : `url(#${clipId}-dots)`));
 
@@ -242,16 +243,45 @@
         : points.find(({ payload }) => activeDataPoints.includes(payload));
     return point && point.x != null && point.y != null ? { ...point, index: Number(index) } : undefined;
   });
+  setSeries({
+    name: 'Line',
+    get id() {
+      return String(userId ?? item.id);
+    },
+    get xAxisId() {
+      return xAxisId;
+    },
+    get yAxisId() {
+      return yAxisId;
+    },
+    labels: () =>
+      hide || animation.isAnimating
+        ? undefined
+        : points?.map((point, index) => ({
+            value: point.value,
+            payload: point.payload,
+            viewBox: { x: point.x ?? 0, y: point.y ?? 0, width: 0, height: 0 },
+            index,
+          })),
+    clip: () => clips && { area: clips.line, path: lineClip! },
+    errorPoints: () => points,
+  });
+  const labelProps = $derived(toLabelListProps(label));
 </script>
 
-<g {...{ [MARKER]: item.id }}>{@render children?.()}</g>
+<g {...{ [MARKER]: item.id }}>
+  {#if labelProps}<LabelList {...labelProps} />{/if}
+  {@render children?.()}
+</g>
 
 {#snippet line()}
   {#if !hide && points}
     <g class={['recharts-layer recharts-line', className]}>
       {#if clips}
         <defs>
-          <clipPath id={clipId}><rect {...clips.line} /></clipPath>
+          <clipPath id={clipId}>
+            <rect x={clips.line.x} y={clips.line.y} width={clips.line.width} height={clips.line.height} />
+          </clipPath>
           <clipPath id="{clipId}-dots"><rect {...clips.dots} /></clipPath>
         </defs>
       {/if}

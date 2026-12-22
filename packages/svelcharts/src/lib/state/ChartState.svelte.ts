@@ -1,16 +1,19 @@
 import sortBy from 'es-toolkit/compat/sortBy';
 import { createContext } from 'svelte';
+import type { BaseValue } from '../core/cartesian/Area.js';
 import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
+import type { ReferenceSettings } from '../cartesian/reference.js';
 import { legendDefaults } from '../component/legendDefaults.js';
 import type { AxisId, XAxisSettings, YAxisSettings } from '../core/state/cartesianAxisSlice.js';
 import type { ChartData, ChartDataState } from '../core/state/chartDataSlice.js';
+import type { ErrorBarsSettings, ErrorBarsState } from '../core/state/errorBarSlice.js';
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
 import type { LegendSettings } from '../core/state/legendSlice.js';
 import { combineChartOffsetInternal } from '../core/state/selectors/combiners/cartesianLayout.js';
 import type { CSSProperties } from '../core/platform.js';
 import { getBandSizeOfAxis, isCategoricalAxis } from '../core/util/ChartUtils.js';
 import type { CartesianLayout, Margin, Size, StackOffsetType, TooltipEventType } from '../core/util/types.js';
-import { AxisPipeline, axisKey, type CartesianAxisKind } from './AxisPipeline.svelte.js';
+import { AxisPipeline, axisKey, type AxisKind } from './AxisPipeline.svelte.js';
 import { own, stable } from './reactivity.svelte.js';
 import { Registry } from './Registry.svelte.js';
 import { TooltipState } from './TooltipState.svelte.js';
@@ -24,6 +27,9 @@ export interface ResolvedChartProps {
   margin: Partial<Margin>;
   barCategoryGap: number | string;
   barGap: number | string;
+  baseValue: BaseValue | undefined;
+  barSize: number | string | undefined;
+  maxBarSize: number | undefined;
   stackOffset: StackOffsetType;
   reverseStackOrder: boolean;
   accessibilityLayer: boolean;
@@ -129,6 +135,19 @@ export class ChartState extends Registry {
   itemSettings: readonly GraphicalItemSettings[] = $derived(
     this.items.map((item) => item.settings as GraphicalItemSettings),
   );
+  /** By the id of the series they belong to. */
+  errorBars: ErrorBarsState = $derived.by(() => {
+    const bars: Record<string, ErrorBarsSettings[]> = {};
+    for (const { kind, settings } of this.extras) {
+      if (kind !== 'errorBar') continue;
+      const { itemId, ...bar } = settings as ErrorBarsSettings & { itemId: string };
+      (bars[itemId] ??= []).push(bar);
+    }
+    return bars;
+  });
+  references = $derived(
+    this.extras.filter((extra) => extra.kind === 'reference').map((extra) => extra.settings as ReferenceSettings),
+  );
   hasBar = $derived(this.items.some((item) => item.kind === 'bar'));
 
   /** The last axis declared with an id wins. */
@@ -176,7 +195,7 @@ export class ChartState extends Registry {
     height: this.offset.height,
   });
 
-  axis(kind: CartesianAxisKind, id: AxisId): AxisPipeline {
+  axis(kind: AxisKind, id: AxisId): AxisPipeline {
     const key = axisKey(kind, id);
     let pipeline = this.#axes.get(key);
     if (!pipeline) {

@@ -8,7 +8,7 @@ svelcharts follows Recharts 3.11.3. Components, props and defaults have the same
 
 ## Elements and render functions become snippets
 
-This applies to `content`, `dot`, `activeDot`, `tick` and `cursor`. A snippet receives the props that the function received.
+This applies to `content`, `dot`, `activeDot`, `shape`, `activeBar`, `label`, `tick` and `cursor`. A snippet receives the props that the function received.
 
 ```tsx
 // Recharts
@@ -39,6 +39,24 @@ The arguments are the same, except that you get the DOM event instead of a React
 <!-- svelcharts -->
 <LineChart class="sales" onclick={(state) => open(state.activeLabel)} />
 ```
+
+## Label takes its text as a prop
+
+```tsx
+// Recharts
+<XAxis>
+  <Label position="bottom">Month</Label>
+</XAxis>
+```
+
+```svelte
+<!-- svelcharts -->
+<XAxis><Label position="bottom" value="Month" /></XAxis>
+```
+
+## Cell is not there yet
+
+Put `fill` into the data instead, as in [this example](/docs/bars/#colours).
 
 ## Some scales have to be registered
 

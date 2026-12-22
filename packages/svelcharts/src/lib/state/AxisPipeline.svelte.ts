@@ -1,11 +1,11 @@
 import { BROWSER } from 'esm-env';
 import { getTicks } from '../core/cartesian/getTicks.js';
 import type { CSSProperties } from '../core/platform.js';
-import type { AxisId, XAxisSettings, YAxisSettings } from '../core/state/cartesianAxisSlice.js';
-import type { ErrorBarsState } from '../core/state/errorBarSlice.js';
+import type { AxisId, XAxisSettings, YAxisSettings, ZAxisSettings } from '../core/state/cartesianAxisSlice.js';
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
 import {
   combineAllAppliedValues,
+  combineAreasDomain,
   combineAxisDomain,
   combineAxisDomainWithNiceTicks,
   combineAxisTicks,
@@ -13,20 +13,25 @@ import {
   combineDisplayedData,
   combineDomainOfAllAppliedNumericalValuesIncludingErrorValues,
   combineDomainOfStackGroups,
+  combineDotsDomain,
   combineDuplicateDomain,
   combineGraphicalItemsData,
   combineGraphicalItemsSettings,
   combineGraphicalItemTicks,
+  combineLinesDomain,
   combineNiceTicks,
   combineNumericalDomain,
   combineNumericTicksDomain,
   combineStackGroups,
   combineStackOffsetTypeOfAxis,
   filterGraphicalNotStackedItems,
+  filterReferenceElements,
   getDomainDefinition,
   implicitXAxis,
   implicitYAxis,
+  implicitZAxis,
   itemAxisPredicate,
+  mergeDomains,
 } from '../core/state/selectors/axisSelectors.js';
 import {
   combineCalculatedPadding,
@@ -51,8 +56,10 @@ import type { ChartState } from './ChartState.svelte.js';
 import { stable } from './reactivity.svelte.js';
 
 export type CartesianAxisKind = 'xAxis' | 'yAxis';
+/** The z axis has a scale like the others, for the size of points, but no place in the chart. */
+export type AxisKind = CartesianAxisKind | 'zAxis';
 
-const noErrorBars: ErrorBarsState = {};
+const implicitAxes = { xAxis: implicitXAxis, yAxis: implicitYAxis, zAxis: implicitZAxis as never };
 
 const sameEntries = (a: readonly unknown[] | undefined, b: readonly unknown[] | undefined) =>
   a === b || (a != null && b != null && a.length === b.length && a.every((value, i) => Object.is(value, b[i])));
@@ -65,11 +72,14 @@ export class AxisPipeline {
   readonly kind: CartesianAxisKind;
   readonly id: AxisId;
   #chart: ChartState;
+  #isZ: boolean;
   #predicate: ReturnType<typeof itemAxisPredicate>;
 
-  constructor(chart: ChartState, kind: CartesianAxisKind, id: AxisId) {
+  constructor(chart: ChartState, kind: AxisKind, id: AxisId) {
     this.#chart = chart;
-    this.kind = kind;
+    this.#isZ = kind === 'zAxis';
+    // Only the parts about places in the chart differ for the z axis, and nothing asks it for those.
+    this.kind = kind as CartesianAxisKind;
     this.id = id;
     this.#predicate = itemAxisPredicate(kind, id);
   }
@@ -78,7 +88,7 @@ export class AxisPipeline {
   declared = $derived.by(() => this.#chart.axisSettings.get(axisKey(this.kind, this.id)));
 
   settings: XAxisSettings | YAxisSettings = $derived.by(
-    () => this.declared ?? { ...(this.kind === 'xAxis' ? implicitXAxis : implicitYAxis), id: this.id },
+    () => this.declared ?? { ...implicitAxes[this.kind as AxisKind], id: this.id },
   );
 
   items: readonly GraphicalItemSettings[] = $derived.by(
@@ -121,6 +131,27 @@ export class AxisPipeline {
     ),
   );
 
+  #referenceDomain = $derived.by(() => {
+    const { references } = this.#chart;
+    if (references.length === 0) return undefined;
+    const own = filterReferenceElements(references, this.kind, this.id);
+    const { kind } = this;
+    return mergeDomains(
+      combineDotsDomain(
+        own.filter((settings) => settings.element === 'dot'),
+        kind,
+      ),
+      combineAreasDomain(
+        own.filter((settings) => settings.element === 'area'),
+        kind,
+      ),
+      combineLinesDomain(
+        own.filter((settings) => settings.element === 'line'),
+        kind,
+      ),
+    );
+  });
+
   #numericalDomain = $derived.by(
     stable(sameEntries, () =>
       combineNumericalDomain(
@@ -134,18 +165,18 @@ export class AxisPipeline {
               this.#chart.chartData,
               this.kind,
               this.#domainFromUser,
-              noErrorBars,
+              this.#chart.errorBars,
             ),
         combineDomainOfAllAppliedNumericalValuesIncludingErrorValues(
           this.displayedData,
           this.settings,
           filterGraphicalNotStackedItems(this.items),
-          noErrorBars,
+          this.#chart.errorBars,
           this.kind,
           this.#chart.displayedData,
           this.#chart.layout,
         ),
-        undefined, // reference elements come with ReferenceLine and its siblings
+        this.#referenceDomain,
         this.#chart.layout,
         this.kind,
         combineNumericTicksDomain(this.settings),
@@ -178,6 +209,7 @@ export class AxisPipeline {
 
   range = $derived.by(
     stable(sameEntries, () => {
+      if (this.#isZ) return (this.settings as unknown as ZAxisSettings).range as [number, number];
       const { layout, offset, props } = this.#chart;
       const { padding, type } = this.settings;
       const calculated =

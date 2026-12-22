@@ -68,6 +68,10 @@ async function use() {
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(200);
   expect('the keyboard', (await page.locator('#Simple .recharts-tooltip-label').textContent()) === 'Feb');
+  await page.locator('#Bubbles .recharts-scatter-symbol').first().hover();
+  await page.waitForTimeout(200);
+  const values = await page.locator('#Bubbles .recharts-tooltip-wrapper').textContent();
+  expect('the tooltip of a point', values?.includes('82'));
   await page.close();
 }
 

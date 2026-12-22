@@ -5,6 +5,7 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
   import type { CartesianLayout, Margin, Percent, StackOffsetType } from '../core/util/types.js';
+  import type { BaseValue } from '../core/cartesian/Area.js';
   import type { StyleObject } from '../core/util/style.js';
   import type { ChartEventProps } from '../state/events.js';
   import type { SvgProps } from '../types.js';
@@ -23,8 +24,16 @@
     /** `'vertical'` swaps the axes: categories run down the side. */
     layout?: CartesianLayout;
     margin?: Partial<Margin>;
+    /** Space between the bars of neighbouring categories, in pixels or as a percentage of a category. */
     barCategoryGap?: number | string;
+    /** Space between bars of the same category. */
     barGap?: number | string;
+    /** Thickness of all bars that do not set their own. */
+    barSize?: number | string;
+    maxBarSize?: number;
+    /** Where the filling of areas ends, unless they set their own. */
+    baseValue?: BaseValue;
+    /** How to stack: `'expand'` fills the height with shares, `'sign'` stacks negative values downwards. */
     stackOffset?: StackOffsetType;
     reverseStackOrder?: boolean;
     /** Arrow keys move the tooltip, and screen readers are told about it. On by default. */
@@ -67,6 +76,9 @@
     margin = { top: 5, right: 5, bottom: 5, left: 5 },
     barCategoryGap = '10%',
     barGap = 4,
+    barSize,
+    maxBarSize,
+    baseValue,
     stackOffset = 'none',
     reverseStackOrder = false,
     accessibilityLayer = true,
@@ -114,6 +126,9 @@
       margin,
       barCategoryGap,
       barGap,
+      barSize,
+      maxBarSize,
+      baseValue,
       stackOffset,
       reverseStackOrder,
       accessibilityLayer,

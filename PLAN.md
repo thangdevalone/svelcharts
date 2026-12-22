@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, 1, 2, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 3.**
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, 1, 2, 3, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 4.**
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,14 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 3 (2026-12-22)**
+
+- **Xong:** `BarChart`, `AreaChart`, `ScatterChart`, `ComposedChart`; `Bar`, `BarStack`, `Area`, `Scatter`, `ZAxis`; `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea`, `ReferenceDot`, `ErrorBar`, `Rectangle`; tiêu đề trục (prop `label`), tooltip theo từng cột (`shared={false}`).
+- **Khớp Recharts:** 166 cấu hình, gồm 160 chart, khớp hình học trong 0,01px. Vùng cắt (`clipPath`) không nằm trong phép so này, được test riêng.
+- **Chưa có:** nền và `textPath` của `Text`, prop `shape` của `Line` và `Area`, animation riêng của `Rectangle`, vị trí nhãn cho chart tròn. Làm ở giai đoạn 5. `Cell` ở giai đoạn 5; tạm thay bằng `fill` trong data.
+- **Khác Recharts có chủ ý:** dot của `Line` theo thứ tự trong mã, không luôn nằm trên `Scatter`; `activeShape` chỉ đổi điểm đang trỏ, không đổi điểm cùng số thứ tự của nhóm khác; `<Label>` nhận chữ qua `value`.
+- **Dung lượng gzip:** 56,7 KB (tối thiểu) và 69,8 KB (thường gặp), tăng khoảng 4 KB vì mọi series đều kéo theo `LabelList`. Xử lý cùng mục dung lượng trước beta.
 
 **Ghi nhận từ giai đoạn 2 (2026-12-22): qua cổng**
 

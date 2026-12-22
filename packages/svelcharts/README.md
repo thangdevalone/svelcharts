@@ -30,7 +30,7 @@ npm install svelcharts
 </LineChart>
 ```
 
-**Early release.** `LineChart` is ready. The other chart types follow; see the [repository](https://github.com/thangdevalone/svelcharts).
+**Early release.** Line, bar, area, scatter and composed charts are ready. Pie, radar and others follow; see the [repository](https://github.com/thangdevalone/svelcharts).
 
 svelcharts is not affiliated with or endorsed by the Recharts project. It ports code from Recharts under the MIT
 license; see `THIRD_PARTY_NOTICES.md`.

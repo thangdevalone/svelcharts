@@ -6,7 +6,10 @@
 
 <svelte:head>
   <title>Examples: svelcharts</title>
-  <meta name="description" content="Line charts to copy: custom tooltips and dots, dates, dark mode, live data." />
+  <meta
+    name="description"
+    content="Charts to copy: bars, areas, bubbles, lines, custom tooltips, dates, dark mode, live data."
+  />
 </svelte:head>
 
 <div class="container">

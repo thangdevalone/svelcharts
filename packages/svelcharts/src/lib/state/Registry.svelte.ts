@@ -23,12 +23,15 @@ export class Entry<Settings = unknown> implements Registration {
 /** What a series announces besides its settings. Kept apart, so that a new colour does not touch the geometry. */
 export interface ItemReader<Settings> {
   settings: (id: string) => Settings;
+  /** The shapes, where other parts of the chart need them too. */
+  geometry?: (settings: Settings) => unknown;
   legend?: (id: string) => readonly unknown[];
   tooltip?: (id: string) => unknown;
 }
 
 export class ItemEntry<Settings = unknown> extends Entry<Settings> {
   #reader: ItemReader<Settings>;
+  geometry: unknown = $derived.by(() => this.#reader.geometry?.(this.settings));
   legend: readonly unknown[] = $derived.by(() => this.#reader.legend?.(this.id) ?? []);
   tooltip: unknown = $derived.by(() => this.#reader.tooltip?.(this.id));
 
