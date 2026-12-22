@@ -8,3 +8,5 @@ coverage
 .tmp
 __screenshots__
 .vitest-attachments
+.claude
+build

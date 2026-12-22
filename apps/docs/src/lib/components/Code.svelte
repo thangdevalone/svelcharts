@@ -1,0 +1,51 @@
+<script lang="ts">
+  /** `html` comes from our own files, highlighted while the site is built. */
+  let { html, code, label = 'Code' }: { html: string; code: string; label?: string } = $props();
+
+  let copied = $state(false);
+  async function copy() {
+    await navigator.clipboard.writeText(code);
+    copied = true;
+    setTimeout(() => (copied = false), 1500);
+  }
+</script>
+
+<div class="code" role="group" aria-label={label}>
+  <button type="button" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+  {@html html}
+</div>
+
+<style>
+  .code {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+    margin: 1rem 0;
+    min-width: 0;
+  }
+  .code :global(pre) {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    background: none !important;
+    font: var(--code);
+  }
+  button {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--muted);
+    font: 600 12px/1 inherit;
+    font-family: inherit;
+    padding: 0.45rem 0.6rem;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--ink);
+  }
+</style>

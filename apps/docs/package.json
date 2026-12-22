@@ -1,0 +1,27 @@
+{
+  "name": "@svelcharts/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --fail-on-warnings"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "4.0.2",
+    "@sveltejs/kit": "3.6.0",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/node": "catalog:",
+    "shiki": "^4.0.0",
+    "svelcharts": "workspace:*",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

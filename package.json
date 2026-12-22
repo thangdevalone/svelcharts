@@ -8,10 +8,11 @@
   },
   "scripts": {
     "build": "pnpm --filter svelcharts build",
-    "check": "pnpm -r --parallel run check",
+    "check": "pnpm run build && pnpm -r --parallel run check",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "docs": "pnpm run build && pnpm --filter @svelcharts/docs dev",
     "test": "pnpm -r --parallel run test",
     "test:consumer": "node scripts/test-consumer.mjs",
     "verify": "node scripts/verify.mjs"

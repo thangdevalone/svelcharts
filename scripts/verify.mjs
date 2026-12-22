@@ -24,7 +24,15 @@ const run = ([name, command]) =>
     });
   });
 
-const failures = (await Promise.all(Object.entries(checks).map(run))).filter(Boolean);
+// The website uses the built library, which the consumer app check has just written.
+const afterwards = {
+  'types: website': 'pnpm --filter @svelcharts/docs run check',
+  'website builds': 'pnpm --filter @svelcharts/docs run build',
+};
+
+const runAll = (group) => Promise.all(Object.entries(group).map(run));
+const results = [...(await runAll(checks)), ...(await runAll(afterwards))];
+const failures = results.filter(Boolean);
 if (failures.length > 0) {
   console.error(failures.join('\n'));
   process.exitCode = 1;

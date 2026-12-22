@@ -33,6 +33,7 @@ jobs:
               browser: true,
             }
           - { name: package in SvelteKit, os: ubuntu-latest, run: pnpm run test:consumer, browser: true }
+          - { name: website, os: ubuntu-latest, run: 'pnpm run build && pnpm --filter @svelcharts/docs run build' }
           - { name: package builds (Windows), os: windows-latest, run: pnpm run build }
     steps:
       - uses: actions/checkout@v7

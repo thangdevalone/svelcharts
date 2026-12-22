@@ -58,7 +58,8 @@ jobs:
   # The only job allowed to publish. It installs nothing, so no third-party code runs with that permission.
   publish:
     needs: package
-    if: needs.package.outputs.publish == 'true'
+    # Set the repository variable NPM_PUBLISH to true once npm knows this workflow as a trusted publisher (see README).
+    if: needs.package.outputs.publish == 'true' && vars.NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm

@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, 1, 2. Tiếp theo: trang giới thiệu, tài liệu và bản npm 0.0.1, rồi giai đoạn 3.**
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, 1, 2, có trang giới thiệu và tài liệu (`apps/docs`). Tiếp theo: giai đoạn 3.**
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|

@@ -1,8 +1,35 @@
 # svelcharts
 
-Composable SVG charts for Svelte 5 with a Recharts-compatible API. **Work in progress: nothing is published yet.**
+Charts for Svelte 5 with the API of Recharts. SVG, rendered on the server, with keyboard control built in.
 
-The roadmap and the technical decisions are in [PLAN.md](PLAN.md) (Vietnamese).
+[Website and examples](https://thangdevalone.github.io/svelcharts/) ·
+[API](https://thangdevalone.github.io/svelcharts/docs/api/) ·
+[Migrate from Recharts](https://thangdevalone.github.io/svelcharts/docs/migrate/)
+
+```bash
+npm install svelcharts
+```
+
+```svelte
+<script>
+  import { Line, LineChart, Tooltip, XAxis, YAxis } from 'svelcharts';
+
+  const data = [
+    { day: 'Mon', orders: 12 },
+    { day: 'Tue', orders: 19 },
+    { day: 'Wed', orders: 9 },
+  ];
+</script>
+
+<LineChart {data} width={560} height={260}>
+  <XAxis dataKey="day" />
+  <YAxis />
+  <Tooltip />
+  <Line dataKey="orders" stroke="#1f63d0" />
+</LineChart>
+```
+
+**Early release.** `LineChart` is ready. The other chart types follow; the roadmap is in [PLAN.md](PLAN.md) (Vietnamese).
 
 svelcharts is not affiliated with or endorsed by the Recharts project. It ports code from Recharts under the MIT
 license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -28,15 +55,17 @@ such as `0.1.0-alpha.0` go to the `next` dist-tag. Version `0.0.0` is never publ
 It uses [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token in this repository.
 npm only offers that setting for packages that exist, which makes the very first publish a manual one:
 
-1. Set a first version and run `pnpm build`, then `pnpm publish --access public --tag next` in `packages/svelcharts`.
+1. Run `npm login`, then `pnpm build`, then `pnpm publish --access public` in `packages/svelcharts`.
 2. On npmjs.com, open the package settings and add a trusted publisher: GitHub Actions, repository
    `thangdevalone/svelcharts`, workflow `release.yml`, environment `npm`, with `npm publish` allowed.
+3. In the settings of the GitHub repository, add the Actions variable `NPM_PUBLISH` with the value `true`.
 
 ## Layout
 
 | Folder                | Contents                                                           |
 | --------------------- | ------------------------------------------------------------------ |
 | `packages/svelcharts` | The library, the only published package                            |
+| `apps/docs`           | The website. Its API reference is read from the sources            |
 | `packages/parity`     | Renders the same fixture in Recharts and svelcharts, compares them |
 | `fixtures/consumers`  | Apps that install the packed library                               |
 | `research`            | Prototypes and benchmarks behind the plan                          |

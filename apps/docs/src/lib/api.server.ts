@@ -1,0 +1,183 @@
+import ts from 'typescript';
+
+/** The API reference is read from the sources of the library while the site is built, so it cannot fall behind. */
+const files = import.meta.glob(
+  '../../../../packages/svelcharts/src/lib/{chart,cartesian,component,container,shape,animation}/*.{svelte,ts}',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+) as Record<string, string>;
+
+export interface Prop {
+  name: string;
+  type: string;
+  description: string;
+  defaultValue: string;
+}
+export interface ComponentApi {
+  name: string;
+  summary: string;
+  props: Prop[];
+  /** Set when any other attribute is passed on to an element. */
+  passesOn: string;
+}
+
+interface Declaration {
+  node: ts.InterfaceDeclaration;
+  source: ts.SourceFile;
+}
+const interfaces = new Map<string, Declaration>();
+const defaults = new Map<string, Map<string, string>>();
+const constants: Record<string, string> = {
+  'implicitXAxis.height': '30',
+  'implicitYAxis.width': '60',
+  'implicitXAxis.padding': '{ left: 0, right: 0 }',
+  'implicitYAxis.padding': '{ top: 0, bottom: 0 }',
+  'DefaultZIndexes.axis': '500',
+  'DefaultZIndexes.grid': '-100',
+  'DefaultZIndexes.line': '400',
+};
+
+for (const [path, text] of Object.entries(files)) {
+  const name = path
+    .split('/')
+    .at(-1)!
+    .replace(/\.(svelte|ts)$/, '');
+  const scripts = path.endsWith('.svelte')
+    ? [...text.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!)
+    : [text];
+  for (const script of scripts) {
+    const source = ts.createSourceFile(path, script, ts.ScriptTarget.Latest, true);
+    source.forEachChild(function visit(node) {
+      if (ts.isInterfaceDeclaration(node)) interfaces.set(node.name.text, { node, source });
+      if (
+        ts.isVariableDeclaration(node) &&
+        ts.isObjectBindingPattern(node.name) &&
+        node.initializer?.getText().startsWith('$props')
+      ) {
+        const own = new Map<string, string>();
+        for (const element of node.name.elements) {
+          if (!element.initializer) continue;
+          const value = element.initializer.getText();
+          if (!value.startsWith('$bindable'))
+            own.set((element.propertyName ?? element.name).getText(), constants[value] ?? value);
+        }
+        defaults.set(name, own);
+      }
+      node.forEachChild(visit);
+    });
+  }
+}
+// Defaults that are applied where both axes share them.
+const axisDefaults = {
+  type: '',
+  hide: 'false',
+  scale: "'auto'",
+  tickCount: '5',
+  niceTicks: "'auto'",
+  interval: "'preserveEnd'",
+  minTickGap: '5',
+  tick: 'true',
+  tickLine: 'true',
+  axisLine: 'true',
+  tickSize: '6',
+  tickMargin: '2',
+  angle: '0',
+  mirror: 'false',
+  reversed: 'false',
+  allowDecimals: 'true',
+  allowDuplicatedCategory: 'true',
+  allowDataOverflow: 'false',
+  includeHidden: 'false',
+};
+const contentDefaults = { separator: "' : '" };
+const shared: Record<string, Record<string, string>> = {
+  XAxis: { ...axisDefaults, type: "'category'", domain: '' },
+  YAxis: { ...axisDefaults, type: "'number'", domain: "[0, 'auto']" },
+  Tooltip: contentDefaults,
+  Legend: { inactiveColor: "'#ccc'" },
+};
+
+const clean = (text: string) =>
+  text
+    .replace(/\/\/.*$/gm, '')
+    .replaceAll('`', '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+function collect(name: string, omitted: ReadonlySet<string>, props: Map<string, Omit<Prop, 'defaultValue'>>): string {
+  const declaration = interfaces.get(name);
+  if (!declaration) return '';
+  const { node, source } = declaration;
+  let passesOn = '';
+  for (const member of node.members) {
+    if (!ts.isPropertySignature(member) || !member.type) continue;
+    const key = member.name.getText(source).replace(/['"]/g, '');
+    if (omitted.has(key) || props.has(key)) continue;
+    const comment = ts.getJSDocCommentsAndTags(member).at(-1)?.comment;
+    props.set(key, {
+      name: member.questionToken ? key : `${key} (required)`,
+      type: clean(member.type.getText(source)),
+      description: clean(typeof comment === 'string' ? comment : (ts.getTextOfJSDocComment(comment) ?? '')),
+    });
+  }
+  for (const type of node.heritageClauses?.flatMap((clause) => clause.types) ?? []) {
+    const isOmit = type.expression.getText(source) === 'Omit';
+    const [first, second] = type.typeArguments ?? [];
+    const base = isOmit ? first!.getText(source) : type.getText(source);
+    const keys = isOmit ? [...second!.getText(source).matchAll(/'([^']+)'/g)].map((match) => match[1]!) : [];
+    const element = /(?:SvgProps|HTMLAttributes)<(\w+)>/.exec(base)?.[1];
+    if (element) passesOn = element;
+    else passesOn ||= collect(base.replace(/<.*/, ''), new Set([...omitted, ...keys]), props);
+  }
+  return passesOn;
+}
+
+const elementNames: Record<string, string> = {
+  SVGSVGElement: 'the <svg> element',
+  SVGPathElement: 'the <path> element',
+  SVGLineElement: 'the <line> elements',
+  SVGTextElement: 'the <text> elements',
+  SVGCircleElement: 'the <circle> element',
+  SVGGElement: 'the <g> element',
+  HTMLDivElement: 'the <div> element',
+};
+
+const components: Array<[name: string, summary: string]> = [
+  ['LineChart', 'The chart itself. Holds the data and draws the parts placed inside it.'],
+  ['ResponsiveContainer', 'Gives the chart inside it the size of its surroundings.'],
+  ['Line', 'One series. Use as many as you like.'],
+  ['XAxis', 'The horizontal axis. Without one there are no labels, and the scale still works.'],
+  ['YAxis', 'The vertical axis. Give several of them ids to use different scales in one chart.'],
+  ['CartesianGrid', 'Lines behind the chart, at the ticks of the axes.'],
+  ['Tooltip', 'Shows the values at the pointer, or at the point chosen with the arrow keys.'],
+  ['Legend', 'Names the series.'],
+  ['Text', 'SVG text with line breaks, rotation and an ellipsis.'],
+  ['Curve', 'A path through a list of points.'],
+  ['Symbols', 'Circle, cross, diamond, square, star, triangle and wye.'],
+  ['Dot', 'A circle.'],
+  ['Cross', 'Two lines that cross.'],
+  ['Layer', 'A group of SVG elements.'],
+  ['Surface', 'An svg element with a view box.'],
+];
+
+export function readApi(): ComponentApi[] {
+  return components.map(([name, summary]) => {
+    const props = new Map<string, Omit<Prop, 'defaultValue'>>();
+    const interfaceName = name === 'LineChart' ? 'CartesianChartProps' : `${name}Props`;
+    const passesOn = collect(interfaceName, new Set(['ref', 'svgRef']), props);
+    if (props.size === 0 && !passesOn) throw new Error(`No props found for ${name}`);
+    const own = defaults.get(name === 'LineChart' ? 'CartesianChart' : name);
+    return {
+      name,
+      summary,
+      passesOn: elementNames[passesOn] ?? '',
+      props: [...props].map(([key, prop]) => ({
+        ...prop,
+        defaultValue: clean(own?.get(key) ?? shared[name]?.[key] ?? ''),
+      })),
+    };
+  });
+}

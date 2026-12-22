@@ -1,0 +1,91 @@
+:root {
+  --ink: #14213d;
+  --text: #3b4660;
+  --muted: #66718a;
+  --line: #e3e7ef;
+  --soft: #f6f8fb;
+  --accent: #1f63d0;
+  --code: 13.5px/1.6 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  color: var(--text);
+  background: #fff;
+  font:
+    16px/1.6 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin: 0 0 1rem;
+}
+h2 {
+  font-size: 1.5rem;
+  margin: 3rem 0 0.75rem;
+}
+h3 {
+  font-size: 1.1rem;
+  margin: 2rem 0 0.5rem;
+}
+h2,
+h3 {
+  scroll-margin-top: 5rem;
+}
+a {
+  color: var(--accent);
+}
+code {
+  font: var(--code);
+  font-size: 0.875em;
+}
+:not(pre) > code {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+}
+.container {
+  width: min(1120px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  border-color: var(--muted);
+}
+.button.primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid #8db9ff;
+  outline-offset: 2px;
+}
+.recharts-wrapper {
+  font-size: 13px;
+}

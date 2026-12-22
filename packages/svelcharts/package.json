@@ -1,17 +1,20 @@
 {
   "name": "svelcharts",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Composable SVG charts for Svelte 5 with a Recharts-compatible API.",
   "keywords": [
     "svelte",
+    "svelte5",
     "chart",
     "charts",
+    "line-chart",
+    "recharts",
     "svg",
     "visualization"
   ],
   "license": "MIT",
   "author": "thangdevalone",
-  "homepage": "https://github.com/thangdevalone/svelcharts#readme",
+  "homepage": "https://thangdevalone.github.io/svelcharts/",
   "bugs": "https://github.com/thangdevalone/svelcharts/issues",
   "repository": {
     "type": "git",
