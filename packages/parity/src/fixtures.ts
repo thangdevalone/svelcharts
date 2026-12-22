@@ -1489,6 +1489,18 @@ const sunbursts: Fixture[] = [
   sunburst('no children', { data: { name: 'all', value: 1 } }),
 ];
 
+const cells = ['red', undefined, 'gold', 'teal'].map((fill, i) =>
+  node('Cell', { fill, stroke: i === 2 ? 'black' : undefined, strokeWidth: i === 2 ? 3 : undefined }),
+);
+const withCells: Fixture[] = [
+  barChart('cells', {}, xAxis(), bar({ fill: 'grey' }, ...cells), node('Legend')),
+  scatterChart('cells', {}, ...numbers, scatter({}, ...cells)),
+  pieChart('cells', own, pie({ label: true }, ...cells), node('Legend')),
+  pieChart('nothing but cells', {}, pie({}, ...[1, 2].map((value) => node('Cell', { value, name: 'x', fill: 'red' })))),
+  funnelChart('cells', { data: steps }, funnel({}, ...cells), node('Legend')),
+  radialBarChart('cells', {}, radialBar({}, ...cells)),
+];
+
 export const fixtures: Fixture[] = [
   ...shapes,
   ...charts,
@@ -1507,4 +1519,5 @@ export const fixtures: Fixture[] = [
   ...treemaps,
   ...sankeys,
   ...sunbursts,
+  ...withCells,
 ];

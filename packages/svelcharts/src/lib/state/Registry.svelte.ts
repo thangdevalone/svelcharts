@@ -160,7 +160,7 @@ export class Registry {
   }
 
   /**
-   * Sorts items and views by where their component sits in the document. Registration order alone is not enough: a series
+   * Sorts items, extras and views by where their component sits in the document. Registration order alone is not enough: a series
    * that `{#if}` adds in the middle registers last, which would change stacking and paint order.
    */
   setDocumentOrder(ids: readonly string[]): void {
@@ -168,6 +168,8 @@ export class Registry {
     untrack(() => {
       const sorted = sortByPosition(this.#lists.items as readonly ItemEntry[], (item) => order.get(item.id));
       if (sorted.some((item, index) => item !== this.items[index])) this.#write('items', sorted);
+      const extras = sortByPosition(this.#lists.extras, (extra) => order.get(extra.id));
+      if (extras.some((extra, index) => extra !== this.extras[index])) this.#write('extras', extras);
       const current = this.#documentOrder;
       if (current?.size !== order.size || ids.some((id, index) => current.get(id) !== index)) {
         this.#documentOrder = order;

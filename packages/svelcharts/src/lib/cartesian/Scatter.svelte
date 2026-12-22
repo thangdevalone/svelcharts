@@ -78,6 +78,7 @@
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
   import type { ZAxisWithScale } from '../core/state/selectors/axisSelectors.js';
   import type { ScatterSettings } from '../core/state/types/ScatterSettings.js';
+  import type { ChartData } from '../core/state/chartDataSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { getTooltipNameProp } from '../core/util/ChartUtils.js';
   import { getLinearRegression } from '../core/util/DataUtils.js';
@@ -153,7 +154,7 @@
       const [xAxis, yAxis] = [x.withScale, y.withScale];
       if (!xAxis || !yAxis || !x.itemTicks?.length || !y.itemTicks?.length) return undefined;
       return computeScatterPoints({
-        displayedData: data?.length ? data : chart.displayedData,
+        displayedData: entries,
         xAxis,
         yAxis,
         zAxis: z.withScale as ZAxisWithScale | undefined,
@@ -200,6 +201,10 @@
   useView(item.id, () => zIndex, symbols);
   useView(item.id, () => DefaultZIndexes.activeDot, activeSymbol);
 
+  const id: string = $derived(String(userId ?? item.id));
+  const entries: ChartData = $derived(
+    data?.length ? chart.withCells(id, data) : chart.withCells(id, chart.displayedData, chart.range.startIndex),
+  );
   const points = $derived(item.geometry as readonly ScatterPointItem[] | undefined);
 
   const animation = new ItemsAnimation<ScatterPointItem, CartesianLayout>({

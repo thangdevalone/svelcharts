@@ -11,7 +11,7 @@
   import type { Formatter, TooltipType } from '../core/component/DefaultTooltipContent.js';
   import type { AxisId } from '../core/state/cartesianAxisSlice.js';
   import type { CartesianLayout, DataKey, LegendType, SymbolType } from '../core/util/types.js';
-  import type { CurveType } from '../shape/Curve.svelte';
+  import type { CurveProps, CurveType } from '../shape/Curve.svelte';
   import type { SvgProps } from '../types.js';
 
   export interface LineDotProps {
@@ -33,6 +33,14 @@
     | (SvgProps<SVGElement> & { r?: number | string; symbol?: SymbolType; clipDot?: boolean })
     | Snippet<[LineDotProps]>;
 
+  /** What a `shape` snippet receives. Pass it on to `<Curve>` to keep the default look. */
+  export type LineShapeProps = CurveProps & {
+    /** True while the points move. */
+    isAnimating: boolean;
+    /** From 0 to 1: how much of the line has appeared. The snippet decides how that looks. */
+    revealed: number;
+  };
+
   export interface LineProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'name' | 'values'> {
     /** Which value of a data entry to draw: a name, a path such as `'a.b'`, or a function. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -46,6 +54,8 @@
     fill?: string;
     dot?: LineDot;
     activeDot?: LineDot;
+    /** Draws the line, without the dots. */
+    shape?: Snippet<[LineShapeProps]>;
     /** Draws through missing values instead of leaving a gap. */
     connectNulls?: boolean;
     /** Hides the line. It stays in the legend, greyed out. */
@@ -104,6 +114,7 @@
     fill = '#fff',
     dot = true,
     activeDot = true,
+    shape,
     connectNulls = false,
     hide = false,
     legendType = 'line',
@@ -285,7 +296,23 @@
           <clipPath id="{clipId}-dots"><rect {...clips.dots} /></clipPath>
         </defs>
       {/if}
-      {#if animation.shown.length > 1}
+      {#if animation.shown.length > 1 && shape}
+        {@render shape({
+          ...others,
+          type,
+          layout: chart.layout,
+          connectNulls,
+          stroke,
+          strokeWidth,
+          strokeDasharray,
+          fill: 'none',
+          clipPath: lineClip,
+          class: 'recharts-line-curve',
+          points: animation.shown,
+          isAnimating: animation.isAnimating,
+          revealed: animation.revealed,
+        })}
+      {:else if animation.shown.length > 1}
         <Curve
           {...others}
           bind:ref={path}

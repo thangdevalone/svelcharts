@@ -6,6 +6,7 @@ import { combineAllBarPositions } from '../core/state/selectors/combiners/combin
 import { combineBarPosition } from '../core/state/selectors/combiners/combineBarPosition.js';
 import { combineBarSizeList } from '../core/state/selectors/combiners/combineBarSizeList.js';
 import { combineStackedData } from '../core/state/selectors/combiners/combineStackedData.js';
+import type { ChartData } from '../core/state/chartDataSlice.js';
 import type { BarSettings } from '../core/state/types/BarSettings.js';
 import type { TickItem } from '../core/util/types.js';
 import type { ChartState } from './ChartState.svelte.js';
@@ -13,7 +14,12 @@ import type { ChartState } from './ChartState.svelte.js';
 export const isBar = (item: object): item is BarSettings => (item as BarSettings).type === 'bar';
 
 /** Bars share the space at each category, so the place of one depends on all the others. */
-export function getBarRectangles(chart: ChartState, bar: BarSettings): readonly BarRectangleItem[] | undefined {
+export function getBarRectangles(
+  chart: ChartState,
+  bar: BarSettings,
+  /** What to draw: the data of the bars, with the attributes of their cells. */
+  displayedData: ChartData,
+): readonly BarRectangleItem[] | undefined {
   const { layout, offset, plotArea, props } = chart;
   const isHorizontal = layout === 'horizontal';
   const x = chart.axis('xAxis', bar.xAxisId);
@@ -51,7 +57,7 @@ export function getBarRectangles(chart: ChartState, bar: BarSettings): readonly 
     yAxisTicks: y.itemTicks as TickItem[],
     stackedData: combineStackedData(stackGroups, bar) as never,
     stackedMinPointSizeShift: combineStackedMinPointSizeShift(stackGroups, bar, layout, x.withScale, y.withScale),
-    displayedData: bar.data?.length ? bar.data : chart.displayedData,
+    displayedData,
     offset,
     cells: undefined,
     dataStartIndex: chart.chartData.dataStartIndex,

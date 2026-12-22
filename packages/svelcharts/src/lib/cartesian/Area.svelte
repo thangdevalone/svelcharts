@@ -13,11 +13,19 @@
   import type { AreaPointItem } from '../core/state/selectors/areaSelectors.js';
   import type { StackId } from '../core/util/ChartUtils.js';
   import type { CartesianLayout, DataKey, LegendType } from '../core/util/types.js';
-  import type { CurveType } from '../shape/Curve.svelte';
+  import type { CurveProps, CurveType } from '../shape/Curve.svelte';
   import type { SvgProps } from '../types.js';
   import type { LineDot } from './Line.svelte';
 
   export type { AreaPointItem };
+  /** What a `shape` snippet receives. Pass it on to `<Curve>` to keep the default look. */
+  export type AreaShapeProps = CurveProps & {
+    /** True while the points move. */
+    isAnimating: boolean;
+    /** From 0 to 1: how much of the area has appeared. The snippet decides how that looks. */
+    revealed: number;
+  };
+
   export interface AreaProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'name' | 'values'> {
     /** Which value of a data entry to draw. A value of `[from, to]` fills the space in between. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -35,6 +43,8 @@
     baseValue?: BaseValue;
     dot?: LineDot;
     activeDot?: LineDot;
+    /** Draws the filling. The line above it stays, unless `stroke` is `'none'`. */
+    shape?: Snippet<[AreaShapeProps]>;
     /** Draws through missing values instead of leaving a gap. */
     connectNulls?: boolean;
     /** Hides the area. It stays in the legend, greyed out. */
@@ -102,6 +112,7 @@
     baseValue,
     dot = false,
     activeDot = true,
+    shape,
     connectNulls = false,
     hide = false,
     legendType = 'line',
@@ -258,7 +269,7 @@
   /** The entrance: a window that opens from the first point to the last. */
   const reveal = $derived.by(() => {
     const { revealed, shown } = animation;
-    if (revealed === 1) return undefined;
+    if (revealed === 1 || shape) return undefined;
     const isVertical = chart.layout === 'vertical';
     const along = shown.map((point) => (isVertical ? point.y : point.x)).filter(isWellBehavedNumber);
     const [first = 0, last = 0] = [along[0], along.at(-1)];
@@ -342,20 +353,38 @@
 {/snippet}
 
 {#snippet curves()}
-  <Curve
-    {...others}
-    id={userId}
-    class="recharts-area-area"
-    points={animation.shown}
-    baseLine={shownBaseLine}
-    {type}
-    layout={chart.layout}
-    {connectNulls}
-    {fill}
-    {fillOpacity}
-    {strokeWidth}
-    stroke="none"
-  />
+  {#if shape}
+    {@render shape({
+      ...events.attributes,
+      type,
+      layout: chart.layout,
+      connectNulls,
+      fill,
+      fillOpacity,
+      strokeWidth,
+      stroke: 'none',
+      class: 'recharts-area-area',
+      points: animation.shown,
+      baseLine: shownBaseLine,
+      isAnimating: animation.isAnimating,
+      revealed: animation.revealed,
+    })}
+  {:else}
+    <Curve
+      {...others}
+      id={userId}
+      class="recharts-area-area"
+      points={animation.shown}
+      baseLine={shownBaseLine}
+      {type}
+      layout={chart.layout}
+      {connectNulls}
+      {fill}
+      {fillOpacity}
+      {strokeWidth}
+      stroke="none"
+    />
+  {/if}
   {#if stroke !== 'none'}
     {@render outline(animation.shown)}
     {#if isRange}{@render outline(shownBaseLine as readonly AreaPointItem[])}{/if}

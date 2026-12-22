@@ -84,6 +84,7 @@
   import { matchAppend } from '../core/animation/matchBy.js';
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
   import { defaultRadialBarAnimateItems, parseCornerRadius } from '../core/polar/RadialBar.js';
+  import type { ChartData } from '../core/state/chartDataSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import type { RadialBarSettings } from '../core/state/types/RadialBarSettings.js';
   import { getNormalizedStackId, getTooltipNameProp } from '../core/util/ChartUtils.js';
@@ -157,9 +158,9 @@
       minAngle,
       minPointSize,
     }),
-    geometry: (settings) => getRadialBarSectors(chart, settings),
+    geometry: (settings) => getRadialBarSectors(chart, settings, entries),
     legend: (): LegendPayload[] =>
-      chart.displayedData.map((entry) => ({
+      entries.map((entry) => ({
         type: legendType,
         value: (entry as { name?: string } | null | undefined)?.name,
         payload: entry as object,
@@ -193,8 +194,9 @@
   useView(item.id, () => zIndex, bars);
   useView(item.id, () => DefaultZIndexes.activeBar, activeBar);
 
+  const id: string = $derived(String(userId ?? item.id));
+  const entries: ChartData = $derived(chart.withCells(id, chart.displayedData, chart.range.startIndex));
   const sectors = $derived(item.geometry as readonly RadialBarDataItem[] | undefined);
-  const id = $derived(String(userId ?? item.id));
 
   const animation = new ItemsAnimation<RadialBarDataItem, PolarLayout>({
     items: () => (hide ? undefined : sectors),

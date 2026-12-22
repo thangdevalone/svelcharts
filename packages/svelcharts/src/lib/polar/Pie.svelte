@@ -113,6 +113,7 @@
     filterEntryPropsForLabels,
     getPieLabelAnchor,
   } from '../core/polar/Pie.js';
+  import type { ChartData } from '../core/state/chartDataSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import type { PieSettings } from '../core/state/types/PieSettings.js';
   import { getTooltipNameProp, getValueByDataKey } from '../core/util/ChartUtils.js';
@@ -173,7 +174,6 @@
   const events = $derived(splitEvents(others as SectorProps));
   /** Attributes that all sectors have in common. */
   const shared = $derived({ ...svgPropertiesNoEvents(events.attributes as object), fill, stroke, strokeWidth });
-  const displayedData = $derived(data?.length ? data : (chart.props.data ?? []));
 
   const item = useItem<PieSettings>('pie', {
     settings: (id) => ({
@@ -233,8 +233,9 @@
   useView(item.id, () => zIndex, pie);
   useView(item.id, () => DefaultZIndexes.label, labels);
 
+  const id: string = $derived(String(userId ?? item.id));
+  const displayedData: ChartData = $derived(chart.withCells(id, data?.length ? data : (chart.props.data ?? [])));
   const sectors = $derived(item.geometry as readonly PieSectorDataItem[] | undefined);
-  const id = $derived(String(userId ?? item.id));
 
   /** The tooltip shows the colour that the sector has while it is active. */
   const tooltipPayloads = $derived.by(() => {

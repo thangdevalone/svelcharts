@@ -84,6 +84,7 @@
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
   import { getRectanglePath } from '../core/shape/Rectangle.js';
   import type { BarSettings } from '../core/state/types/BarSettings.js';
+  import type { ChartData } from '../core/state/chartDataSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { getNormalizedStackId, getTooltipNameProp } from '../core/util/ChartUtils.js';
   import { toStyleString } from '../core/util/style.js';
@@ -164,7 +165,7 @@
       hasCustomShape: shape !== undefined,
       strokeWidth: strokeWidth as number | string | undefined,
     }),
-    geometry: (settings) => getBarRectangles(chart, settings),
+    geometry: (settings) => getBarRectangles(chart, settings, entries),
     legend: (): LegendPayload[] => [
       {
         inactive: hide,
@@ -203,6 +204,10 @@
   useView(item.id, () => zIndex, bars);
   useView(item.id, () => DefaultZIndexes.activeBar, activeBars);
 
+  const id: string = $derived(String(userId ?? item.id));
+  const entries: ChartData = $derived(
+    data?.length ? chart.withCells(id, data) : chart.withCells(id, chart.displayedData, chart.range.startIndex),
+  );
   const rectangles = $derived(item.geometry as readonly BarRectangleItem[] | undefined);
 
   const animation = new ItemsAnimation<BarRectangleItem, CartesianLayout>({

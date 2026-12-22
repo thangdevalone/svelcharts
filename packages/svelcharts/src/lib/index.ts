@@ -32,7 +32,7 @@ export {
 } from './chart/Treemap.svelte';
 export type { CartesianChartProps, PolarChartProps } from './chart/chartProps.js';
 
-export { default as Area, type AreaPointItem, type AreaProps } from './cartesian/Area.svelte';
+export { default as Area, type AreaPointItem, type AreaProps, type AreaShapeProps } from './cartesian/Area.svelte';
 export {
   default as Bar,
   type BarProps,
@@ -54,7 +54,7 @@ export {
   type FunnelShapeProps,
   type FunnelTrapezoidItem,
 } from './cartesian/Funnel.svelte';
-export { default as Line, type LineDotProps, type LineProps } from './cartesian/Line.svelte';
+export { default as Line, type LineDotProps, type LineProps, type LineShapeProps } from './cartesian/Line.svelte';
 export { default as ErrorBar, type ErrorBarProps } from './cartesian/ErrorBar.svelte';
 export {
   default as Scatter,
@@ -99,6 +99,7 @@ export {
   type RadialBarShapeProps,
 } from './polar/RadialBar.svelte';
 
+export { default as Cell, type CellProps } from './component/Cell.svelte';
 export {
   default as DefaultLegendContent,
   type DefaultLegendContentProps,

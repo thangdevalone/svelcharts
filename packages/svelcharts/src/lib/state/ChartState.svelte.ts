@@ -57,6 +57,10 @@ export interface DataRange {
   startIndex: number;
   endIndex: number;
 }
+export interface CellSettings {
+  itemId: string;
+  props: object;
+}
 interface BrushSettings extends Partial<DataRange> {
   height: number;
 }
@@ -235,6 +239,28 @@ export class ChartState extends Registry {
     }
     return bars;
   });
+  /** Attributes from `<Cell>`, by the id of the series they belong to. */
+  #cells: ReadonlyMap<string, readonly object[]> = $derived.by(() => {
+    const cells = new Map<string, object[]>();
+    for (const { kind, settings } of this.extras) {
+      if (kind !== 'cell') continue;
+      const { itemId, props } = settings as CellSettings;
+      const own = cells.get(itemId);
+      if (own) own.push(props);
+      else cells.set(itemId, [props]);
+    }
+    return cells;
+  });
+  /** The data with the attributes of the cells of a series. Without cells, the very same data. */
+  withCells(itemId: string, data: ChartData, startIndex = 0): ChartData {
+    const cells = this.#cells.get(itemId);
+    if (!cells) return data;
+    if (data.length === 0) return cells;
+    return data.map((entry, i) => {
+      const cell = cells[i + startIndex];
+      return cell ? { ...(entry as object), ...cell } : entry;
+    });
+  }
   references = $derived(
     this.extras.filter((extra) => extra.kind === 'reference').map((extra) => extra.settings as ReferenceSettings),
   );

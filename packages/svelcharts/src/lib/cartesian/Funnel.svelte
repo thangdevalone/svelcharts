@@ -73,6 +73,7 @@
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
   import { readEntryFill } from '../core/fill/fillDefinitions.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
+  import type { ChartData } from '../core/state/chartDataSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { getTooltipNameProp, getValueByDataKey } from '../core/util/ChartUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
@@ -118,7 +119,6 @@
   }: FunnelProps = $props();
 
   const chart = getChart('Funnel');
-  const displayedData = $derived(data?.length ? data : (chart.props.data ?? []));
 
   const item = useItem<GraphicalItemSettings & { type: 'funnel' }>('funnel', {
     settings: (id) => ({
@@ -184,8 +184,9 @@
   });
   useView(item.id, () => zIndex, funnel);
 
+  const id: string = $derived(String(userId ?? item.id));
+  const displayedData: ChartData = $derived(chart.withCells(id, data?.length ? data : (chart.props.data ?? [])));
   const steps = $derived(item.geometry as readonly FunnelTrapezoidItem[] | undefined);
-  const id = $derived(String(userId ?? item.id));
 
   const animation = new ItemsAnimation<FunnelTrapezoidItem, CartesianLayout>({
     items: () => (hide ? undefined : steps),

@@ -4,6 +4,7 @@ import { combineAllBarPositions } from '../core/state/selectors/combiners/combin
 import { combineBarPosition } from '../core/state/selectors/combiners/combineBarPosition.js';
 import { combineBarSizeList } from '../core/state/selectors/combiners/combineBarSizeList.js';
 import { combineStackedData } from '../core/state/selectors/combiners/combineStackedData.js';
+import type { ChartData } from '../core/state/chartDataSlice.js';
 import type { RadialBarSettings } from '../core/state/types/RadialBarSettings.js';
 import { getBaseValueOfBar } from '../core/util/ChartUtils.js';
 import { polarToCartesian } from '../core/util/PolarUtils.js';
@@ -16,6 +17,7 @@ const isRadialBar = (item: object): item is RadialBarSettings => (item as Radial
 export function getRadialBarSectors(
   chart: PolarChartState,
   bar: RadialBarSettings,
+  displayedData: ChartData,
 ): readonly RadialBarDataItem[] | undefined {
   const { polarLayout: layout, props, polarViewBox } = chart;
   const isCentric = layout === 'centric';
@@ -56,7 +58,7 @@ export function getRadialBarSectors(
     cy: polarViewBox.cy,
     dataKey: bar.dataKey,
     dataStartIndex: chart.chartData.dataStartIndex,
-    displayedData: chart.displayedData,
+    displayedData,
     endAngle: polarViewBox.endAngle,
     layout,
     minAngle: bar.minAngle,
