@@ -48,6 +48,7 @@ const order = [
     'legend',
     'sizing',
     'styling',
+    'customising',
     'animation',
     'events',
     'zoom',

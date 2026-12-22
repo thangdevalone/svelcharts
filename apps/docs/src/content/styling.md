@@ -4,7 +4,7 @@ description: Colours, CSS variables, classes and dark mode.
 group: Guides
 ---
 
-There is no stylesheet. Colours are props, and other SVG attributes such as `strokeWidth` or `opacity` are passed on.
+There is no stylesheet. Colours are props, and other SVG attributes such as `strokeWidth` or `opacity` are passed on. To change the shape of a part or replace it, see [customising](/docs/customising/).
 
 ## Dark mode
 
@@ -14,7 +14,7 @@ Use CSS variables as colours. The chart then follows your theme without being dr
 
 ## CSS classes
 
-Every part takes a `class`. The class names of Recharts are there too: `recharts-line`, `recharts-cartesian-grid`, `recharts-tooltip-wrapper` and so on. Charts inherit the font of the page. In a Svelte component, wrap the selector in `:global`.
+The chart, the series, the axes and the references take a `class`. The class names of Recharts are there too: `recharts-line`, `recharts-cartesian-grid`, `recharts-tooltip-wrapper` and so on. In a Svelte component, wrap the selector in `:global`. The box around a tooltip or a legend takes a `wrapperStyle` instead.
 
 ```svelte
 <style>
@@ -23,6 +23,8 @@ Every part takes a `class`. The class names of Recharts are there too: `recharts
   }
 </style>
 ```
+
+Charts inherit the font of the page.
 
 ## Order
 

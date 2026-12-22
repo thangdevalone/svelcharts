@@ -13,7 +13,7 @@
 <ResponsiveContainer width="100%" height={300}>
   <LineChart layout="vertical" {data} title="Oxygen by depth">
     <CartesianGrid horizontal={false} />
-    <XAxis type="number" unit=" mg/l" />
+    <XAxis type="number" unit=" mg/l" tickCount={4} />
     <YAxis type="category" dataKey="depth" />
     <Tooltip />
     <Line type="monotone" dataKey="oxygen" stroke="#1f63d0" strokeWidth={2} />

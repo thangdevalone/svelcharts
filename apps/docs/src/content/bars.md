@@ -10,11 +10,25 @@ Put `Bar` into a `BarChart`. Several of them stand next to each other.
 
 ## Stacks
 
-Bars with the same `stackId` are stacked. To round the corners of the stack as a whole, wrap them in `BarStack` instead. `layout="vertical"` makes them horizontal; the axes then swap their types.
+Bars with the same `stackId` are stacked. To round the corners of the stack as a whole, wrap them in `BarStack` instead.
+
+This chart also has `layout="vertical"`, which makes the bars horizontal. The axes then swap their types: `XAxis` shows the numbers and `YAxis` the categories.
 
 [example StackedBars]
 
 `stackOffset="expand"` on the chart shows shares of the whole, and `stackOffset="sign"` stacks negative values downwards.
+
+## Rounded corners
+
+`radius` takes one number, or a list of four: top left, top right, bottom right, bottom left.
+
+[example RoundedBars]
+
+## From one value to another
+
+If the value is a list of two numbers, the bar floats between them.
+
+[example FloatingBars]
 
 ## Colours
 
@@ -30,15 +44,11 @@ Bars share the width of a category. `barSize` sets a width in pixels, and `maxBa
 
 The `shape` snippet draws a bar. It receives its place, its attributes and the data entry as `payload`.
 
-```svelte
-<Bar dataKey="value" fill="#1f63d0">
-  {#snippet shape({ x, y, width, height, fill })}
-    <path d="M{x},{y + height}h{width}L{x + width / 2},{y}Z" {fill} />
-  {/snippet}
-</Bar>
-```
+[example BarShape]
 
-`activeBar` takes the same values, for the bar at the pointer. `background` draws something behind every bar.
+`activeBar` takes the same values, for the bar at the pointer. `background` draws something behind every bar, over the full length of the axis:
+
+[example ProgressBars]
 
 ## One bar at a time
 

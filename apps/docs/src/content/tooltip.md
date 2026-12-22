@@ -18,13 +18,17 @@ To change its look, pass `contentStyle`, `labelStyle` and `itemStyle`.
 
 ## Your own content
 
-The `content` snippet replaces the box. It receives `active`, `label` and `payload`, which has one entry for every line.
+The `content` snippet replaces the box. It receives `active`, `label` and `payload`, which has one entry for every series.
 
 [example CustomTooltip]
 
+For several series, go through the entries of `payload`:
+
+[example TooltipRows]
+
 ## The line at the pointer
 
-`cursor` is the vertical line. Pass `false` to hide it or an object to style it.
+`cursor` is the vertical line, or the grey band in a chart with bars. Pass `false` to hide it or an object to style it.
 
 ```svelte
 <Tooltip cursor={{ stroke: '#1f63d0', strokeDasharray: '4 4' }} />

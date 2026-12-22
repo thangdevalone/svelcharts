@@ -27,8 +27,8 @@
 
 <h2>3. Add what you need</h2>
 <p>
-  Every part is a component, and the order does not matter: grids are drawn behind lines, and tooltips on top. Leave a
-  part out and it is gone.
+  Every part is a component. Grids are always behind lines, and tooltips on top, wherever you write them. Several lines
+  are drawn in the order you write them. Leave a part out and it is gone.
 </p>
 <Code {...data.parts} label="Chart with grid, legend and two lines" />
 
@@ -46,6 +46,7 @@
     Guides for <a href="/docs/axes/">axes</a>, the <a href="/docs/tooltip/">tooltip</a> and
     <a href="/docs/styling/">styling</a>
   </li>
+  <li><a href="/docs/customising/">Customising</a>, from a colour to your own components</li>
   <li><a href="/docs/ssr/">Server rendering</a> with SvelteKit</li>
   <li><a href="/docs/migrate/">Moving over from Recharts</a></li>
   <li><a href="/docs/api/">All components and props</a></li>
