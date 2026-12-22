@@ -28,6 +28,25 @@ ${series.replace(/^/gm, '    ')}
   </${name}>
 </ResponsiveContainer>`);
 
+const pie = () =>
+  highlight(`<ResponsiveContainer width="100%" height={300}>
+  <PieChart>
+    <Tooltip />
+    <Legend />
+    <Pie
+      data={[
+        { name: 'online', value: 372, fill: '#c00001' },
+        { name: 'shops', value: 345, fill: '#c00002' },
+        { name: 'partners', value: 120, fill: '#dfe4ee' },
+      ]}
+      dataKey="value"
+      innerRadius="58%"
+      paddingAngle={2}
+      cornerRadius={77}
+    />
+  </PieChart>
+</ResponsiveContainer>`);
+
 async function templates(): Promise<Templates> {
   const [bar, stackedBar, line, area, stackedArea] = await Promise.all([
     chart(
@@ -100,7 +119,7 @@ async function templates(): Promise<Templates> {
 />`,
     ),
   ]);
-  return { bar, stackedBar, line, area, stackedArea };
+  return { bar, stackedBar, line, area, stackedArea, pie: await pie() };
 }
 
 export const load = async () => ({

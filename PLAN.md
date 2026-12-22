@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 4, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 5.** Giai đoạn 3 và 4 nằm trên nhánh `more-charts`, chưa phát hành.
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Giai đoạn 3 đến 6 nằm trên nhánh `more-charts`, chưa phát hành.
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,15 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 5 và 6 (2026-12-22)**
+
+- **Xong:** `PieChart`, `RadarChart`, `RadialBarChart` cùng trục và lưới tròn; `FunnelChart`, `Treemap`, `Sankey`, `SunburstChart`; `Cell`; `shape` cho `Line` và `Area`; theme sáng, tối, tự động và `rounded` (bo góc, không có trong Recharts).
+- **Khớp Recharts:** 709 hình, gần như mỗi kiểu chart được so cả khi không có theme lẫn trong `lightTheme`.
+- **Dung lượng gzip:** 59,9 KB (tối thiểu) và 73,4 KB (thường gặp). **Xa mục tiêu 45 và 60 KB hơn trước.** `LineChart` không kéo theo code của chart tròn; phần tăng thêm chủ yếu là theme. Phải xử lý trước beta.
+- **Lỗi đã sửa:** series, trục hoặc phần khác thay chỗ nhau trong cùng một lần cập nhật thì cái mới bị mất. Teardown của effect đọc state cũ, nên `Registry` giữ thêm bản sao thường của các danh sách. Lỗi có trong 0.0.2.
+- **Chưa có:** nền của nhãn, gradient và pattern trong theme, `inactiveShape` (Recharts đã bỏ), sự kiện trên `Cell`.
+- **Chưa kiểm kỹ:** `autoTheme`, và `darkTheme` chưa so với Recharts.
 
 **Ghi nhận từ giai đoạn 4 (2026-12-22)**
 

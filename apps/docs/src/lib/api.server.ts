@@ -3,7 +3,7 @@ import ts from 'typescript';
 /** The API reference is read from the sources of the library while the site is built, so it cannot fall behind. */
 const files = import.meta.glob(
   [
-    '../../../../packages/svelcharts/src/lib/{chart,cartesian,component,container,shape,animation}/*.{svelte,ts}',
+    '../../../../packages/svelcharts/src/lib/{chart,cartesian,polar,component,container,shape,animation,theme}/*.{svelte,ts}',
     '../../../../packages/svelcharts/src/lib/{types,state/events,core/**/*}.ts',
   ],
   {
@@ -173,15 +173,30 @@ export const components: Array<[name: string, summary: string]> = [
   ['AreaChart', 'A chart for areas.'],
   ['ScatterChart', 'A chart for points by two or three values.'],
   ['ComposedChart', 'A chart for any mixture of lines, bars, areas and points.'],
+  ['PieChart', 'A chart for pies and donuts.'],
+  ['RadarChart', 'A chart that compares values around a center.'],
+  ['RadialBarChart', 'A chart for bars that go around a center.'],
+  ['FunnelChart', 'A chart for the steps of a process.'],
+  ['Treemap', 'Tiles as large as their values, in groups.'],
+  ['Sankey', 'Flows between nodes.'],
+  ['SunburstChart', 'A hierarchy in rings.'],
   ['ResponsiveContainer', 'Gives the chart inside it the size of its surroundings.'],
   ['Line', 'One line. Use as many as you like.'],
   ['Bar', 'One series of bars.'],
   ['BarStack', 'Stacks the bars inside, and rounds the corners of the stack.'],
   ['Area', 'One area.'],
   ['Scatter', 'One group of points.'],
+  ['Pie', 'One pie or donut.'],
+  ['Radar', 'One shape in a radar chart.'],
+  ['RadialBar', 'One series of round bars.'],
+  ['Funnel', 'The steps of a FunnelChart.'],
+  ['Cell', 'Attributes of a single bar, sector, point or step. A fill in the data does the same.'],
   ['XAxis', 'The horizontal axis. Without one there are no labels, and the scale still works.'],
   ['YAxis', 'The vertical axis. Give several of them ids to use different scales in one chart.'],
   ['ZAxis', 'Gives the points of a Scatter a size.'],
+  ['PolarAngleAxis', 'The axis around a round chart.'],
+  ['PolarRadiusAxis', 'The axis from the center outwards.'],
+  ['PolarGrid', 'Lines behind a round chart.'],
   ['CartesianGrid', 'Lines behind the chart, at the ticks of the axes.'],
   ['Tooltip', 'Shows the values at the pointer, or at the point chosen with the arrow keys.'],
   ['Legend', 'Names the series.'],
@@ -198,6 +213,10 @@ export const components: Array<[name: string, summary: string]> = [
   ['Symbols', 'Circle, cross, diamond, square, star, triangle and wye.'],
   ['Dot', 'A circle.'],
   ['Cross', 'Two lines that cross.'],
+  ['Sector', 'A part of a ring.'],
+  ['Trapezoid', 'A step of a funnel.'],
+  ['Polygon', 'A closed shape through a list of points.'],
+  ['ThemeProvider', 'One look for all charts inside.'],
   ['ZIndexLayer', 'Draws its children in another layer of the chart.'],
   ['Layer', 'A group of SVG elements.'],
   ['Surface', 'An svg element with a view box.'],
@@ -219,22 +238,29 @@ export function readTypes(): TypeApi[] {
     .map((name) => ({ name, source: typeSources.get(name)! }));
 }
 
-const isChart = (name: string) => name.endsWith('Chart');
+const roundCharts = ['PieChart', 'RadarChart', 'RadialBarChart'];
+const flatCharts = ['LineChart', 'BarChart', 'AreaChart', 'ScatterChart', 'ComposedChart', 'FunnelChart'];
+/** Charts share their props, which are declared and get their defaults in other files. */
+function sourcesOf(name: string): { interfaceName: string; files: string[] } {
+  if (roundCharts.includes(name)) return { interfaceName: 'PolarChartProps', files: [name, 'PolarChart', 'ChartRoot'] };
+  if (flatCharts.includes(name)) return { interfaceName: 'CartesianChartProps', files: [name, 'ChartRoot'] };
+  return { interfaceName: `${name}Props`, files: [name] };
+}
 
 export function readApi(): ComponentApi[] {
   return components.map(([name, summary]) => {
     const props = new Map<string, Omit<Prop, 'defaultValue'>>();
-    const interfaceName = isChart(name) ? 'CartesianChartProps' : `${name}Props`;
+    const { interfaceName, files } = sourcesOf(name);
     const passesOn = collect(interfaceName, new Set(['ref', 'svgRef']), props);
-    if (props.size === 0 && !passesOn) throw new Error(`No props found for ${name}`);
-    const own = defaults.get(isChart(name) ? 'CartesianChart' : name);
+    if (props.size === 0 && !passesOn && name !== 'Cell') throw new Error(`No props found for ${name}`);
+    const defaultOf = (key: string) => files.map((file) => defaults.get(file)?.get(key)).find((value) => value);
     return {
       name,
       summary,
       passesOn: elementNames[passesOn] ?? '',
       props: [...props].map(([key, prop]) => ({
         ...prop,
-        defaultValue: clean(own?.get(key) ?? shared[name]?.[key] ?? ''),
+        defaultValue: clean(defaultOf(key) ?? shared[name]?.[key] ?? ''),
       })),
     };
   });

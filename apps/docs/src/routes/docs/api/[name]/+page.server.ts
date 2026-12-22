@@ -24,6 +24,37 @@ const usage: Record<string, string> = {
   <Bar dataKey="orders" fill="#8fb4ee" />
   <Line dataKey="returns" />
 </ComposedChart>`,
+  PieChart: `<PieChart width={300} height={260}>
+  <Pie data={spending} dataKey="value" innerRadius="60%" />
+</PieChart>`,
+  RadarChart: `<RadarChart {data} width={300} height={260}>
+  <PolarGrid />
+  <PolarAngleAxis dataKey="skill" />
+  <Radar dataKey="points" fill="#1f63d0" fillOpacity={0.3} />
+</RadarChart>`,
+  RadialBarChart: `<RadialBarChart {data} width={300} height={260} innerRadius="40%">
+  <RadialBar dataKey="share" background />
+</RadialBarChart>`,
+  FunnelChart: `<FunnelChart width={400} height={260}>
+  <Funnel data={steps} dataKey="people" nameKey="step" label />
+</FunnelChart>`,
+  Treemap: `<Treemap data={folders} dataKey="size" width={500} height={280} />`,
+  Sankey: `<Sankey data={{ nodes, links }} width={500} height={300} label />`,
+  SunburstChart: `<SunburstChart data={regions} width={300} height={300} />`,
+  Pie: `<Pie data={spending} dataKey="value" innerRadius="60%" paddingAngle={2} cornerRadius={6} />`,
+  Radar: `<Radar dataKey="points" stroke="#1f63d0" fill="#1f63d0" fillOpacity={0.3} />`,
+  RadialBar: `<RadialBar dataKey="share" background cornerRadius={8} />`,
+  Funnel: `<Funnel data={steps} dataKey="people" nameKey="step" lastShapeType="rectangle" />`,
+  Cell: `<Bar dataKey="value">
+  {#each data as entry (entry.name)}<Cell fill={entry.value < 0 ? 'red' : 'green'} />{/each}
+</Bar>`,
+  PolarAngleAxis: `<PolarAngleAxis dataKey="skill" />`,
+  PolarRadiusAxis: `<PolarRadiusAxis angle={90} domain={[0, 100]} />`,
+  PolarGrid: `<PolarGrid gridType="circle" />`,
+  Sector: `<Sector cx={80} cy={80} innerRadius={40} outerRadius={70} startAngle={0} endAngle={120} cornerRadius={6} />`,
+  Trapezoid: `<Trapezoid x={10} y={10} upperWidth={120} lowerWidth={70} height={40} />`,
+  Polygon: `<Polygon points={[{ x: 10, y: 60 }, { x: 40, y: 10 }, { x: 70, y: 60 }]} />`,
+  ThemeProvider: `<ThemeProvider theme={darkTheme}>…</ThemeProvider>`,
   Bar: `<Bar dataKey="orders" fill="#1f63d0" radius={[4, 4, 0, 0]} />`,
   BarStack: `<BarStack radius={6}>
   <Bar dataKey="done" fill="#0f766e" />
@@ -73,6 +104,24 @@ const guides: Record<string, string> = {
   ZAxis: 'scatter',
   Brush: 'zoom',
   ZIndexLayer: 'hooks',
+  ...Object.fromEntries(
+    [
+      'PieChart',
+      'Pie',
+      'RadarChart',
+      'Radar',
+      'RadialBarChart',
+      'RadialBar',
+      'PolarAngleAxis',
+      'PolarRadiusAxis',
+      'PolarGrid',
+    ].map((name) => [name, 'pies']),
+  ),
+  ...Object.fromEntries(
+    ['FunnelChart', 'Funnel', 'Treemap', 'Sankey', 'SunburstChart'].map((name) => [name, 'diagrams']),
+  ),
+  ThemeProvider: 'themes',
+  Cell: 'bars',
   ReferenceLine: 'labels',
   ReferenceArea: 'labels',
   ReferenceDot: 'labels',

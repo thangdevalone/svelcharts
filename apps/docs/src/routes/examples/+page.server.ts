@@ -47,6 +47,27 @@ const groups = [
     ],
   },
   {
+    id: 'round-charts',
+    title: 'Pies, radars and rings',
+    examples: [
+      ['Donut', 'Donut', 'With gaps, round corners and the total in the middle.'],
+      ['PieLabels', 'Pie with labels', 'Names and shares around the pie.'],
+      ['Gauge', 'Gauge', 'Half a donut with two sectors.'],
+      ['RadarCompare', 'Radar', 'Two series around the same axes.'],
+      ['RadialGoals', 'Rings', 'Round bars that show shares of 100.'],
+    ],
+  },
+  {
+    id: 'diagrams',
+    title: 'Diagrams',
+    examples: [
+      ['FunnelSteps', 'Funnel', 'How many are left after every step.'],
+      ['TreemapDisk', 'Treemap', 'Tiles as large as their values, drawn by a snippet.'],
+      ['SankeyBudget', 'Sankey', 'Flows from the left to the right.'],
+      ['SunburstSales', 'Sunburst', 'A hierarchy in rings.'],
+    ],
+  },
+  {
     id: 'combined-charts',
     title: 'Combined',
     examples: [
@@ -70,6 +91,7 @@ const groups = [
     id: 'customising',
     title: 'Customising',
     examples: [
+      ['RoundedTheme', 'Rounded and dark', 'Themes change the whole chart at once.'],
       ['CustomTooltip', 'Your own tooltip', 'The content snippet receives the active values.'],
       ['TooltipRows', 'A tooltip with rows and a total', 'The payload has one entry for every series.'],
       ['OwnLegend', 'Your own legend', 'Buttons that hide lines, also with the keyboard.'],

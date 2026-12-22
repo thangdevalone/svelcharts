@@ -1,13 +1,15 @@
 <script lang="ts" module>
   import type { Snippet } from '#lib/server.js';
 
-  export type Template = 'bar' | 'stackedBar' | 'line' | 'area' | 'stackedArea';
+  export type Template = 'bar' | 'stackedBar' | 'line' | 'area' | 'stackedArea' | 'pie';
   /** Highlighted while the site is built, with values that stand for the ones of the controls. */
   export type Templates = Record<Template, Snippet>;
 </script>
 
 <script lang="ts">
   import {
+    Pie,
+    PieChart,
     Area,
     AreaChart,
     Bar,
@@ -38,6 +40,7 @@
     { value: 'bar', title: 'Bar' },
     { value: 'line', title: 'Line' },
     { value: 'area', title: 'Area' },
+    { value: 'pie', title: 'Donut' },
   ] as const;
   const curves = [
     { value: 'monotone', title: 'Smooth' },
@@ -59,8 +62,13 @@
 
   const { main, light } = $derived(colours[colour]!);
   const template = $derived(
-    templates[kind === 'line' || !isStacked ? kind : kind === 'bar' ? 'stackedBar' : 'stackedArea'],
+    templates[kind === 'line' || kind === 'pie' || !isStacked ? kind : kind === 'bar' ? 'stackedBar' : 'stackedArea'],
   );
+  const shares = $derived([
+    { name: 'online', value: 372, fill: main },
+    { name: 'shops', value: 345, fill: light },
+    { name: 'partners', value: 120, fill: '#dfe4ee' },
+  ]);
   const fillIn = (text: string, show: (value: string) => string) =>
     text
       .replaceAll('#c00001', show(main))
@@ -102,6 +110,19 @@
             <Line type={curve} dataKey="online" stroke={main} strokeWidth={2} />
             <Line type={curve} dataKey="shops" stroke={light} strokeWidth={2} />
           </LineChart>
+        {:else if kind === 'pie'}
+          <PieChart title="Orders per channel">
+            <Tooltip />
+            <Legend />
+            <Pie
+              data={shares}
+              dataKey="value"
+              innerRadius="58%"
+              outerRadius="92%"
+              paddingAngle={2}
+              cornerRadius={radius}
+            />
+          </PieChart>
         {:else}
           <AreaChart {data} title="Orders per month">
             {@render frame()}
@@ -126,7 +147,7 @@
           {/each}
         </div>
       </fieldset>
-      {#if kind === 'bar'}
+      {#if kind === 'bar' || kind === 'pie'}
         <div class="field">
           <label class="name" for="corners">Corners <output for="corners">{radius} px</output></label>
           <input id="corners" type="range" min="0" max="20" bind:value={radius} />
@@ -152,7 +173,7 @@
         </div>
       </fieldset>
       <label class="check">
-        <input type="checkbox" bind:checked={isStacked} disabled={kind === 'line'} />Stacked
+        <input type="checkbox" bind:checked={isStacked} disabled={kind === 'line' || kind === 'pie'} />Stacked
       </label>
     </form>
   </div>

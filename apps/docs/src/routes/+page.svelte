@@ -1,6 +1,11 @@
 <script lang="ts">
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
+  import Donut from '#lib/examples/Donut.svelte';
+  import RadarCompare from '#lib/examples/RadarCompare.svelte';
+  import RadialGoals from '#lib/examples/RadialGoals.svelte';
+  import SankeyBudget from '#lib/examples/SankeyBudget.svelte';
+  import TreemapDisk from '#lib/examples/TreemapDisk.svelte';
   import Compare from '#lib/landing/Compare.svelte';
   import Growth from '#lib/landing/Growth.svelte';
   import Homes from '#lib/landing/Homes.svelte';
@@ -21,11 +26,16 @@
   const gallery = [
     { title: 'Area with a brush', text: 'Drag the handles to choose the days.', Chart: Visitors, isWide: true },
     { title: 'Stacked bars', text: 'With rounded ends of the stack.', Chart: Tasks },
+    { title: 'Donut', text: 'With gaps and the total in the middle.', Chart: Donut },
+    { title: 'Radar', text: 'Two series around the same axes.', Chart: RadarCompare },
+    { title: 'Treemap', text: 'Tiles drawn by a snippet.', Chart: TreemapDisk },
     { title: 'Range and line', text: 'Combined in one chart, with a limit.', Chart: Temperature },
     { title: 'Scatter', text: 'Size as a third value.', Chart: Homes },
     { title: 'Bars with labels', text: 'Coloured by the data.', Chart: Profit },
-    { title: 'Synchronised charts', text: 'Hover one, and both show the same hour.', Chart: Server, isWide: true },
+    { title: 'Sankey', text: 'Flows from the left to the right.', Chart: SankeyBudget, isWide: true },
+    { title: 'Rings', text: 'Round bars that show shares.', Chart: RadialGoals },
     { title: 'Error bars', text: 'The same on both sides, or not.', Chart: Growth },
+    { title: 'Synchronised charts', text: 'Hover one, and both show the same hour.', Chart: Server, isWide: true },
   ];
   const links = [
     { title: 'Get started', text: 'Install it and draw the first chart.', href: '/docs/' },
@@ -103,8 +113,8 @@
     <div class="container">
       <h2>One set of parts, many charts</h2>
       <p class="lead">
-        Line, bar, area, scatter and composed charts are ready. Pie, radar and others are
-        <a href="/docs/roadmap/">in progress</a>.
+        Lines, bars, areas, points, pies, radars, rings, funnels, treemaps, sankeys and sunbursts. They share the same
+        tooltip, legend and themes.
       </p>
       <div class="gallery">
         {#each gallery as { title, text, Chart, isWide } (title)}
@@ -146,7 +156,10 @@
       </div>
       <div class="panel"><OwnTheme /></div>
     </div>
-    <p class="more"><a href="/docs/styling/">More about styling</a></p>
+    <p class="more">
+      <a href="/docs/themes/">Light, dark and rounded themes</a> ·
+      <a href="/docs/customising/">All ways to customise</a>
+    </p>
   </section>
 
   <section class="band">
@@ -171,15 +184,15 @@
 
   <section class="container">
     <h2>Measured against Recharts</h2>
-    <p class="lead">173 drawings match Recharts 3.11.3 to 0.01 px.</p>
+    <p class="lead">709 drawings match Recharts 3.11.3 to 0.01 px.</p>
     <div class="sides">
       <div class="panel">
         <h3>Main thread time for 10,000 points</h3>
-        <Compare title="Main thread time" unit="ms" svelcharts={44} recharts={503} />
+        <Compare title="Main thread time" unit="ms" svelcharts={48} recharts={507} />
       </div>
       <div class="panel">
         <h3>Size of a typical line chart</h3>
-        <Compare title="Size with gzip" unit="KB" svelcharts={69.8} recharts={117.7} />
+        <Compare title="Size with gzip" unit="KB" svelcharts={73.4} recharts={117.7} />
       </div>
     </div>
     <p class="note">
@@ -336,6 +349,9 @@
   }
   .gallery .wide {
     grid-column: span 2;
+  }
+  .gallery {
+    grid-auto-flow: dense;
   }
   .gallery p {
     color: var(--muted);

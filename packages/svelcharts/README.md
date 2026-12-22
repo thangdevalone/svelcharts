@@ -6,7 +6,7 @@ the server and works with mouse, touch and keyboard.
 [Documentation](https://svelcharts.vercel.app/docs/) · [Examples](https://svelcharts.vercel.app/examples/) · [API](https://svelcharts.vercel.app/docs/api/) ·
 [Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
 
-![Bars, stacked areas, bars with a line, and bubbles, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
+![An area with a brush, rounded stacked bars, a donut, a radar and a treemap, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
 
 ## Install
 
@@ -43,13 +43,13 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
 
 ## What you can build
 
-|                 |                                                                                        |
-| --------------- | -------------------------------------------------------------------------------------- |
-| **Charts**      | `LineChart`, `BarChart`, `AreaChart`, `ScatterChart`, and `ComposedChart` for mixtures |
-| **Series**      | `Line`, `Bar`, `BarStack`, `Area`, `Scatter`                                           |
-| **Parts**       | `XAxis`, `YAxis`, `ZAxis`, `CartesianGrid`, `Tooltip`, `Legend`, `Brush`, `ErrorBar`   |
-| **Notes**       | `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea`, `ReferenceDot`                 |
-| **In progress** | Pie, radar, radial bar, funnel, treemap, sankey and sunburst charts, themes            |
+|                                |                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| **Lines, bars, areas, points** | `LineChart`, `BarChart`, `AreaChart`, `ScatterChart`, and `ComposedChart` for mixtures                       |
+| **Round charts**               | `PieChart` (also donuts and gauges), `RadarChart`, `RadialBarChart`                                          |
+| **Diagrams**                   | `FunnelChart`, `Treemap`, `Sankey`, `SunburstChart`                                                          |
+| **Parts**                      | Axes, grid, `Tooltip`, `Legend`, `Brush`, `ErrorBar`, `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea` |
+| **Looks**                      | `lightTheme`, `darkTheme`, `autoTheme`, `rounded`                                                            |
 
 ## Make it yours
 
@@ -58,6 +58,12 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
 ```svelte
 <Bar dataKey="orders" fill="#1f63d0" radius={[6, 6, 0, 0]} />
 <Line dataKey="visits" type="monotone" stroke="var(--brand)" strokeWidth={3} strokeLinecap="round" dot={false} />
+```
+
+**Themes.** One look for a whole chart, or with `ThemeProvider` for all of them. What you set on a part always wins.
+
+```svelte
+<BarChart {data} theme={{ ...darkTheme, ...rounded }}>
 ```
 
 **Snippets.** Replace a part with your own markup: a tooltip, a dot, a bar, a label.
@@ -74,11 +80,11 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
 
 ## Why this one
 
-- **Familiar.** Names, props and defaults are those of Recharts 3. More than 170 drawings are compared with Recharts on
+- **Familiar.** Names, props and defaults are those of Recharts 3. More than 700 drawings are compared with Recharts on
   every change and agree to 0.01 pixels.
 - **Server rendering.** With SvelteKit the finished chart is in the HTML, and it does not flicker when the page starts.
-- **Fast.** 10,000 points appear in 44 ms, compared with 503 ms in Recharts, and the bundle of a typical line chart is
-  40% smaller. [How this was measured](https://svelcharts.vercel.app/docs/performance/)
+- **Fast.** 10,000 points appear in 48 ms, compared with 507 ms in Recharts, and the bundle of a typical line chart is
+  38% smaller. [How this was measured](https://svelcharts.vercel.app/docs/performance/)
 - **Accessible.** Arrow keys move from point to point, screen readers hear the values, reduced motion is respected.
 
 ## Status

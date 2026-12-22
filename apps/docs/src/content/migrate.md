@@ -72,9 +72,9 @@ const x = scale?.('Mon');
 </script>
 ```
 
-## Cell is not there yet
+## Colours of single shapes
 
-Put `fill` into the data instead, as in [this example](/docs/bars/#colours).
+`Cell` works as in Recharts, except that handlers belong on the series. A `fill` in the data does the same with less code, as in [this example](/docs/bars/#colours).
 
 ## Some scales have to be registered
 
@@ -89,4 +89,6 @@ Put `fill` into the data instead, as in [this example](/docs/bars/#colours).
 - The handles of a `Brush` snap to the data when you let go of them.
 - A chart inside a `Brush` has stacks of its own. In Recharts they are added to those of the main chart.
 - Moves of the pointer are always handled once per frame. `throttleDelay` and `throttledEvents` do not exist.
+- `Treemap`, `Sankey` and `SunburstChart` can be used with the arrow keys as well.
+- `inactiveShape` of `Pie` does not exist. Recharts has deprecated it.
 - The server renders the chart, not an empty box.

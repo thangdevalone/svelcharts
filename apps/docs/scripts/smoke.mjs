@@ -155,8 +155,12 @@ async function tryPlayground() {
     .filter({ has: page.locator('.recharts-wrapper') })
     .first();
   const expectShapes = async (what, selector, count) => {
-    await page.waitForTimeout(150);
-    const found = await panel.locator(selector).count();
+    // Shapes appear one after the other while a chart draws itself.
+    let found;
+    for (let i = 0; i < 20 && found !== count; i++) {
+      await page.waitForTimeout(150);
+      found = await panel.locator(selector).count();
+    }
     if (found !== count) problems.push(`/: ${what} shows ${found} of ${count} shapes`);
   };
   await expectShapes('the bar chart', '.recharts-bar-rectangle', 12);
@@ -166,6 +170,9 @@ async function tryPlayground() {
   await expectShapes('the area chart', '.recharts-area-area', 2);
   await form.getByText('Stacked').click();
   await expectShapes('the area chart without a stack', '.recharts-area-area', 2);
+  await form.getByText('Bar', { exact: true }).click();
+  await form.getByText('Donut', { exact: true }).click();
+  await expectShapes('the donut', '.recharts-pie-sector', 3);
   await form.getByText('Bar', { exact: true }).click();
   await expectShapes('the bar chart, back again', '.recharts-bar-rectangle', 12);
   await page.close();
