@@ -1,12 +1,14 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/Funnel.tsx (the parts that need no React)
 
 import omit from 'es-toolkit/compat/omit';
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import type { Props as TrapezoidProps } from '../shape/Trapezoid.js';
 import type { GraphicalItemId } from '../state/graphicalItemsSlice.js';
 import type { TooltipPayload } from '../state/tooltipSlice.js';
 import { getValueByDataKey } from '../util/ChartUtils.js';
-import { getPercentValue } from '../util/DataUtils.js';
+import { getPercentValue, interpolate } from '../util/DataUtils.js';
 import type {
+  CartesianLayout,
   CartesianViewBoxRequired,
   ChartOffsetInternal,
   Coordinate,
@@ -213,3 +215,40 @@ export function computeFunnelTrapezoids({
 
   return trapezoids;
 }
+
+export const defaultFunnelAnimateItems: AnimationInterpolateFn<FunnelTrapezoidItem, CartesianLayout> = (
+  items,
+  animationElapsedTime,
+) => {
+  if (items == null) return [];
+  if (animationElapsedTime === 1) {
+    return items.flatMap((item) => (item.status === 'removed' ? [] : [item.next]));
+  }
+  return items.flatMap((item) => {
+    if (item.status === 'removed') return [];
+    if (item.status === 'matched') {
+      return [
+        {
+          ...item.next,
+          x: interpolate(item.prev.x as number, item.next.x as number, animationElapsedTime),
+          y: interpolate(item.prev.y as number, item.next.y as number, animationElapsedTime),
+          upperWidth: interpolate(item.prev.upperWidth, item.next.upperWidth, animationElapsedTime),
+          lowerWidth: interpolate(item.prev.lowerWidth, item.next.lowerWidth, animationElapsedTime),
+          height: interpolate(item.prev.height as number, item.next.height as number, animationElapsedTime),
+        },
+      ];
+    }
+    // added
+    const next: FunnelTrapezoidItem & TrapezoidViewBox = item.next;
+    return [
+      {
+        ...next,
+        x: interpolate(next.x + next.upperWidth / 2, next.x as number, animationElapsedTime),
+        y: interpolate(next.y + next.height / 2, next.y as number, animationElapsedTime),
+        upperWidth: interpolate(0, next.upperWidth, animationElapsedTime),
+        lowerWidth: interpolate(0, next.lowerWidth, animationElapsedTime),
+        height: interpolate(0, next.height as number, animationElapsedTime),
+      },
+    ];
+  });
+};

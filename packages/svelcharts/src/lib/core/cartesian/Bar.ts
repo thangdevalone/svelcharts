@@ -2,6 +2,7 @@
 
 import type { Series } from 'd3-shape';
 import omit from 'es-toolkit/compat/omit';
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import { withEntryFillColor } from '../fill/fillDefinitions.js';
 import type { ReactElement } from '../platform.js';
 import type { Props as RectangleProps } from '../shape/Rectangle.js';
@@ -16,8 +17,15 @@ import {
   getValueByDataKey,
   truncateByDomain,
 } from '../util/ChartUtils.js';
-import { isNan, mathSign } from '../util/DataUtils.js';
-import type { CartesianViewBoxRequired, ChartOffsetInternal, Coordinate, DataKey, TickItem } from '../util/types.js';
+import { interpolate, isNan, mathSign } from '../util/DataUtils.js';
+import type {
+  CartesianLayout,
+  CartesianViewBoxRequired,
+  ChartOffsetInternal,
+  Coordinate,
+  DataKey,
+  TickItem,
+} from '../util/types.js';
 
 type BarRectangleType = {
   x: number | null;
@@ -225,3 +233,58 @@ export function computeBarRectangles({
     })
     .filter((item) => item != null);
 }
+
+export const defaultBarAnimateItems: AnimationInterpolateFn<BarRectangleItem, CartesianLayout> = (
+  items,
+  animationElapsedTime,
+  layout,
+) => {
+  if (items == null) return [];
+  if (animationElapsedTime === 1) {
+    return items.flatMap((item) => (item.status === 'removed' ? [] : [item.next]));
+  }
+  return items.flatMap((item) => {
+    if (item.status === 'removed') {
+      // animate removed items to 0 height/width respective of layout
+      if (layout === 'horizontal') {
+        return [
+          {
+            ...item.prev,
+            height: interpolate(item.prev.height, 0, animationElapsedTime),
+            y: interpolate(item.prev.y, item.prev.y + item.prev.height, animationElapsedTime),
+          },
+        ];
+      }
+      return [{ ...item.prev, width: interpolate(item.prev.width, 0, animationElapsedTime) }];
+    }
+    if (item.status === 'matched') {
+      return [
+        {
+          ...item.next,
+          x: interpolate(item.prev.x, item.next.x, animationElapsedTime),
+          y: interpolate(item.prev.y, item.next.y, animationElapsedTime),
+          width: interpolate(item.prev.width, item.next.width, animationElapsedTime),
+          height: interpolate(item.prev.height, item.next.height, animationElapsedTime),
+        },
+      ];
+    }
+    // added
+    const { next } = item;
+    if (layout === 'horizontal') {
+      return [
+        {
+          ...next,
+          height: interpolate(0, next.height, animationElapsedTime),
+          y: interpolate(next.stackedBarStart, next.y, animationElapsedTime),
+        },
+      ];
+    }
+    return [
+      {
+        ...next,
+        width: interpolate(0, next.width, animationElapsedTime),
+        x: interpolate(next.stackedBarStart, next.x, animationElapsedTime),
+      },
+    ];
+  });
+};

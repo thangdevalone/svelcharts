@@ -37,7 +37,26 @@ pages.set('changelog', {
 
 const order = [
   ...['ssr', 'migrate'],
-  ...['lines', 'axes', 'tooltip', 'legend', 'sizing', 'styling', 'animation', 'events'],
+  ...[
+    'lines',
+    'bars',
+    'areas',
+    'scatter',
+    'pies',
+    'diagrams',
+    'labels',
+    'axes',
+    'tooltip',
+    'legend',
+    'sizing',
+    'styling',
+    'themes',
+    'customising',
+    'animation',
+    'events',
+    'zoom',
+    'hooks',
+  ],
   ...['performance', 'accessibility', 'typescript'],
   ...['troubleshooting', 'roadmap', 'changelog'],
 ];

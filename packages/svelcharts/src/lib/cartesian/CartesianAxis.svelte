@@ -5,6 +5,8 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Label, { toLabelProps } from '../component/Label.svelte';
+  import { setLabelBox } from '../component/labelContext.js';
   import Text, { type TextProps } from '../component/Text.svelte';
   import { getTickLineCoord, getTickTextAnchor, getTickVerticalAnchor } from '../core/cartesian/CartesianAxis.js';
   import { isValidTextAnchor } from '../core/component/Text.js';
@@ -14,10 +16,12 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { getXAxisSize, getYAxisSize } from '../core/state/selectors/axisSelectors.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import type { AxisPipeline } from '../state/AxisPipeline.svelte.js';
   import type { ChartState } from '../state/ChartState.svelte.js';
   import { useView } from '../state/register.svelte.js';
   import type { AxisTickContentProps, CartesianAxisProps } from './axisTypes.js';
+  import { bindTickEvents } from './tickEvents.js';
 
   interface Props extends CartesianAxisProps {
     chart: ChartState;
@@ -26,6 +30,7 @@
     zIndex: number;
     /** Passed to the text of every tick. */
     tickTextProps?: TextProps;
+    labelElement?: SVGTextElement | null;
     /** Called with the labels after they were drawn. */
     onlabels?: (labels: SVGGElement) => void;
   }
@@ -41,13 +46,16 @@
     axisLine = true,
     tickSize = 6,
     tickMargin = 2,
-    stroke = '#666',
+    stroke: ownStroke,
     strokeWidth,
     strokeOpacity,
     strokeDasharray,
     class: className,
     style,
     hide = false,
+    label,
+    labelElement = $bindable(null),
+    children,
     ...others
   }: Props = $props();
 
@@ -63,10 +71,21 @@
       ? getXAxisSize(chart.offset, axis.settings as XAxisSettings)
       : getYAxisSize(chart.offset, axis.settings as YAxisSettings),
   );
-  const isShown = $derived(!hide && size.width > 0 && size.height > 0);
+  const isShown = $derived(!hide && !chart.mainChart && size.width > 0 && size.height > 0);
+
+  setLabelBox(() => (isShown ? { ...axis.position, width: size.width, height: size.height } : undefined));
+  const labelProps = $derived(toLabelProps(label));
 
   const own = $derived(svgPropertiesNoEvents(others) as Record<string, unknown>);
-  const strokes = $derived({ stroke, strokeWidth, strokeOpacity, strokeDasharray });
+  const strokes = $derived(
+    getLook(
+      chart.theme,
+      'axis',
+      { stroke: ownStroke, strokeWidth, strokeOpacity, strokeDasharray },
+      { stroke: '#666' },
+    ),
+  );
+  const { stroke } = $derived(strokes);
 
   const axisLineAttributes = $derived.by(() => {
     const { x, y } = axis.position;
@@ -141,18 +160,10 @@
     return option as Record<string, unknown>;
   }
   const classOf = (option: unknown) => (option as { class?: string } | undefined)?.class;
-
-  /** Handlers on the axis receive the tick, its index and the event, in the order that Recharts uses. */
-  function tickEvents(entry: unknown, index: number) {
-    const handlers: Record<string, unknown> = {};
-    for (const [name, handler] of Object.entries(others)) {
-      if (name.startsWith('on') && typeof handler === 'function') {
-        handlers[name] = (event: Event) => (handler as (...args: unknown[]) => void)(entry, index, event);
-      }
-    }
-    return handlers;
-  }
 </script>
+
+{#if labelProps}<Label {...labelProps} bind:ref={labelElement} />{/if}
+{@render children?.()}
 
 {#snippet lines()}
   {#if isShown}
@@ -190,7 +201,7 @@
       style={toStyleString(style)}
     >
       {#each ticks as { entry, tick: { x, y } }, i (i)}
-        <g class="recharts-layer recharts-cartesian-axis-tick-label" {...tickEvents(entry, i)}>
+        <g class="recharts-layer recharts-cartesian-axis-tick-label" {...bindTickEvents(others, entry, i)}>
           {#if tickSnippet}
             {@render tickSnippet({
               ...textProps,

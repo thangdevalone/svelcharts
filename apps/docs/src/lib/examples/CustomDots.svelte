@@ -8,7 +8,7 @@
 <ResponsiveContainer width="100%" height={260}>
   <LineChart {data} title="Test score per run">
     <CartesianGrid vertical={false} />
-    <XAxis dataKey="run" />
+    <XAxis dataKey="run" padding={{ left: 10, right: 10 }} />
     <YAxis domain={[0, 100]} />
     <Line dataKey="score" stroke="#8a94a8">
       {#snippet dot({ cx, cy, value })}

@@ -1,0 +1,52 @@
+---
+title: Themes and rounded style
+description: One look for all charts, light, dark or rounded.
+group: Guides
+---
+
+Without a theme, charts look like those of Recharts. A theme sets colours, lines and corners for a whole chart. What you set on a part always wins.
+
+[example RoundedTheme]
+
+## For one chart, or for all
+
+```svelte
+<BarChart {data} theme={rounded}>
+```
+
+```svelte
+<script>
+  import { darkTheme, rounded, ThemeProvider } from 'svelcharts';
+</script>
+
+<ThemeProvider theme={{ ...darkTheme, ...rounded }}>
+  <!-- all charts in here -->
+</ThemeProvider>
+```
+
+A `theme` on a chart replaces the one around it, and `theme={null}` turns it off.
+
+## What there is
+
+| Theme        | Effect                                                               |
+| ------------ | -------------------------------------------------------------------- |
+| `lightTheme` | Colours for a light page. Series get different colours by themselves |
+| `darkTheme`  | Colours for a dark page                                              |
+| `autoTheme`  | One of the two, as the visitor's system asks for                     |
+| `rounded`    | Round bars, line ends, sectors and tooltips. Changes no colour       |
+
+`rounded` rounds the ends of bars that point away from the axis, and only the outer end of a stack. It leaves treemaps, sankeys and funnels as they are.
+
+## Your own theme
+
+A theme is an object. Take one and change what you need:
+
+```ts
+import { lightTheme, rounded, type ChartTheme } from 'svelcharts';
+
+export const ourTheme: ChartTheme = {
+  ...lightTheme,
+  ...rounded,
+  shape: { ...rounded.shape, barRadius: 10 },
+};
+```

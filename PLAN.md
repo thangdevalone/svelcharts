@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, 1, 2, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 3.**
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Giai đoạn 3 đến 6 nằm trên nhánh `more-charts`, chưa phát hành.
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,31 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 5 và 6 (2026-12-22)**
+
+- **Xong:** `PieChart`, `RadarChart`, `RadialBarChart` cùng trục và lưới tròn; `FunnelChart`, `Treemap`, `Sankey`, `SunburstChart`; `Cell`; `shape` cho `Line` và `Area`; theme sáng, tối, tự động và `rounded` (bo góc, không có trong Recharts).
+- **Khớp Recharts:** 709 hình, gần như mỗi kiểu chart được so cả khi không có theme lẫn trong `lightTheme`.
+- **Dung lượng gzip:** 59,9 KB (tối thiểu) và 73,4 KB (thường gặp). **Xa mục tiêu 45 và 60 KB hơn trước.** `LineChart` không kéo theo code của chart tròn; phần tăng thêm chủ yếu là theme. Phải xử lý trước beta.
+- **Lỗi đã sửa:** series, trục hoặc phần khác thay chỗ nhau trong cùng một lần cập nhật thì cái mới bị mất. Teardown của effect đọc state cũ, nên `Registry` giữ thêm bản sao thường của các danh sách. Lỗi có trong 0.0.2.
+- **Chưa có:** nền của nhãn, gradient và pattern trong theme, `inactiveShape` (Recharts đã bỏ), sự kiện trên `Cell`.
+- **Chưa kiểm kỹ:** `autoTheme`, và `darkTheme` chưa so với Recharts.
+
+**Ghi nhận từ giai đoạn 4 (2026-12-22)**
+
+- **Xong:** `Brush` kèm bản thu nhỏ bên trong, `syncId` và `syncMethod`, tooltip theo ngón tay, 21 hook, `ZIndexLayer`, `DefaultZIndexes`, `getNiceTickValues`, `getRelativeCoordinate`.
+- **Chart thu nhỏ có state riêng** và mượn thiết lập trục của chart chính. Đơn giản hơn cờ `isPanorama` xuyên suốt của Recharts, và không trộn series của hai chart.
+- **Bẫy SSR:** component đọc chart ngay trong markup (hook, `Brush`) chạy cả ở lượt thu thập. Derived trên server chỉ tính một lần, nên ở lượt đó chúng phải đọc chart nháp (`getChartInPlace`). Component cần hình của series thì phải vẽ qua view.
+- **Khác Recharts có chủ ý:** kéo bằng Pointer Events thay cho cặp chuột và chạm, nên không có `leaveTimeOut`; thả tay thì tay nắm về đúng điểm dữ liệu; data dài thêm vẫn giữ phần cuối trong khung; `useCartesianScale` trả về giữa cột, không phải mép; không có `throttleDelay`.
+- **Chưa thử** trên điện thoại thật. Chạm mới được test bằng sự kiện giả lập trong Chrome.
+
+**Ghi nhận từ giai đoạn 3 (2026-12-22)**
+
+- **Xong:** `BarChart`, `AreaChart`, `ScatterChart`, `ComposedChart`; `Bar`, `BarStack`, `Area`, `Scatter`, `ZAxis`; `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea`, `ReferenceDot`, `ErrorBar`, `Rectangle`; tiêu đề trục (prop `label`), tooltip theo từng cột (`shared={false}`).
+- **Khớp Recharts:** 166 cấu hình, gồm 160 chart, khớp hình học trong 0,01px. Vùng cắt (`clipPath`) không nằm trong phép so này, được test riêng.
+- **Chưa có:** nền và `textPath` của `Text`, prop `shape` của `Line` và `Area`, animation riêng của `Rectangle`, vị trí nhãn cho chart tròn. Làm ở giai đoạn 5. `Cell` ở giai đoạn 5; tạm thay bằng `fill` trong data.
+- **Khác Recharts có chủ ý:** dot của `Line` theo thứ tự trong mã, không luôn nằm trên `Scatter`; `activeShape` chỉ đổi điểm đang trỏ, không đổi điểm cùng số thứ tự của nhóm khác; `<Label>` nhận chữ qua `value`.
+- **Dung lượng gzip:** 56,7 KB (tối thiểu) và 69,8 KB (thường gặp), tăng khoảng 4 KB vì mọi series đều kéo theo `LabelList`. Xử lý cùng mục dung lượng trước beta.
 
 **Ghi nhận từ giai đoạn 2 (2026-12-22): qua cổng**
 

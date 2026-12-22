@@ -18,8 +18,10 @@ import {
   type TooltipPayloadConfiguration,
   type TooltipState as RechartsTooltipState,
 } from '../core/state/tooltipSlice.js';
+import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
 import type { TooltipTrigger } from '../core/chart/types.js';
-import type { Coordinate, RelativePointer } from '../core/util/types.js';
+import type { Coordinate, DataKey, RelativePointer } from '../core/util/types.js';
+import { ITEM_ID, ITEM_INDEX } from './itemEvents.js';
 import type { ChartState } from './ChartState.svelte.js';
 import { stable } from './reactivity.svelte.js';
 
@@ -39,6 +41,14 @@ const defaultSettings: TooltipSettings = {
   defaultIndex: undefined,
 };
 
+/** One shape of a series: a bar or a point. */
+export interface ItemTarget {
+  id: string;
+  index: number | string;
+  dataKey: DataKey<any> | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
+  coordinate: Coordinate | undefined;
+}
+
 const samePoint = (a: Coordinate | undefined, b: Coordinate | undefined) => a?.x === b?.x && a?.y === b?.y;
 
 /**
@@ -51,6 +61,10 @@ export class TooltipState {
   axisHover = $state.raw<TooltipInteractionState>(noInteraction);
   axisClick = $state.raw<TooltipInteractionState>(noInteraction);
   keyboard = $state.raw<TooltipInteractionState>(noInteraction);
+  itemHover = $state.raw<TooltipInteractionState>(noInteraction);
+  itemClick = $state.raw<TooltipInteractionState>(noInteraction);
+  /** What another chart with the same `syncId` shows. */
+  sync = $state.raw<TooltipInteractionState>(noInteraction);
 
   constructor(chart: ChartState) {
     this.#chart = chart;
@@ -70,7 +84,9 @@ export class TooltipState {
   #state: RechartsTooltipState = $derived.by(() => ({
     ...initialState,
     axisInteraction: { hover: this.axisHover, click: this.axisClick },
+    itemInteraction: { hover: this.itemHover, click: this.itemClick },
     keyboardInteraction: this.keyboard,
+    syncInteraction: { ...initialState.syncInteraction, ...this.sync },
     tooltipItemPayloads: this.#configurations,
     settings: this.settings,
   }));
@@ -84,6 +100,30 @@ export class TooltipState {
     combineTooltipInteractionState(this.#state, this.eventType, this.settings.trigger, this.settings.defaultIndex),
   );
 
+  /** Set where an index is no number: all of them, in the order of the arrow keys. */
+  get #names(): readonly string[] | undefined {
+    return this.#configurations[0]?.indexes;
+  }
+  indexAt(position: number): string {
+    return this.#names?.[position] ?? String(position);
+  }
+  positionOf(index: TooltipIndex): number {
+    return this.#names?.indexOf(index ?? '') ?? Number(index);
+  }
+
+  /** How many stops there are for the arrow keys. */
+  get pointCount(): number {
+    if (this.#names) return this.#names.length;
+    const { tooltipTicks, displayedData } = this.#chart.tooltipAxis;
+    // Single shapes: the keys go through the first series.
+    if (this.eventType === 'item') {
+      return (
+        ((this.#configurations[0]?.dataDefinedOnItem as readonly unknown[] | undefined) ?? displayedData).length ?? 0
+      );
+    }
+    return tooltipTicks?.length || displayedData.length;
+  }
+
   /** A primitive: while the pointer stays near the same data point, nothing below runs again. */
   index: TooltipIndex = $derived.by(() => {
     const axis = this.#chart.tooltipAxis;
@@ -94,12 +134,14 @@ export class TooltipState {
       axis.domain,
     );
     // Data can shrink while the pointer rests on its last point.
-    const count = axis.tooltipTicks?.length ?? axis.displayedData.length;
+    const count = this.eventType === 'axis' ? this.pointCount : axis.displayedData.length;
     return index != null && Number(index) >= count ? null : index;
   });
 
   isActive = $derived(this.#interaction.active && this.index != null);
   graphicalItemId = $derived(this.#interaction.graphicalItemId);
+  /** Only set when single shapes react to the pointer, and not whole categories. */
+  activeDataKey = $derived(this.#interaction.dataKey);
 
   #activeConfigurations = $derived.by(() =>
     combineTooltipPayloadConfigurations(this.#state, this.eventType, this.settings.trigger, this.settings.defaultIndex),
@@ -115,7 +157,7 @@ export class TooltipState {
         this.#chart.chartData,
         this.#chart.tooltipAxis.settings.dataKey,
         this.label,
-        arrayTooltipSearcher,
+        this.#chart.options.tooltipPayloadSearcher ?? arrayTooltipSearcher,
         this.eventType,
       ) ?? [],
   );
@@ -127,7 +169,8 @@ export class TooltipState {
   coordinate: Coordinate | undefined = $derived.by(
     stable(samePoint, () => {
       const { coordinate } = this.#interaction;
-      return (coordinate ?? this.coordinateOf(this.settings.defaultIndex)) as Coordinate | undefined;
+      const index = this.keyboard.active ? this.keyboard.index : this.settings.defaultIndex;
+      return (coordinate ?? this.coordinateOf(index)) as Coordinate | undefined;
     }),
   );
 
@@ -141,7 +184,7 @@ export class TooltipState {
       tooltipAxis.tooltipTicks,
       index,
       this.#activeConfigurations,
-      undefined,
+      this.#chart.polarViewBox,
     ) as Coordinate | undefined;
   }
 
@@ -153,7 +196,7 @@ export class TooltipState {
     return combineActiveProps(
       pointer,
       layout,
-      undefined,
+      this.#chart.polarViewBox,
       tooltipAxis.kind,
       tooltipAxis.rangeWithReverse,
       tooltipAxis.tooltipTicks,
@@ -185,6 +228,40 @@ export class TooltipState {
     if (this.axisHover.active) this.axisHover = { ...this.axisHover, active: false };
   }
 
+  enterItem(target: ItemTarget) {
+    this.#deactivateKeyboard();
+    this.itemHover = interactionWith(target);
+  }
+
+  /** Finds the shape under a finger, which sends no `mouseenter`. */
+  touchItem(element: Element | null) {
+    const shape = element?.closest(`[${ITEM_ID}]`);
+    if (!shape) return;
+    const [id, name] = [shape.getAttribute(ITEM_ID)!, shape.getAttribute(ITEM_INDEX)!];
+    const item = this.#chart.items.find((other) => (other.settings as GraphicalItemSettings).id === id);
+    if (item && this.#names) {
+      const coordinate = (item.tooltip as TooltipPayloadConfiguration).getPosition(name);
+      this.enterItem({ id, index: name, dataKey: (item.settings as GraphicalItemSettings).dataKey, coordinate });
+      return;
+    }
+    const index = Number(name);
+    const shapes = item?.geometry as
+      readonly { originalDataIndex?: number; tooltipPosition?: Coordinate }[] | undefined;
+    const target = shapes?.find((shape, i) => (shape.originalDataIndex ?? i) === index);
+    if (!item || !target) return;
+    const { dataKey } = item.settings as GraphicalItemSettings;
+    this.enterItem({ id, index, dataKey, coordinate: target.tooltipPosition });
+  }
+
+  leaveItem() {
+    if (this.itemHover.active) this.itemHover = { ...this.itemHover, active: false };
+  }
+
+  clickItem(target: ItemTarget) {
+    this.#deactivateKeyboard();
+    this.itemClick = interactionWith(target);
+  }
+
   setKeyboard(active: boolean, index: TooltipIndex | undefined) {
     this.keyboard = { ...noInteraction, active, index, coordinate: this.coordinateOf(index) };
   }
@@ -195,6 +272,7 @@ export class TooltipState {
 
   /** Whether the tooltip can stop at this index. After zooming or with a narrow domain some points are out of view. */
   isReachable(index: number): boolean {
+    if (this.#names) return index >= 0 && index < this.#names.length;
     const { displayedData, settings, domain } = this.#chart.tooltipAxis;
     const interaction = { ...noInteraction, index: String(index) };
     return combineActiveTooltipIndex(interaction, displayedData, settings.dataKey as never, domain) != null;
@@ -205,5 +283,13 @@ const interactionAt = (index: TooltipIndex, coordinate: Coordinate | undefined):
   ...noInteraction,
   active: true,
   index,
+  coordinate,
+});
+
+const interactionWith = ({ id, index, dataKey, coordinate }: ItemTarget): TooltipInteractionState => ({
+  active: true,
+  index: String(index),
+  dataKey,
+  graphicalItemId: id,
   coordinate,
 });

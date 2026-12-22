@@ -1,5 +1,8 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/polar/Pie.tsx (the parts that need no React)
 
+import get from 'es-toolkit/compat/get';
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
+import { isDataAttribute, isSvgElementPropKey } from '../util/svgPropertiesNoEvents.js';
 import type { TooltipTriggerInfo } from '../context/tooltipContext.js';
 import { readEntryFill } from '../fill/fillDefinitions.js';
 import type { ReactElement } from '../platform.js';
@@ -7,9 +10,9 @@ import type { ChartData } from '../state/chartDataSlice.js';
 import type { TooltipPayload } from '../state/tooltipSlice.js';
 import type { PiePresentationProps, PieSettings } from '../state/types/PieSettings.js';
 import { getValueByDataKey } from '../util/ChartUtils.js';
-import { getPercentValue, isNumber, mathSign } from '../util/DataUtils.js';
+import { getPercentValue, interpolate, isNumber, mathSign } from '../util/DataUtils.js';
 import { getMaxRadius, polarToCartesian } from '../util/PolarUtils.js';
-import type { ChartOffsetInternal, DataKey, GeometrySector } from '../util/types.js';
+import type { ChartOffsetInternal, DataKey, GeometrySector, PolarLayout } from '../util/types.js';
 
 export type PieSectorData = GeometrySector &
   TooltipTriggerInfo & {
@@ -206,3 +209,86 @@ export function computePieSectors({
   }
   return sectors;
 }
+
+/**
+ * Properties needed by custom label renderers that happen to share their names with SVG
+ * attributes. Everything else that is a valid SVG property must not leak from a data entry
+ * onto the label line or the label text: labels keep the entry color only.
+ * https://github.com/recharts/recharts/issues/7974
+ */
+const LABEL_GEOMETRY_PROP_KEYS = new Set(['cx', 'cy', 'r', 'name']);
+
+export function filterEntryPropsForLabels<T extends object>(obj: T): Partial<T> {
+  const result: Partial<T> = {};
+  for (const key in obj) {
+    if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+      continue;
+    }
+    if (key === 'id' || isDataAttribute(key)) {
+      continue;
+    }
+    if (isSvgElementPropKey(key) && !LABEL_GEOMETRY_PROP_KEYS.has(key)) {
+      continue;
+    }
+    result[key] = obj[key];
+  }
+  return result;
+}
+
+export const getPieLabelAnchor = (x: number, cx: number) => {
+  if (x > cx) {
+    return 'start';
+  }
+  if (x < cx) {
+    return 'end';
+  }
+
+  return 'middle';
+};
+
+export const defaultPieAnimateItems: AnimationInterpolateFn<PieSectorDataItem, PolarLayout> = (
+  items,
+  animationElapsedTime,
+) => {
+  if (items == null) return [];
+  const stepData: PieSectorDataItem[] = [];
+  const firstNonRemoved = items.find((item) => item.status !== 'removed');
+  let curAngle: number = firstNonRemoved ? firstNonRemoved.next.startAngle : 0;
+
+  items.forEach((item, index) => {
+    if (item.status === 'removed') return;
+
+    if (item.status === 'matched') {
+      /*
+       * The padding angle can itself change between prev and next (for example when a segment's
+       * value crosses zero, its padding drops to 0). Interpolate it the same way as the arc angle
+       * itself, otherwise the gap snaps to its final value on the very first animation frame,
+       * throwing off every angle computed afterwards, including the closing gap of the last sector.
+       */
+      const paddingAngle =
+        index > 0
+          ? interpolate(get(item.prev, 'paddingAngle', 0), get(item.next, 'paddingAngle', 0), animationElapsedTime)
+          : 0;
+      const angle = interpolate(
+        item.prev.endAngle - item.prev.startAngle,
+        item.next.endAngle - item.next.startAngle,
+        animationElapsedTime,
+      );
+      const latest = { ...item.next, startAngle: curAngle + paddingAngle, endAngle: curAngle + angle + paddingAngle };
+      stepData.push(latest);
+      curAngle = latest.endAngle;
+    } else {
+      // added
+      const paddingAngle = index > 0 ? get(item.next, 'paddingAngle', 0) : 0;
+      const deltaAngle = interpolate(0, item.next.endAngle - item.next.startAngle, animationElapsedTime);
+      const latest = {
+        ...item.next,
+        startAngle: curAngle + paddingAngle,
+        endAngle: curAngle + deltaAngle + paddingAngle,
+      };
+      stepData.push(latest);
+      curAngle = latest.endAngle;
+    }
+  });
+  return stepData;
+};

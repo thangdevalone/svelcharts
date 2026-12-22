@@ -68,6 +68,113 @@ async function use() {
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(200);
   expect('the keyboard', (await page.locator('#Simple .recharts-tooltip-label').textContent()) === 'Feb');
+  await page.locator('#Bubbles .recharts-scatter-symbol').first().hover();
+  await page.waitForTimeout(200);
+  const values = await page.locator('#Bubbles .recharts-tooltip-wrapper').textContent();
+  expect('the tooltip of a point', values?.includes('82'));
+  // With a real pointer: tests of the library can only imitate its capture.
+  const days = page.locator('#BrushChart .recharts-xAxis-tick-labels').first();
+  const [before, handle] = [await days.textContent(), page.locator('#BrushChart .recharts-brush-traveller').first()];
+  await handle.scrollIntoViewIfNeeded();
+  const { x, y, height } = await handle.boundingBox();
+  await page.mouse.move(x + 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x - 150, y - 40, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  const after = await days.textContent();
+  expect('the brush', after !== before);
+  await page.mouse.move(x, y, { steps: 3 });
+  expect('letting go of the brush', (await days.textContent()) === after);
+
+  await page
+    .locator('#SyncedCharts .recharts-wrapper')
+    .first()
+    .hover({ position: { x: 200, y: 60 } });
+  await page.waitForTimeout(200);
+  const tips = await page.locator('#SyncedCharts .recharts-tooltip-label').allTextContents();
+  expect('synchronising', tips.length === 2 && tips[0] !== '' && tips[0] === tips[1]);
+
+  const kept = page.locator('#OwnLegend .recharts-line-curve');
+  await page.locator('#OwnLegend button').first().focus();
+  await page.keyboard.press('Enter');
+  expect(
+    'the own legend',
+    (await kept.count()) === 2 && (await page.locator('#OwnLegend .recharts-wrapper button').count()) === 3,
+  );
+  expect(
+    'its focus',
+    await page
+      .locator('#OwnLegend button')
+      .first()
+      .evaluate((node) => node === document.activeElement),
+  );
+
+  const bars = page.locator('#Controls .recharts-bar-rectangle');
+  await page.locator('#Controls select').selectOption({ label: '7 days' });
+  expect('choosing a period', (await bars.count()) === 7);
+  await page.locator('#Controls input[value=line]').check();
+  expect(
+    'choosing a line',
+    (await bars.count()) === 0 && (await page.locator('#Controls .recharts-line-curve').count()) === 1,
+  );
+
+  await page.locator('#RoundedBars .recharts-bar-rectangle').first().hover();
+  await page.waitForTimeout(100);
+  expect('the active bar', (await page.locator('#RoundedBars .recharts-active-bar').count()) === 1);
+  const gradient = await page.locator('#GradientArea linearGradient').getAttribute('id');
+  const fill = await page.locator('#GradientArea .recharts-area-area').getAttribute('fill');
+  expect('the gradient', fill === `url(#${gradient})`);
+
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('#Threshold summary').click();
+  await page.locator('#Threshold .code button').last().click();
+  await page.waitForTimeout(100);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect('copying the code', copied.includes('useCartesianScale'));
+
+  // The menu and the code work before any script has run.
+  const plain = await browser.newPage({ viewport: { width: 375, height: 812 }, javaScriptEnabled: false });
+  await plain.goto(`${origin}/examples/`);
+  await plain.getByText('Find an example').click();
+  await plain.locator('.small').getByRole('link', { name: 'Brush', exact: true }).click();
+  expect('a link without JavaScript', plain.url().endsWith('#BrushChart'));
+  await plain.locator('#BrushChart summary').click();
+  expect('the code without JavaScript', await plain.locator('#BrushChart pre').isVisible());
+  await plain.close();
+  await page.close();
+}
+
+async function tryPlayground() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(`${origin}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const form = page.getByRole('form', { name: 'Change the chart' });
+  const panel = page
+    .locator('.chart')
+    .filter({ has: page.locator('.recharts-wrapper') })
+    .first();
+  const expectShapes = async (what, selector, count) => {
+    // Shapes appear one after the other while a chart draws itself.
+    let found;
+    for (let i = 0; i < 20 && found !== count; i++) {
+      await page.waitForTimeout(150);
+      found = await panel.locator(selector).count();
+    }
+    if (found !== count) problems.push(`/: ${what} shows ${found} of ${count} shapes`);
+  };
+  await expectShapes('the bar chart', '.recharts-bar-rectangle', 12);
+  await form.getByText('Stacked').click();
+  await expectShapes('the stacked bar chart', '.recharts-bar-rectangle', 12);
+  await form.getByText('Area', { exact: true }).click();
+  await expectShapes('the area chart', '.recharts-area-area', 2);
+  await form.getByText('Stacked').click();
+  await expectShapes('the area chart without a stack', '.recharts-area-area', 2);
+  await form.getByText('Bar', { exact: true }).click();
+  await form.getByText('Donut', { exact: true }).click();
+  await expectShapes('the donut', '.recharts-pie-sector', 3);
+  await form.getByText('Bar', { exact: true }).click();
+  await expectShapes('the bar chart, back again', '.recharts-bar-rectangle', 12);
   await page.close();
 }
 
@@ -78,6 +185,7 @@ await Promise.all([
   visit({ width: 1280, height: 900 }, paths.slice(0, half)),
   visit({ width: 1280, height: 900 }, paths.slice(half)),
   use(),
+  tryPlayground(),
 ]);
 await browser.close();
 await server.close();

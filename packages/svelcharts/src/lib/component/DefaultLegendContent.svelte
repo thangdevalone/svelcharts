@@ -29,6 +29,7 @@
   import { toStyleString } from '../core/util/style.js';
   import Surface from '../container/Surface.svelte';
   import LegendIcon from './LegendIcon.svelte';
+  import { findChart } from '../state/ChartState.svelte.js';
 
   let {
     payload = [],
@@ -43,6 +44,10 @@
     onmouseenter,
     onmouseleave,
   }: DefaultLegendContentProps = $props();
+
+  const chart = findChart();
+  const typography = $derived(chart?.theme?.typography as StyleObject | undefined);
+  const themeStyle = $derived(chart?.theme?.legend?.labelStyle as StyleObject | undefined);
 
   const itemStyle = $derived(
     `display:${layout === 'horizontal' ? 'inline-block' : 'block'};margin-right:10px;white-space:nowrap`,
@@ -76,9 +81,11 @@
           </Surface><span
             class="recharts-legend-item-text"
             style={toStyleString({
-              color: entry.color,
+              ...typography,
+              color: entry.color ?? typography?.color,
               whiteSpace: 'normal',
               overflowWrap: 'break-word',
+              ...themeStyle,
               ...labelStyle,
               ...(entry.inactive ? { color: inactiveColor } : undefined),
             })}

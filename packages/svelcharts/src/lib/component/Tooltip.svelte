@@ -6,7 +6,7 @@
   import type { TooltipIndex, TooltipPayload } from '../core/state/tooltipSlice.js';
   import type { UniqueOption } from '../core/util/payload/getUniqPayload.js';
   import type { StyleObject } from '../core/util/style.js';
-  import type { AllowInDimension, Coordinate } from '../core/util/types.js';
+  import type { AllowInDimension, Coordinate, LayoutType, PolarCoordinate } from '../core/util/types.js';
   import type { SvgProps } from '../types.js';
   import type { DefaultTooltipContentProps } from './DefaultTooltipContent.svelte';
 
@@ -21,10 +21,20 @@
   export interface CursorProps {
     points: ReadonlyArray<Coordinate>;
     payload: TooltipPayload;
+    /** The active point. In round charts also with its angle and radius. */
+    coordinate: Coordinate | PolarCoordinate;
     x: number;
     y: number;
     width: number;
     height: number;
+  }
+
+  /** What a chart gets that draws its cursor in its own way. */
+  export interface CursorShapeProps {
+    layout: LayoutType;
+    coordinate: Coordinate | PolarCoordinate;
+    points: ReadonlyArray<Coordinate>;
+    attributes: SvgProps<SVGPathElement>;
   }
 
   export interface TooltipProps extends Omit<DefaultTooltipContentProps, 'payload' | 'label' | 'accessibilityLayer'> {
@@ -64,13 +74,18 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import { hasSize, resolveTransitionProperty } from '../core/component/TooltipBoundingBox.js';
   import { getCursorPoints } from '../core/util/cursor/getCursorPoints.js';
+  import { getCursorRectangle } from '../core/util/cursor/getCursorRectangle.js';
+  import { getBandSizeOfAxis } from '../core/util/ChartUtils.js';
   import { getUniqPayload } from '../core/util/payload/getUniqPayload.js';
   import { toStyleString } from '../core/util/style.js';
   import { getTooltipTranslate } from '../core/util/tooltip/translate.js';
   import type { Size } from '../core/util/types.js';
   import { hasSignificantChange } from '../core/util/useElementSize.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
+  import Cross from '../shape/Cross.svelte';
   import Curve from '../shape/Curve.svelte';
+  import Rectangle from '../shape/Rectangle.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { watchElementSize } from '../state/elementSize.js';
   import { useExtra, useView } from '../state/register.svelte.js';
@@ -113,7 +128,14 @@
     defaultIndex: typeof defaultIndex === 'number' ? String(defaultIndex) : defaultIndex,
   }));
   useView('tooltip', () => 0, box, 'tooltip');
-  useView('tooltip-cursor', () => DefaultZIndexes.cursorLine, cursorView);
+  const cursorKind = ({ BarChart: 'rectangle', ScatterChart: 'cross' } as Record<string, 'rectangle' | 'cross'>)[
+    chart.chartName
+  ];
+  useView(
+    'tooltip-cursor',
+    () => (cursorKind === 'rectangle' ? DefaultZIndexes.cursorRectangle : DefaultZIndexes.cursorLine),
+    cursorView,
+  );
 
   const isActive = $derived(activeProp ?? tooltip.isActive);
   const label = $derived(tooltip.eventType === 'axis' ? tooltip.label : undefined);
@@ -179,9 +201,24 @@
     }),
   );
 
-  const cursorPoints = $derived(
-    tooltip.coordinate ? (getCursorPoints(chart.layout, tooltip.coordinate, chart.offset) as Coordinate[]) : [],
-  );
+  const cursorProps = $derived({
+    ...getLook(chart.theme, 'cursor', typeof cursor === 'object' ? cursor : {}, { stroke: '#ccc', fill: '#ccc' }),
+    pointerEvents: 'none',
+    ...(typeof cursor === 'object' ? (cursor as object) : undefined),
+    class: ['recharts-tooltip-cursor', typeof cursor === 'object' && cursor.class],
+  });
+  const cursorBox = $derived.by(() => {
+    if (cursorKind !== 'rectangle' || !tooltip.coordinate) return undefined;
+    const { withScale, tooltipTicks } = chart.tooltipAxis;
+    const size = getBandSizeOfAxis(withScale, tooltipTicks) ?? 0;
+    return getCursorRectangle(chart.layout, tooltip.coordinate, chart.offset, size);
+  });
+  const cursorPoints = $derived.by((): readonly Coordinate[] => {
+    if (!tooltip.coordinate) return [];
+    const points = getCursorPoints(chart.layout, tooltip.coordinate, chart.offset) ?? [];
+    return 'points' in points ? points.points : points;
+  });
+  const OwnCursor = chart.options.cursor;
 </script>
 
 <svelte:document {onkeydown} />
@@ -217,18 +254,36 @@
 {/snippet}
 
 {#snippet cursorView()}
-  {#if isActive && cursor && tooltip.coordinate && tooltip.eventType === 'axis'}
+  {#if isActive && cursor && tooltip.coordinate && (cursorKind === 'cross' || tooltip.eventType === 'axis')}
     {#if typeof cursor === 'function'}
-      {@render cursor({ points: cursorPoints, payload, ...chart.plotArea })}
-    {:else}
-      <Curve
-        stroke="#ccc"
-        fill="#ccc"
-        pointerEvents="none"
-        points={cursorPoints}
-        {...typeof cursor === 'object' ? cursor : undefined}
-        class={['recharts-tooltip-cursor', typeof cursor === 'object' && cursor.class]}
+      {@render cursor({
+        points: cursorPoints,
+        coordinate: tooltip.coordinate,
+        payload,
+        ...chart.plotArea,
+        ...cursorBox,
+      })}
+    {:else if cursorKind === 'rectangle'}
+      <Rectangle {...cursorProps} {...cursorBox} />
+    {:else if cursorKind === 'cross'}
+      <Cross
+        left={chart.offset.left}
+        top={chart.offset.top}
+        width={chart.offset.width}
+        height={chart.offset.height}
+        {...cursorProps}
+        x={tooltip.coordinate.x}
+        y={tooltip.coordinate.y}
       />
+    {:else if OwnCursor}
+      <OwnCursor
+        layout={chart.props.layout}
+        coordinate={tooltip.coordinate}
+        points={cursorPoints}
+        attributes={cursorProps}
+      />
+    {:else}
+      <Curve {...cursorProps} points={cursorPoints} />
     {/if}
   {/if}
 {/snippet}

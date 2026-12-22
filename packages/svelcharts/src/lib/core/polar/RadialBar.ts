@@ -2,6 +2,7 @@
 
 import type { Series } from 'd3-shape';
 import omit from 'es-toolkit/compat/omit';
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import type { TooltipTriggerInfo } from '../context/tooltipContext.js';
 import { withEntryFillColor } from '../fill/fillDefinitions.js';
 import type { ReactElement } from '../platform.js';
@@ -14,8 +15,8 @@ import {
   getValueByDataKey,
   truncateByDomain,
 } from '../util/ChartUtils.js';
-import { mathSign } from '../util/DataUtils.js';
-import type { DataKey, LayoutType, PolarViewBoxRequired, TickItem } from '../util/types.js';
+import { interpolate, mathSign } from '../util/DataUtils.js';
+import type { DataKey, LayoutType, PolarLayout, PolarViewBoxRequired, TickItem } from '../util/types.js';
 
 const STABLE_EMPTY_ARRAY: readonly RadialBarDataItem[] = [];
 
@@ -188,4 +189,41 @@ export function computeRadialBarDataItems({
       entry,
     );
   });
+}
+
+export const defaultRadialBarAnimateItems: AnimationInterpolateFn<RadialBarDataItem, PolarLayout> = (
+  items,
+  animationElapsedTime,
+) => {
+  if (items == null) return [];
+  if (animationElapsedTime === 1) {
+    return items.flatMap((item) => (item.status === 'removed' ? [] : [item.next]));
+  }
+  return items.flatMap((item) => {
+    if (item.status === 'removed') return [];
+    if (item.status === 'matched') {
+      return [
+        {
+          ...item.next,
+          startAngle: interpolate(item.prev.startAngle, item.next.startAngle, animationElapsedTime),
+          endAngle: interpolate(item.prev.endAngle, item.next.endAngle, animationElapsedTime),
+        },
+      ];
+    }
+    // added
+    return [
+      {
+        ...item.next,
+        endAngle: interpolate(item.next.startAngle, item.next.endAngle, animationElapsedTime),
+      },
+    ];
+  });
+};
+
+export function parseCornerRadius(cornerRadius: string | number | undefined): number | undefined {
+  if (typeof cornerRadius === 'string') {
+    return parseInt(cornerRadius, 10);
+  }
+
+  return cornerRadius;
 }

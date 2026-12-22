@@ -200,6 +200,12 @@ export interface GeometrySector {
   endAngle: number;
 }
 
+export type GeometrySectorWithCornerRadius = GeometrySector & {
+  cornerRadius: number;
+  forceCornerRadius: boolean;
+  cornerIsExternal: boolean;
+};
+
 /**
  * @public
  */

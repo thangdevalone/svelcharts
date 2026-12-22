@@ -1,5 +1,19 @@
 # svelcharts
 
+## 0.1.0
+
+### Minor Changes
+
+- 91c8acc: `Brush`, also with a small chart inside. Charts with the same `syncId` share their tooltip and brush. The tooltip follows a finger. New for your own components inside a chart: `useXAxisScale` and 20 more functions, `ZIndexLayer` and `DefaultZIndexes`.
+- 5df4cd4: `FunnelChart`, `Treemap`, `Sankey` and `SunburstChart`, with `Funnel` and `Trapezoid`. Their tooltips can be reached with the arrow keys as well.
+- 28c3702: `PieChart`, `RadarChart` and `RadialBarChart`, with `Pie`, `Radar`, `RadialBar`, `PolarGrid`, `PolarAngleAxis`, `PolarRadiusAxis`, `Sector` and `Polygon`. Labels can sit outside of a sector or follow its arc, and the tooltip has a round cursor.
+- aa79d7c: A look for the whole chart: `theme` on every chart or `<ThemeProvider>` around them, with `lightTheme`, `darkTheme` and `autoTheme`. `rounded` gives bars, lines, sectors and the tooltip round shapes, alone or together with a theme. `Line` and `Area` take a `shape` snippet, and `Cell` styles single shapes as in Recharts.
+- New charts: `BarChart`, `AreaChart`, `ScatterChart` and `ComposedChart`, with `Bar`, `BarStack`, `Area`, `Scatter` and `ZAxis`. New parts for all of them: `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea`, `ReferenceDot`, `ErrorBar` and `Rectangle`. Axes take a `label` as their title.
+
+### Patch Changes
+
+- 2d1c3c8: A series, axis or other part that takes the place of another one in the same update, through `{#if}`/`{:else}` or `{#key}`, is drawn. It used to be missing from then on.
+
 ## 0.0.2
 
 ### Patch Changes

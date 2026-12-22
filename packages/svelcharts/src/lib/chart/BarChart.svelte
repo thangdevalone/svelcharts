@@ -1,0 +1,19 @@
+<script lang="ts" module>
+  import type { CartesianChartProps } from './chartProps.js';
+
+  export type BarChartProps = CartesianChartProps;
+</script>
+
+<script lang="ts">
+  import ChartRoot from './ChartRoot.svelte';
+
+  let { svgRef = $bindable(null), ...props }: BarChartProps = $props();
+
+  const options = {
+    chartName: 'BarChart',
+    defaultTooltipEventType: 'axis',
+    validateTooltipEventTypes: ['axis', 'item'],
+  } as const;
+</script>
+
+<ChartRoot {...props} {options} bind:svgRef />

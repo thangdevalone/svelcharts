@@ -47,6 +47,7 @@
   import { isPositiveNumber } from '../core/util/isWellBehavedNumber.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { useView } from '../state/register.svelte.js';
 
@@ -64,10 +65,10 @@
     horizontalFill = [],
     verticalFill = [],
     syncWithTicks = false,
-    fill = 'none',
-    fillOpacity,
-    stroke = '#ccc',
-    strokeDasharray,
+    fill: ownFill,
+    fillOpacity: ownFillOpacity,
+    stroke: ownStroke,
+    strokeDasharray: ownStrokeDasharray,
     ry,
     xAxisId = 0,
     yAxisId = 0,
@@ -79,6 +80,21 @@
   const chart = getChart('CartesianGrid');
   useView('grid', () => zIndex, grid);
 
+  const look = $derived(
+    getLook(
+      chart.theme,
+      'grid',
+      {
+        ...others,
+        fill: ownFill,
+        fillOpacity: ownFillOpacity,
+        stroke: ownStroke,
+        strokeDasharray: ownStrokeDasharray,
+      },
+      { fill: 'none', stroke: '#ccc' },
+    ),
+  );
+  const { fill, fillOpacity } = $derived(look);
   const x = $derived(isNumber(xProp) ? xProp : chart.offset.left);
   const y = $derived(isNumber(yProp) ? yProp : chart.offset.top);
   const width = $derived(isNumber(widthProp) ? widthProp : chart.offset.width);
@@ -100,9 +116,7 @@
       ...others,
       width,
       height,
-      stroke,
-      fillOpacity,
-      strokeDasharray: Array.isArray(strokeDasharray) ? strokeDasharray.join() : strokeDasharray,
+      ...look,
       fill: 'none',
     }),
   );

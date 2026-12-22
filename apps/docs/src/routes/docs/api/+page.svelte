@@ -26,7 +26,7 @@
   <tbody>
     <tr>
       <td><a href="/docs/api/functions/">Functions</a></td>
-      <td>Register scales, and choose how points are paired in animations.</td>
+      <td>Register scales, choose how points are paired in animations, and read from the chart in your own parts.</td>
     </tr>
     <tr><td><a href="/docs/api/types/">Types</a></td><td>Types used in the tables of props.</td></tr>
   </tbody>

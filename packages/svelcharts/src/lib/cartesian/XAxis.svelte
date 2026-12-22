@@ -49,6 +49,7 @@
   }));
   const axis = $derived(chart.axis('xAxis', xAxisId));
 
+  let labelElement = $state<SVGTextElement | null>(null);
   const autoSize = new AutoSize(chart);
   function measure(labels: SVGGElement) {
     if (height !== 'auto') return;
@@ -56,7 +57,7 @@
       axisKey('xAxis', xAxisId),
       getCalculatedXAxisHeight({
         ticks: labels.getElementsByClassName('recharts-cartesian-axis-tick-value'),
-        label: undefined,
+        label: labelElement,
         labelGapWithTick: 5,
         tickSize: others.tickSize ?? 6,
         tickMargin: others.tickMargin ?? 2,
@@ -65,4 +66,4 @@
   }
 </script>
 
-<CartesianAxis {...others} {chart} {axis} owner={entry.id} {zIndex} onlabels={measure} />
+<CartesianAxis {...others} {chart} {axis} owner={entry.id} {zIndex} bind:labelElement onlabels={measure} />

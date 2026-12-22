@@ -92,6 +92,11 @@ export type TooltipPayloadConfiguration = {
    * and then the color from `settings`.
    */
   getEntryColor?: (entry: unknown) => string | undefined;
+  /**
+   * Not in Recharts: the indexes that the arrow keys go through,
+   * for charts where an index is a path or a name instead of a number.
+   */
+  indexes?: ReadonlyArray<string>;
 };
 
 export type ActiveTooltipProps = {

@@ -3,6 +3,7 @@
 
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
+  import type { LabelListProp } from '../component/LabelList.svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
   import type { AnimationInterpolateFn } from '../core/animation/AnimatedItems.js';
   import type { AnimationMatchByProp } from '../core/animation/matchBy.js';
@@ -10,7 +11,7 @@
   import type { Formatter, TooltipType } from '../core/component/DefaultTooltipContent.js';
   import type { AxisId } from '../core/state/cartesianAxisSlice.js';
   import type { CartesianLayout, DataKey, LegendType, SymbolType } from '../core/util/types.js';
-  import type { CurveType } from '../shape/Curve.svelte';
+  import type { CurveProps, CurveType } from '../shape/Curve.svelte';
   import type { SvgProps } from '../types.js';
 
   export interface LineDotProps {
@@ -32,6 +33,14 @@
     | (SvgProps<SVGElement> & { r?: number | string; symbol?: SymbolType; clipDot?: boolean })
     | Snippet<[LineDotProps]>;
 
+  /** What a `shape` snippet receives. Pass it on to `<Curve>` to keep the default look. */
+  export type LineShapeProps = CurveProps & {
+    /** True while the points move. */
+    isAnimating: boolean;
+    /** From 0 to 1: how much of the line has appeared. The snippet decides how that looks. */
+    revealed: number;
+  };
+
   export interface LineProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'name' | 'values'> {
     /** Which value of a data entry to draw: a name, a path such as `'a.b'`, or a function. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -45,6 +54,8 @@
     fill?: string;
     dot?: LineDot;
     activeDot?: LineDot;
+    /** Draws the line, without the dots. */
+    shape?: Snippet<[LineShapeProps]>;
     /** Draws through missing values instead of leaving a gap. */
     connectNulls?: boolean;
     /** Hides the line. It stays in the legend, greyed out. */
@@ -59,18 +70,22 @@
     /** Which old point becomes which new one when the data changes. */
     animationMatchBy?: AnimationMatchByProp<LinePointItem>;
     animationInterpolateFn?: AnimationInterpolateFn<LinePointItem, CartesianLayout>;
+    /** `true` writes the value next to each point. More options: `<LabelList>`. */
+    label?: LabelListProp;
     zIndex?: number;
     children?: Snippet;
   }
 </script>
 
 <script lang="ts">
+  import { setSeries } from '../component/labelContext.js';
+  import LabelList, { toLabelListProps } from '../component/LabelList.svelte';
   import { ItemsAnimation } from '../animation/ItemsAnimation.svelte.js';
   import { matchByIndex } from '../core/animation/matchBy.js';
   import { computeLinePoints, defaultLineAnimateItems } from '../core/cartesian/Line.js';
   import { computeAnimatedStrokeDasharray } from '../core/cartesian/LineDrawShape.js';
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
-  import { getLegendPayloadDot } from '../core/shape/DotSymbol.js';
+  import { getLegendPayloadDot, getNoDotsLegendType } from '../core/shape/DotSymbol.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import type { DotType, TickItem } from '../core/util/types.js';
@@ -78,7 +93,9 @@
   import { getRadiusAndStrokeWidthFromDot } from '../core/util/getRadiusAndStrokeWidthFromDot.js';
   import { isClipDot } from '../core/util/ReactUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getSeriesLook } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
+  import { getItemClip } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { useItem, useView } from '../state/register.svelte.js';
@@ -92,15 +109,16 @@
     type = 'linear',
     name,
     unit,
-    stroke = '#3182bd',
-    strokeWidth = 1,
-    strokeDasharray,
-    fill = '#fff',
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
+    strokeDasharray: ownStrokeDasharray,
+    fill: ownFill,
     dot = true,
     activeDot = true,
+    shape,
     connectNulls = false,
     hide = false,
-    legendType = 'line',
+    legendType: ownLegendType,
     tooltipType,
     formatter,
     xAxisId = 0,
@@ -113,6 +131,7 @@
     animationInterpolateFn = defaultLineAnimateItems,
     onAnimationStart,
     onAnimationEnd,
+    label = false,
     zIndex = DefaultZIndexes.line,
     class: className,
     children,
@@ -125,6 +144,20 @@
   // A line without its own dataKey shows what the value axis shows.
   const dataKey = $derived(ownDataKey ?? (chart.layout === 'horizontal' ? y : x).settings.dataKey);
 
+  const theme = $derived(
+    getSeriesLook(
+      chart,
+      dataKey,
+      { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth, strokeDasharray: ownStrokeDasharray },
+      { fill: '#fff', stroke: '#3182bd', strokeWidth: 1 },
+    ),
+  );
+  const { fill, stroke, strokeWidth, strokeDasharray } = $derived(theme.look);
+  /** The dots of a theme are filled with the colour of the line. */
+  const dotFill = $derived(ownFill ?? (!chart.isThemed ? fill : stroke && stroke !== 'none' ? stroke : fill));
+  const caps = $derived({ strokeLinecap: chart.theme?.shape?.lineCap, strokeLinejoin: chart.theme?.shape?.lineJoin });
+  const legendType = $derived(ownLegendType ?? getNoDotsLegendType(dot as DotType, chart.isThemed) ?? 'line');
+
   const item = useItem<GraphicalItemSettings>('line', {
     settings: (id) =>
       ({ type: 'line', id: String(userId ?? id), data, dataKey, hide, xAxisId, yAxisId, zAxisId: 0 }) as never,
@@ -133,7 +166,7 @@
         inactive: hide,
         dataKey,
         type: legendType,
-        dot: getLegendPayloadDot(dot as DotType, { fill, stroke }, false),
+        dot: getLegendPayloadDot(dot as DotType, { fill: dotFill, stroke }, chart.isThemed),
         color: stroke,
         value: getTooltipNameProp(name, dataKey),
         payload: { strokeDasharray, strokeWidth, stroke, dataKey, name, legendType },
@@ -212,22 +245,16 @@
 
   const clipId = $derived(`${item.id}-clip`);
   const clips = $derived.by(() => {
-    const [clipX, clipY] = [x.settings.allowDataOverflow, y.settings.allowDataOverflow];
-    if (!clipX && !clipY) return undefined;
+    const line = getItemClip(chart, x, y);
+    if (!line) return undefined;
     const { x: left, y: top, width, height } = chart.plotArea;
-    const [x0, x1] = clipX ? sorted(x.range) : [left - width / 2, left + width * 1.5];
-    const [y0, y1] = clipY ? sorted(y.range) : [top - height / 2, top + height * 1.5];
     const { r, strokeWidth: dotStroke } = getRadiusAndStrokeWidthFromDot(dot as DotType);
     const margin = (r * 2 + dotStroke) / 2;
     return {
-      line: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 },
+      line,
       dots: { x: left - margin, y: top - margin, width: width + 2 * margin, height: height + 2 * margin },
     };
   });
-  const sorted = (range: readonly [number, number] | undefined): [number, number] => {
-    const [a, b] = range ?? [0, 0];
-    return a < b ? [a, b] : [b, a];
-  };
   const lineClip = $derived(clips && `url(#${clipId})`);
   const dotsClip = $derived(clips && (isClipDot(dot as DotType) ? lineClip : `url(#${clipId}-dots)`));
 
@@ -242,21 +269,74 @@
         : points.find(({ payload }) => activeDataPoints.includes(payload));
     return point && point.x != null && point.y != null ? { ...point, index: Number(index) } : undefined;
   });
+  setSeries({
+    name: 'Line',
+    get theme() {
+      return theme.label;
+    },
+    get id() {
+      return String(userId ?? item.id);
+    },
+    get xAxisId() {
+      return xAxisId;
+    },
+    get yAxisId() {
+      return yAxisId;
+    },
+    labels: () =>
+      hide || animation.isAnimating
+        ? undefined
+        : points?.map((point, index) => ({
+            value: point.value,
+            payload: point.payload,
+            viewBox: { x: point.x ?? 0, y: point.y ?? 0, width: 0, height: 0 },
+            shape: { stroke: stroke },
+            index,
+          })),
+    clip: () => clips && { area: clips.line, path: lineClip! },
+    errorPoints: () => points,
+  });
+  const labelProps = $derived(toLabelListProps(label));
 </script>
 
-<g {...{ [MARKER]: item.id }}>{@render children?.()}</g>
+<g {...{ [MARKER]: item.id }}>
+  {#if labelProps}<LabelList {...labelProps} />{/if}
+  {@render children?.()}
+</g>
 
 {#snippet line()}
   {#if !hide && points}
     <g class={['recharts-layer recharts-line', className]}>
       {#if clips}
         <defs>
-          <clipPath id={clipId}><rect {...clips.line} /></clipPath>
+          <clipPath id={clipId}>
+            <rect x={clips.line.x} y={clips.line.y} width={clips.line.width} height={clips.line.height} />
+          </clipPath>
           <clipPath id="{clipId}-dots"><rect {...clips.dots} /></clipPath>
         </defs>
       {/if}
-      {#if animation.shown.length > 1}
+      {#if animation.shown.length > 1 && shape}
+        {@render shape({
+          ...theme.look,
+          ...caps,
+          ...others,
+          type,
+          layout: chart.layout,
+          connectNulls,
+          stroke,
+          strokeWidth,
+          strokeDasharray,
+          fill: 'none',
+          clipPath: lineClip,
+          class: 'recharts-line-curve',
+          points: animation.shown,
+          isAnimating: animation.isAnimating,
+          revealed: animation.revealed,
+        })}
+      {:else if animation.shown.length > 1}
         <Curve
+          {...theme.look}
+          {...caps}
           {...others}
           bind:ref={path}
           id={userId}
@@ -284,7 +364,8 @@
       {dataKey}
       class="recharts-line-dots"
       dotClass="recharts-line-dot"
-      base={{ ...others, stroke, strokeWidth, strokeDasharray, fill }}
+      base={{ ...theme.look, ...others, stroke, strokeWidth, strokeDasharray, fill: dotFill }}
+      forEntry={theme.forEntry}
       clipPath={dotsClip}
     />
   {/if}
@@ -292,6 +373,6 @@
 
 {#snippet activeDotView()}
   {#if active}
-    <ActiveDot point={active} dot={activeDot} {dataKey} color={stroke} clipPath={dotsClip} />
+    <ActiveDot point={active} dot={activeDot} {dataKey} color={stroke} look={theme.active} clipPath={dotsClip} />
   {/if}
 {/snippet}

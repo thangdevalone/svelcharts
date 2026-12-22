@@ -8,7 +8,7 @@ svelcharts follows Recharts 3.11.3. Components, props and defaults have the same
 
 ## Elements and render functions become snippets
 
-This applies to `content`, `dot`, `activeDot`, `tick` and `cursor`. A snippet receives the props that the function received.
+This applies to `content`, `dot`, `activeDot`, `shape`, `activeBar`, `label`, `tick` and `cursor`. A snippet receives the props that the function received.
 
 ```tsx
 // Recharts
@@ -40,6 +40,42 @@ The arguments are the same, except that you get the DOM event instead of a React
 <LineChart class="sales" onclick={(state) => open(state.activeLabel)} />
 ```
 
+## Label takes its text as a prop
+
+```tsx
+// Recharts
+<XAxis>
+  <Label position="bottom">Month</Label>
+</XAxis>
+```
+
+```svelte
+<!-- svelcharts -->
+<XAxis><Label position="bottom" value="Month" /></XAxis>
+```
+
+## Hooks return an object
+
+The value is in `current`, so that it can change without running the component again.
+
+```tsx
+// Recharts
+const scale = useXAxisScale();
+const x = scale?.('Mon');
+```
+
+```svelte
+<!-- svelcharts -->
+<script>
+  const scale = useXAxisScale();
+  const x = $derived(scale.current?.('Mon'));
+</script>
+```
+
+## Colours of single shapes
+
+`Cell` works as in Recharts, except that handlers belong on the series. A `fill` in the data does the same with less code, as in [this example](/docs/bars/#colours).
+
 ## Some scales have to be registered
 
 `time` and other rare scales are left out of the bundle until you ask for them. See [other scales](/docs/axes/#other-scales).
@@ -50,4 +86,9 @@ The arguments are the same, except that you get the DOM event instead of a React
 - When the chart is resized, lines follow at once instead of animating.
 - An unknown `animationEasing` falls back to `ease`. In Recharts the line stays invisible.
 - `horizontal` and `vertical` of `CartesianGrid` accept attributes for the lines.
+- The handles of a `Brush` snap to the data when you let go of them.
+- A chart inside a `Brush` has stacks of its own. In Recharts they are added to those of the main chart.
+- Moves of the pointer are always handled once per frame. `throttleDelay` and `throttledEvents` do not exist.
+- `Treemap`, `Sankey` and `SunburstChart` can be used with the arrow keys as well.
+- `inactiveShape` of `Pie` does not exist. Recharts has deprecated it.
 - The server renders the chart, not an empty box.

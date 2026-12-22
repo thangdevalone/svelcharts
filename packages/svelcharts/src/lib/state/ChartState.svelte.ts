@@ -1,18 +1,37 @@
 import sortBy from 'es-toolkit/compat/sortBy';
-import { createContext } from 'svelte';
+import { createContext, type Component } from 'svelte';
+import type { BaseValue } from '../core/cartesian/Area.js';
 import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
+import type { ReferenceSettings } from '../cartesian/reference.js';
+import type { CursorShapeProps } from '../component/Tooltip.svelte';
 import { legendDefaults } from '../component/legendDefaults.js';
-import type { AxisId, XAxisSettings, YAxisSettings } from '../core/state/cartesianAxisSlice.js';
+import type { AxisId, BaseCartesianAxis, XAxisSettings, YAxisSettings } from '../core/state/cartesianAxisSlice.js';
+import type { BaseAxisWithScale } from '../core/state/selectors/axisSelectors.js';
 import type { ChartData, ChartDataState } from '../core/state/chartDataSlice.js';
+import type { ErrorBarsSettings, ErrorBarsState } from '../core/state/errorBarSlice.js';
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
+import type { TooltipPayloadSearcher } from '../core/state/tooltipSlice.js';
+import type LabelText from '../component/LabelText.svelte';
 import type { LegendSettings } from '../core/state/legendSlice.js';
 import { combineChartOffsetInternal } from '../core/state/selectors/combiners/cartesianLayout.js';
+import type { SyncMethod } from '../core/synchronisation/types.js';
 import type { CSSProperties } from '../core/platform.js';
 import { getBandSizeOfAxis, isCategoricalAxis } from '../core/util/ChartUtils.js';
-import type { CartesianLayout, Margin, Size, StackOffsetType, TooltipEventType } from '../core/util/types.js';
-import { AxisPipeline, axisKey, type CartesianAxisKind } from './AxisPipeline.svelte.js';
+import type {
+  CartesianLayout,
+  LayoutType,
+  Margin,
+  PolarViewBoxRequired,
+  Size,
+  StackOffsetType,
+  TooltipEventType,
+} from '../core/util/types.js';
+import type { ChartTheme } from '../theme/ChartTheme.js';
+import { AxisPipeline, axisKey, type AxisKind } from './AxisPipeline.svelte.js';
 import { own, stable } from './reactivity.svelte.js';
+import { getRegistry } from './register.svelte.js';
 import { Registry } from './Registry.svelte.js';
+import type { SyncId } from './sync.js';
 import { TooltipState } from './TooltipState.svelte.js';
 
 /** Chart props after defaults, as far as calculations need them. */
@@ -20,20 +39,61 @@ export interface ResolvedChartProps {
   data: ChartData | undefined;
   width: number;
   height: number;
-  layout: CartesianLayout;
+  layout: LayoutType;
   margin: Partial<Margin>;
   barCategoryGap: number | string;
   barGap: number | string;
+  baseValue: BaseValue | undefined;
+  barSize: number | string | undefined;
+  maxBarSize: number | undefined;
   stackOffset: StackOffsetType;
   reverseStackOrder: boolean;
   accessibilityLayer: boolean;
+  syncId: SyncId | undefined;
+  syncMethod: SyncMethod | undefined;
+}
+
+/** The part of the data that a Brush has chosen. Both ends are included. */
+export interface DataRange {
+  startIndex: number;
+  endIndex: number;
+}
+export interface CellSettings {
+  itemId: string;
+  props: object;
+}
+interface BrushSettings extends Partial<DataRange> {
+  height: number;
+}
+
+export interface ChartStateOptions {
+  isHydrating?: boolean;
+  /** Set for the small chart inside of a Brush: the chart that the brush belongs to. */
+  mainChart?: ChartState;
+  theme?: () => ChartTheme | null | undefined;
 }
 
 export interface ChartOptions {
   chartName: string;
   defaultTooltipEventType: TooltipEventType;
   validateTooltipEventTypes: ReadonlyArray<TooltipEventType>;
+  /** Finds the entry that belongs to a tooltip index. By default the index is the position in the data. */
+  tooltipPayloadSearcher?: TooltipPayloadSearcher;
+  // Parts that only some kinds of charts need. They come from the chart, so that the others do not bundle them.
+  cursor?: Component<CursorShapeProps>;
+  /** Draws labels in places that LabelText does not know. */
+  labelText?: typeof LabelText;
 }
+
+/** What the tooltip has to know about the axis it moves along, whether that is straight or round. */
+export type TooltipAxis = Pick<
+  AxisPipeline,
+  'displayedData' | 'domain' | 'rangeWithReverse' | 'tooltipTicks' | 'itemTicks'
+> & {
+  kind: 'xAxis' | 'yAxis' | 'angleAxis' | 'radiusAxis';
+  settings: Pick<BaseCartesianAxis, 'dataKey'>;
+  withScale: BaseAxisWithScale | undefined;
+};
 
 const [getChartOrThrow, setChart] = createContext<ChartState>();
 export { setChart };
@@ -43,6 +103,16 @@ export function getChart(component: string): ChartState {
   const chart = findChart();
   if (!chart) throw new Error(`<${component}> has to be placed inside a chart, for example <LineChart>.`);
   return chart;
+}
+
+/**
+ * For components that read from the chart while they initialise or in their markup, not in a view. On the server they
+ * run once before the chart is complete, and a derived that is read then never changes again. In that pass they get the
+ * chart that is thrown away afterwards.
+ */
+export function getChartInPlace(component: string): ChartState {
+  getChart(component);
+  return getRegistry() as ChartState;
 }
 
 /** `undefined` outside of a chart. */
@@ -66,6 +136,7 @@ export class ChartState extends Registry {
   readonly tooltip: TooltipState;
   /** The markup came from the server and this is its first render, which has to reproduce it. */
   readonly isHydrating: boolean;
+  readonly mainChart: ChartState | undefined;
 
   /**
    * False on the server and during the first render, when text sizes are estimated. Turns true once mounted, before the
@@ -78,20 +149,36 @@ export class ChartState extends Registry {
   /** Sizes of axes with `width="auto"` or `height="auto"`. */
   axisMeasured = $state.raw<ReadonlyMap<string, number>>(new Map());
 
+  #theme: ChartStateOptions['theme'];
   #props: () => ResolvedChartProps;
-  #axes = new Map<string, AxisPipeline>();
+  #axes = new Map<string, unknown>();
   #stops: (() => void)[] = [];
 
-  constructor(uid: string, options: ChartOptions, props: () => ResolvedChartProps, isHydrating = false) {
+  constructor(uid: string, options: ChartOptions, props: () => ResolvedChartProps, more: ChartStateOptions = {}) {
     super(uid);
     this.options = options;
     this.#props = props;
-    this.isHydrating = isHydrating;
+    this.isHydrating = more.isHydrating ?? false;
+    this.mainChart = more.mainChart;
+    this.#theme = more.theme;
     this.tooltip = new TooltipState(this);
   }
 
   protected override createEmpty() {
-    return new ChartState(this.uid, this.options, this.#props);
+    return new ChartState(this.uid, this.options, this.#props, this.inherited);
+  }
+
+  /** What a copy of this chart needs to know as well. */
+  protected get inherited(): ChartStateOptions {
+    return { mainChart: this.mainChart, theme: this.#theme };
+  }
+
+  get theme(): ChartTheme | undefined {
+    return this.#theme?.() ?? undefined;
+  }
+  /** A theme with colours replaces the default look instead of adding to it. */
+  get isThemed(): boolean {
+    return this.theme?.graphicalItems !== undefined;
   }
 
   get props() {
@@ -100,8 +187,12 @@ export class ChartState extends Registry {
   get chartName() {
     return this.options.chartName;
   }
+  /** Series with an x and a y ask for this. Polar series ask PolarChartState for its `polarLayout`. */
   get layout() {
-    return this.props.layout;
+    return this.props.layout as CartesianLayout;
+  }
+  get polarViewBox(): PolarViewBoxRequired | undefined {
+    return undefined;
   }
   get width() {
     return this.props.width;
@@ -110,13 +201,39 @@ export class ChartState extends Registry {
     return this.props.height;
   }
 
+  get syncMethod(): SyncMethod {
+    return this.props.syncMethod ?? 'index';
+  }
+
+  #brush = $derived(this.extras.findLast((extra) => extra.kind === 'brush')?.settings as BrushSettings | undefined);
+  #chosenRange = $state.raw<(DataRange & { count: number }) | undefined>(undefined);
+
+  range: DataRange = $derived.by(
+    stable(shallowEqual, () => {
+      const count = this.props.data?.length ?? 0;
+      const last = Math.max(count - 1, 0);
+      const clamp = (index: number) => Math.min(Math.max(index, 0), last);
+      const { startIndex = 0, endIndex = last } = this.#chosenRange ?? this.#brush ?? {};
+      // With more or fewer entries than before, the end of the data stays in view.
+      const isOutdated = this.#chosenRange !== undefined && this.#chosenRange.count !== count;
+      return { startIndex: clamp(startIndex), endIndex: isOutdated ? last : clamp(endIndex) };
+    }),
+  );
+
+  /** Returns whether that changed anything. */
+  selectRange({ startIndex, endIndex }: DataRange): boolean {
+    const before = this.range;
+    this.#chosenRange = { startIndex, endIndex, count: this.props.data?.length ?? 0 };
+    return this.range !== before;
+  }
+
   chartData: ChartDataState = $derived.by(() => {
     const { data } = this.props;
     return {
       chartData: data,
       computedData: undefined,
-      dataStartIndex: 0,
-      dataEndIndex: data?.length ? data.length - 1 : 0,
+      dataStartIndex: this.range.startIndex,
+      dataEndIndex: this.range.endIndex,
     };
   });
 
@@ -128,6 +245,43 @@ export class ChartState extends Registry {
 
   itemSettings: readonly GraphicalItemSettings[] = $derived(
     this.items.map((item) => item.settings as GraphicalItemSettings),
+  );
+  /** Of all series. They decide which of them gets which colour of the theme. */
+  dataKeys = $derived(this.itemSettings.map((item) => item.dataKey).filter((key) => key != null));
+  /** By the id of the series they belong to. */
+  errorBars: ErrorBarsState = $derived.by(() => {
+    const bars: Record<string, ErrorBarsSettings[]> = {};
+    for (const { kind, settings } of this.extras) {
+      if (kind !== 'errorBar') continue;
+      const { itemId, ...bar } = settings as ErrorBarsSettings & { itemId: string };
+      (bars[itemId] ??= []).push(bar);
+    }
+    return bars;
+  });
+  /** Attributes from `<Cell>`, by the id of the series they belong to. */
+  #cells: ReadonlyMap<string, readonly object[]> = $derived.by(() => {
+    const cells = new Map<string, object[]>();
+    for (const { kind, settings } of this.extras) {
+      if (kind !== 'cell') continue;
+      const { itemId, props } = settings as CellSettings;
+      const own = cells.get(itemId);
+      if (own) own.push(props);
+      else cells.set(itemId, [props]);
+    }
+    return cells;
+  });
+  /** The data with the attributes of the cells of a series. Without cells, the very same data. */
+  withCells(itemId: string, data: ChartData, startIndex = 0): ChartData {
+    const cells = this.#cells.get(itemId);
+    if (!cells) return data;
+    if (data.length === 0) return cells;
+    return data.map((entry, i) => {
+      const cell = cells[i + startIndex];
+      return cell ? { ...(entry as object), ...cell } : entry;
+    });
+  }
+  references = $derived(
+    this.extras.filter((extra) => extra.kind === 'reference').map((extra) => extra.settings as ReferenceSettings),
   );
   hasBar = $derived(this.items.some((item) => item.kind === 'bar'));
 
@@ -163,9 +317,13 @@ export class ChartState extends Registry {
   offset = $derived.by(
     stable(shallowEqual, () => {
       const legend = this.legendSettings;
-      const legendSize = legend.takesSpace ? (this.legendMeasured ?? legend.estimate?.() ?? noSize) : noSize;
+      const legendSize =
+        legend.takesSpace && !this.mainChart ? (this.legendMeasured ?? legend.estimate?.() ?? noSize) : noSize;
       const { width, height, margin } = this.props;
-      return combineChartOffsetInternal(width, height, margin, 0, this.xAxes, this.yAxes, legend, legendSize);
+      // The small chart inside of a brush shows its series only.
+      const [xAxes, yAxes] = this.mainChart ? [[], []] : [this.xAxes, this.yAxes];
+      const brushHeight = this.#brush?.height ?? 0;
+      return combineChartOffsetInternal(width, height, margin, brushHeight, xAxes, yAxes, legend, legendSize);
     }),
   );
 
@@ -176,11 +334,15 @@ export class ChartState extends Registry {
     height: this.offset.height,
   });
 
-  axis(kind: CartesianAxisKind, id: AxisId): AxisPipeline {
+  axis(kind: AxisKind, id: AxisId): AxisPipeline {
+    return this.ownPipeline(kind, id, () => new AxisPipeline(this, kind, id));
+  }
+
+  protected ownPipeline<T>(kind: string, id: AxisId, create: () => T): T {
     const key = axisKey(kind, id);
-    let pipeline = this.#axes.get(key);
+    let pipeline = this.#axes.get(key) as T | undefined;
     if (!pipeline) {
-      const [created, stop] = own(() => new AxisPipeline(this, kind, id));
+      const [created, stop] = own(create);
       this.#axes.set(key, (pipeline = created));
       this.#stops.push(stop);
     }
@@ -188,7 +350,7 @@ export class ChartState extends Registry {
   }
 
   /** The axis along which the tooltip moves. */
-  get tooltipAxis(): AxisPipeline {
+  get tooltipAxis(): TooltipAxis {
     return this.axis(this.layout === 'horizontal' ? 'xAxis' : 'yAxis', this.tooltip.settings.axisId);
   }
 

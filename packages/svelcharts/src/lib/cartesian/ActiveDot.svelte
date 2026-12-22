@@ -15,8 +15,10 @@
     dataKey: DataKey<any> | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
     color: string | undefined;
     clipPath?: string;
+    /** What a theme changes for an active dot. */
+    look?: (option: unknown, entry: unknown) => object | undefined;
   }
-  let { point, dot, dataKey, color, clipPath }: Props = $props();
+  let { point, dot, dataKey, color, clipPath, look }: Props = $props();
 
   const symbol = $derived(getDotSymbol(dot as DotType));
   const attributes = $derived({
@@ -26,6 +28,7 @@
     fill: (getOwnStyles(point.payload as never)?.fill as string | undefined) ?? color ?? 'none',
     strokeWidth: 2,
     stroke: '#fff',
+    ...(look?.(dot, point.payload) as Partial<LineDotProps> | undefined),
     ...(typeof dot === 'object' ? (dot as Partial<LineDotProps>) : undefined),
   });
 </script>

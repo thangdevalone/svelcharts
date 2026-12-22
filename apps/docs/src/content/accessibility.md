@@ -14,6 +14,8 @@ A chart can be focused with Tab. This is on by default and needs a `<Tooltip />`
 | Enter                | Closes and opens the tooltip |
 | Escape               | Closes the tooltip           |
 
+The handles of a [brush](/docs/zoom/) are sliders of their own, which move with the same arrow keys.
+
 Set `accessibilityLayer={false}` for charts that are decoration only.
 
 ## Screen readers

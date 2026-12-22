@@ -35,6 +35,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getWordsByLines, resolveHaloSettings } from '../core/component/Text.js';
+  import { getEffectivePageBackground } from '../core/theme/pageBackground.js';
   import { cssStylesToSvgStyles } from '../core/theme/cssStylesToSvgStyles.js';
   import { isNumber } from '../core/util/DataUtils.js';
   import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
@@ -59,7 +60,7 @@
     textAnchor = 'start',
     verticalAnchor = 'end',
     halo,
-    fill = '#808080',
+    fill,
     style,
     class: className,
     ref = $bindable(null),
@@ -79,7 +80,12 @@
   const y = $derived(Number(yProp) + (isNumber(dy) ? dy : 0));
 
   const svgStyle: StyleObject = $derived(
-    cssStylesToSvgStyles({ fill, ...(typeof style === 'object' ? style : undefined) }) as StyleObject,
+    cssStylesToSvgStyles({
+      ...(chart?.isThemed ? undefined : { fill: '#808080' }),
+      ...chart?.theme?.typography,
+      ...(fill === undefined ? undefined : { fill }),
+      ...(typeof style === 'object' ? style : undefined),
+    }) as StyleObject,
   );
   const lines = $derived.by(() => {
     const breaks = canMeasure ? { width, maxLines, scaleToFit } : {};
@@ -106,7 +112,7 @@
     const settings = resolveHaloSettings(halo);
     return (
       settings && {
-        stroke: settings.stroke ?? '#fff',
+        stroke: settings.stroke ?? (getEffectivePageBackground(chart?.theme as never) || '#fff'),
         'stroke-width': settings.strokeWidth ?? 3,
         'stroke-linejoin': settings.strokeLinejoin ?? 'round',
         'stroke-opacity': settings.strokeOpacity,

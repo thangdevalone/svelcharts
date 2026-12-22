@@ -8,8 +8,9 @@ import { renderRecharts } from '../../src/renderRecharts.js';
 describe('same picture as Recharts', () => {
   for (const { name, root } of fixtures.filter((fixture) => !fixture.pending)) {
     it(name, async () => {
-      const expected = await draw(renderRecharts, root);
-      expect(compare(expected, await draw(renderSvelcharts, root))).toEqual([]);
+      // At the same time, because most of it is waiting until nothing changes any more.
+      const [expected, actual] = await Promise.all([draw(renderRecharts, root), draw(renderSvelcharts, root)]);
+      expect(compare(expected, actual)).toEqual([]);
     });
   }
 });

@@ -1,19 +1,23 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/Area.tsx (the parts that need no React)
 
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import type { ChartData } from '../state/chartDataSlice.js';
 import type { AreaPointItem, ComputedArea } from '../state/selectors/areaSelectors.js';
 import type { BaseAxisWithScale } from '../state/selectors/axisSelectors.js';
 import type { AreaSettings } from '../state/types/AreaSettings.js';
 import { getCateCoordinateOfLine, getValueByDataKey } from '../util/ChartUtils.js';
-import { isNumber } from '../util/DataUtils.js';
+import { interpolate, isNan, isNullish, isNumber } from '../util/DataUtils.js';
 import type { StackDataPoint } from '../util/stacks/stackTypes.js';
-import type { DataKey, NullableCoordinate, TickItem } from '../util/types.js';
+import type { CartesianLayout, DataKey, NullableCoordinate, TickItem } from '../util/types.js';
 
 /**
  * @inline
  * @public
  */
 export type BaseValue = number | 'dataMin' | 'dataMax';
+
+/** Where the filled part of an area ends: a coordinate, or a line of points. */
+export type BaseLineType = number | ReadonlyArray<NullableCoordinate>;
 
 /**
  * Our base value array has payload in it, and we expose it externally too.
@@ -170,4 +174,54 @@ export function computeArea({
     baseLine: baseLine ?? 0,
     isRange,
   };
+}
+
+export const defaultAreaAnimateItems: AnimationInterpolateFn<AreaPointItem, CartesianLayout> = (
+  items,
+  animationElapsedTime,
+) => {
+  if (items == null) {
+    // First render: return items as-is, clip-path animation handles the reveal
+    return [];
+  }
+  if (animationElapsedTime === 1) {
+    return items.flatMap((item) => (item.status === 'removed' ? [] : [item.next]));
+  }
+  return items.flatMap((item) => {
+    if (item.status === 'matched') {
+      return [
+        {
+          ...item.next,
+          x: interpolate(item.prev.x, item.next.x, animationElapsedTime),
+          y: interpolate(item.prev.y, item.next.y, animationElapsedTime),
+        },
+      ];
+    }
+    if (item.status === 'added') {
+      /*
+       * Here we just return the final position without interpolating
+       * so that we can allow the default initial animation that is done by clipPath in AreaRevealShape.
+       * If you want your own custom animations then you may want to interpolate this one as well.
+       */
+      return [item.next];
+    }
+    // removed: drop
+    return [];
+  });
+};
+
+export function interpolateScalarBaseLine(
+  baseLine: BaseLineType | undefined,
+  prevBaseLine: BaseLineType | undefined,
+  animationElapsedTime: number,
+): BaseLineType {
+  if (isNumber(baseLine)) {
+    const previousNumberBaseLine = isNumber(prevBaseLine) ? prevBaseLine : undefined;
+    return interpolate(previousNumberBaseLine, baseLine, animationElapsedTime);
+  }
+  if (isNullish(baseLine) || isNan(baseLine)) {
+    const previousNumberBaseLine = isNumber(prevBaseLine) ? prevBaseLine : undefined;
+    return interpolate(previousNumberBaseLine, 0, animationElapsedTime);
+  }
+  return baseLine;
 }
