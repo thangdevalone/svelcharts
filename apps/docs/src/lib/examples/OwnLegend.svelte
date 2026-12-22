@@ -17,7 +17,7 @@
 <ResponsiveContainer width="100%" height={280}>
   <LineChart {data} title="Visitors by source">
     <XAxis dataKey="week" tickLine={false} padding={{ left: 10, right: 10 }} />
-    <YAxis axisLine={false} tickLine={false} width={40} domain={[0, 500]} />
+    <YAxis axisLine={false} tickLine={false} width={40} domain={[0, 500]} tickCount={6} />
     <Tooltip />
     <Legend verticalAlign="top" height={44} itemSorter={null}>
       {#snippet content({ payload })}

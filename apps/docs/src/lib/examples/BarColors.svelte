@@ -11,7 +11,7 @@
 <ResponsiveContainer width="100%" height={260}>
   <BarChart data={profit} title="Profit and loss">
     <XAxis dataKey="month" />
-    <YAxis unit="k" domain={[-15, 20]} />
+    <YAxis unit="k" domain={[-15, 20]} tickCount={8} />
     <Tooltip />
     <ReferenceLine y={0} stroke="#66718a" />
     <Bar dataKey="value" name="Profit" label={{ position: 'top' }} />
