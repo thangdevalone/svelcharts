@@ -10,13 +10,18 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-kit sync && svelte-check --fail-on-warnings"
+    "check": "svelte-kit sync && svelte-check --fail-on-warnings",
+    "test:site": "node scripts/smoke.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "4.0.2",
     "@sveltejs/kit": "3.6.0",
     "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/d3-scale": "^4.0.9",
     "@types/node": "catalog:",
+    "d3-scale": "^4.0.2",
+    "marked": "^17.0.0",
+    "playwright": "catalog:",
     "shiki": "^4.0.0",
     "svelcharts": "workspace:*",
     "svelte": "catalog:",

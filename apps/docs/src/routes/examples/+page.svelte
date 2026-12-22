@@ -1,59 +1,47 @@
 <script lang="ts">
-  import type { Component } from 'svelte';
-  import Code from '#lib/components/Code.svelte';
+  import Example from '#lib/components/Example.svelte';
 
   let { data } = $props();
-
-  const components = import.meta.glob('../../lib/examples/*.svelte', { import: 'default', eager: true }) as Record<
-    string,
-    Component
-  >;
-  const examples = $derived(
-    data.examples.map((example) => ({
-      ...example,
-      Example: Object.entries(components).find(([path]) => path.endsWith(`/${example.name}.svelte`))![1],
-    })),
-  );
 </script>
 
 <svelte:head>
   <title>Examples: svelcharts</title>
-  <meta name="description" content="Line charts to copy: several axes, custom tooltips and dots, gaps, live data." />
+  <meta name="description" content="Line charts to copy: custom tooltips and dots, dates, dark mode, live data." />
 </svelte:head>
 
 <div class="container">
   <h1>Examples</h1>
   <p>Each one is a complete component. Open the code, copy it, change the data.</p>
 
-  {#each examples as { name, title, description, html, code, Example } (name)}
-    <section id={name}>
-      <h2>{title}</h2>
-      <p>{description}</p>
-      <div class="panel"><Example /></div>
-      <details>
-        <summary>Show code</summary>
-        <Code {html} {code} label="Source of {title}" />
-      </details>
-    </section>
-  {/each}
+  <div class="grid">
+    {#each data.examples as { name, title, description, html, code } (name)}
+      <section id={name}>
+        <h2>{title}</h2>
+        <p>{description}</p>
+        <Example {name} {html} {code} />
+      </section>
+    {/each}
+  </div>
 </div>
 
 <style>
   h1 {
     margin-top: 3rem;
   }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    gap: 0 2rem;
+    align-items: start;
+  }
   section {
-    max-width: 820px;
+    min-width: 0;
   }
-  .panel {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 1rem;
+  h2 {
+    font-size: 1.25rem;
+    margin: 2rem 0 0.25rem;
   }
-  summary {
-    margin-top: 0.75rem;
-    color: var(--accent);
-    font-weight: 600;
-    cursor: pointer;
+  p {
+    margin: 0 0 0.75rem;
   }
 </style>

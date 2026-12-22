@@ -20,7 +20,8 @@ export function toAxisSettings(props: CartesianAxisProps, defaults: CartesianAxi
     name: props.name,
     niceTicks: props.niceTicks ?? defaults.niceTicks,
     reversed: props.reversed ?? defaults.reversed,
-    scale: props.scale ?? defaults.scale,
+    // Dates come in as numbers and are read back as numbers, so to the core a date scale is like any other.
+    scale: (props.scale ?? defaults.scale) as typeof defaults.scale,
     tick: props.tick ?? defaults.tick,
     tickCount: props.tickCount ?? defaults.tickCount,
     tickFormatter: props.tickFormatter,

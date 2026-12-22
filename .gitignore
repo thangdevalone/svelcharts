@@ -10,3 +10,5 @@ __screenshots__
 .vitest-attachments
 .claude
 build
+.vercel
+.env*

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npx --yes pnpm@12.21.0 install --frozen-lockfile",
+  "buildCommand": "npx --yes pnpm@12.21.0 run build && npx --yes pnpm@12.21.0 --filter @svelcharts/docs run build",
+  "outputDirectory": "apps/docs/build",
+  "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/_app/immutable/(.*)",
+      "headers": [{ "key": "cache-control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

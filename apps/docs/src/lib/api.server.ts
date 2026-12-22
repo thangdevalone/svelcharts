@@ -2,7 +2,10 @@ import ts from 'typescript';
 
 /** The API reference is read from the sources of the library while the site is built, so it cannot fall behind. */
 const files = import.meta.glob(
-  '../../../../packages/svelcharts/src/lib/{chart,cartesian,component,container,shape,animation}/*.{svelte,ts}',
+  [
+    '../../../../packages/svelcharts/src/lib/{chart,cartesian,component,container,shape,animation}/*.{svelte,ts}',
+    '../../../../packages/svelcharts/src/lib/{types,state/events,core/**/*}.ts',
+  ],
   {
     query: '?raw',
     import: 'default',
@@ -28,6 +31,7 @@ interface Declaration {
   node: ts.InterfaceDeclaration;
   source: ts.SourceFile;
 }
+const typeSources = new Map<string, string>();
 const interfaces = new Map<string, Declaration>();
 const defaults = new Map<string, Map<string, string>>();
 const constants: Record<string, string> = {
@@ -40,7 +44,10 @@ const constants: Record<string, string> = {
   'DefaultZIndexes.line': '400',
 };
 
-for (const [path, text] of Object.entries(files)) {
+// The files of the components come first: some names exist in core/ too, with another meaning.
+const inCore = (path: string) => path.includes('/lib/core/');
+const sorted = Object.entries(files).sort(([a], [b]) => Number(inCore(a)) - Number(inCore(b)));
+for (const [path, text] of sorted) {
   const name = path
     .split('/')
     .at(-1)!
@@ -51,7 +58,17 @@ for (const [path, text] of Object.entries(files)) {
   for (const script of scripts) {
     const source = ts.createSourceFile(path, script, ts.ScriptTarget.Latest, true);
     source.forEachChild(function visit(node) {
-      if (ts.isInterfaceDeclaration(node)) interfaces.set(node.name.text, { node, source });
+      if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) {
+        if (!typeSources.has(node.name.text))
+          typeSources.set(
+            node.name.text,
+            node
+              .getText(source)
+              .replace(/ *\/\/ eslint-disable.*$/gm, '')
+              .replace(/^export /, ''),
+          );
+      }
+      if (ts.isInterfaceDeclaration(node) && !inCore(path)) interfaces.set(node.name.text, { node, source });
       if (
         ts.isVariableDeclaration(node) &&
         ts.isObjectBindingPattern(node.name) &&
@@ -145,7 +162,7 @@ const elementNames: Record<string, string> = {
   HTMLDivElement: 'the <div> element',
 };
 
-const components: Array<[name: string, summary: string]> = [
+export const components: Array<[name: string, summary: string]> = [
   ['LineChart', 'The chart itself. Holds the data and draws the parts placed inside it.'],
   ['ResponsiveContainer', 'Gives the chart inside it the size of its surroundings.'],
   ['Line', 'One series. Use as many as you like.'],
@@ -162,6 +179,22 @@ const components: Array<[name: string, summary: string]> = [
   ['Layer', 'A group of SVG elements.'],
   ['Surface', 'An svg element with a view box.'],
 ];
+
+export interface TypeApi {
+  name: string;
+  source: string;
+}
+
+/** Types that the tables mention and that are declared in the library. */
+export function readTypes(): TypeApi[] {
+  const wanted = new Set(['AnimationMatchBy', 'ChartEventHandler', 'MouseHandlerDataParam', 'TooltipContentProps']);
+  for (const { props } of readApi())
+    for (const { type } of props) for (const word of type.match(/\b[A-Z]\w+/g) ?? []) wanted.add(word);
+  return [...wanted]
+    .filter((name) => typeSources.has(name))
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({ name, source: typeSources.get(name)! }));
+}
 
 export function readApi(): ComponentApi[] {
   return components.map(([name, summary]) => {

@@ -27,7 +27,8 @@ const run = ([name, command]) =>
 // The website uses the built library, which the consumer app check has just written.
 const afterwards = {
   'types: website': 'pnpm --filter @svelcharts/docs run check',
-  'website builds': 'pnpm --filter @svelcharts/docs run build',
+  'website builds and works':
+    'pnpm --filter @svelcharts/docs run build && pnpm --filter @svelcharts/docs run test:site',
 };
 
 const runAll = (group) => Promise.all(Object.entries(group).map(run));

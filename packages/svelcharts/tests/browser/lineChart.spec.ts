@@ -193,6 +193,19 @@ describe('events', () => {
     expect(onclick).toHaveBeenCalledOnce();
     expect(onclick.mock.calls[0]![0]).toMatchObject({ activeLabel: 'B', activeIndex: '1', isTooltipActive: true });
   });
+
+  it('reports the point under a tap, which moves and clicks within one frame', async () => {
+    const onclick = vi.fn();
+    await start({ onclick });
+    await move(70);
+    const { left, top } = target.querySelector('.recharts-wrapper')!.getBoundingClientRect();
+    for (const type of ['mousemove', 'click']) {
+      surface().dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: left + 480, clientY: top + 100 }));
+    }
+    expect(onclick.mock.calls[0]![0]).toMatchObject({ activeLabel: 'D', isTooltipActive: true });
+    await settle();
+    expect(tooltipText()).toMatch(/^D/);
+  });
 });
 
 describe('updates', () => {

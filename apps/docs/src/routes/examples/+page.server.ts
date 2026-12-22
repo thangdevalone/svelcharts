@@ -4,10 +4,15 @@ const examples = [
   ['Simple', 'Two lines', 'One Line for each series. The legend and the tooltip pick them up.'],
   ['LiveData', 'Data that changes', 'Assign new data. The line moves from where it is.'],
   ['CustomTooltip', 'Your own tooltip', 'The content snippet receives the active values.'],
+  ['LegendToggle', 'Hide and show lines', 'With checkboxes, or a click on the legend.'],
+  ['ClickPoint', 'Click on a point', 'The chart tells you which point was active.'],
   ['CustomDots', 'Dots that depend on the value', 'The dot snippet runs once for every point.'],
+  ['TimeAxis', 'Dates with true distances', 'A scale for time from d3-scale.'],
   ['Gaps', 'Missing values', 'null leaves a gap, unless you connect it.'],
-  ['ManyPoints', 'Ten thousand points', 'Switch off dots and animation for large data.'],
   ['TwoAxes', 'Two axes', 'Give each YAxis an id, and point the lines and the grid to it.'],
+  ['AxisLabels', 'Long labels', 'A tick snippet with Text breaks them into lines.'],
+  ['Dark', 'Dark mode', 'CSS variables work wherever a colour does.'],
+  ['ManyPoints', 'Ten thousand points', 'Switch off dots and animation for large data.'],
   ['Vertical', 'Vertical layout', 'Categories run down the side.'],
 ] as const;
 

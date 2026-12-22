@@ -1,0 +1,53 @@
+---
+title: Migrate from Recharts
+description: What to change when moving a chart from Recharts to svelcharts.
+group: Introduction
+---
+
+svelcharts follows Recharts 3.11.3. Components, props and defaults have the same names and meaning, so most charts need only the changes below. See the [roadmap](/docs/roadmap/) for what is not there yet.
+
+## Elements and render functions become snippets
+
+This applies to `content`, `dot`, `activeDot`, `tick` and `cursor`. A snippet receives the props that the function received.
+
+```tsx
+// Recharts
+<Tooltip content={<MyTooltip currency="EUR" />} />
+<Line dot={(props) => <Star {...props} />} />
+```
+
+```svelte
+<!-- svelcharts -->
+<Tooltip>
+  {#snippet content(props)}<MyTooltip {...props} currency="EUR" />{/snippet}
+</Tooltip>
+<Line>
+  {#snippet dot(props)}<Star {...props} />{/snippet}
+</Line>
+```
+
+## Events are lowercase, and className is class
+
+The arguments are the same, except that you get the DOM event instead of a React event.
+
+```tsx
+// Recharts
+<LineChart className="sales" onClick={(state) => open(state.activeLabel)} />
+```
+
+```svelte
+<!-- svelcharts -->
+<LineChart class="sales" onclick={(state) => open(state.activeLabel)} />
+```
+
+## Some scales have to be registered
+
+`time` and other rare scales are left out of the bundle until you ask for them. See [other scales](/docs/axes/#other-scales).
+
+## What behaves differently
+
+- A line that appears later, through an `{#if}`, takes the place it has in the markup. Recharts puts it last.
+- When the chart is resized, lines follow at once instead of animating.
+- An unknown `animationEasing` falls back to `ease`. In Recharts the line stays invisible.
+- `horizontal` and `vertical` of `CartesianGrid` accept attributes for the lines.
+- The server renders the chart, not an empty box.

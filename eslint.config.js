@@ -45,6 +45,11 @@ export default ts.config(
     rules: { 'no-restricted-syntax': 'off' },
   },
   {
+    // The website lives at the root of its domain, so its links need no base path.
+    files: ['apps/docs/**/*.svelte'],
+    rules: { 'svelte/no-navigation-without-resolve': 'off' },
+  },
+  {
     // Pure maths: must stay framework-free so that the tests ported from Recharts keep running in plain Node.
     files: ['packages/svelcharts/src/lib/core/**/*.ts'],
     rules: {

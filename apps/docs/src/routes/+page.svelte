@@ -1,6 +1,9 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import Code from '#lib/components/Code.svelte';
+  import Install from '#lib/components/Install.svelte';
+  import CustomTooltip from '#lib/examples/CustomTooltip.svelte';
+  import Dark from '#lib/examples/Dark.svelte';
+  import { github, npm } from '#lib/links.js';
   import First from '#lib/examples/First.svelte';
   import Simple from '#lib/examples/Simple.svelte';
 
@@ -23,13 +26,14 @@
         Build a chart from components: an axis, a grid, a line. It renders on the server, answers to mouse and keyboard,
         and needs no configuration to look right.
       </p>
-      <Code {...data.install} label="Install command" />
+      <Install commands={data.install} />
       <p class="actions">
-        <a class="button primary" href={resolve('/docs')}>Get started</a>
-        <a class="button" href={resolve('/examples')}>See examples</a>
+        <a class="button primary" href="/docs/">Get started</a>
+        <a class="button" href="/examples/">See examples</a>
       </p>
       <p class="status">
-        Early release: <strong>LineChart</strong> is ready. Bar, Area and Scatter are next, then Pie and Radar.
+        Early release, version {data.version}: <strong>LineChart</strong> is ready, other charts follow. See the
+        <a href="/docs/roadmap/">roadmap</a>.
       </p>
     </div>
     <div class="demo"><Simple /></div>
@@ -48,7 +52,7 @@
     <h2>Coming from Recharts?</h2>
     <p>
       Component names and props are the same. Elements passed as props become snippets, and events are lowercase, as
-      everywhere in Svelte. <a href={resolve('/docs/migrate')}>What changes, in detail</a>
+      everywhere in Svelte. <a href="/docs/migrate/">What changes, in detail</a>
     </p>
     <div class="split">
       <div>
@@ -89,6 +93,31 @@
       size 66.5 and 117.7 KB without the framework.
       <a href="https://github.com/thangdevalone/svelcharts/tree/main/packages/parity/bench">Run it yourself</a>
     </p>
+  </section>
+
+  <section>
+    <h2>Make it yours</h2>
+    <p>
+      Replace any part with your own markup, and use CSS variables as colours. <a href="/examples/">All examples</a>
+    </p>
+    <div class="split">
+      <div class="panel"><CustomTooltip /></div>
+      <div class="panel"><Dark /></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Documentation</h2>
+    <ul class="links">
+      <li><a href="/docs/">Get started</a>Install it and draw the first chart</li>
+      <li><a href="/docs/axes/">Guides</a>Axes, tooltip, legend, styling, animation, events</li>
+      <li><a href="/docs/ssr/">Server rendering</a>Use it with SvelteKit</li>
+      <li><a href="/docs/migrate/">Migrate from Recharts</a>What to change, side by side</li>
+      <li><a href="/docs/api/">API reference</a>Every component, prop and type</li>
+      <li><a href="/docs/troubleshooting/">Troubleshooting</a>When a chart does not show up</li>
+      <li><a href={github}>GitHub</a>Source code, issues and development</li>
+      <li><a href={npm}>npm</a>The package and its versions</li>
+    </ul>
   </section>
 </div>
 
@@ -148,6 +177,17 @@
   .note {
     font-size: 0.9rem;
     color: var(--muted);
+  }
+  .links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.25rem 2rem;
+    list-style: none;
+    padding: 0;
+  }
+  .links a {
+    display: block;
+    font-weight: 600;
   }
   @media (max-width: 860px) {
     .hero,

@@ -1,29 +1,36 @@
 <script lang="ts">
   import '../app.css';
-  import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import type { Snippet } from 'svelte';
+  import { github, npm } from '#lib/links.js';
 
-  let { children }: { children: Snippet } = $props();
+  let { data, children } = $props();
 
-  const links = [
-    ['Docs', '/docs'],
-    ['Examples', '/examples'],
-    ['API', '/docs/api'],
-  ] as const;
-  const isCurrent = (href: string) =>
-    page.url.pathname.replace(/\/$/, '') === resolve(href as '/docs').replace(/\/$/, '');
+  const path = $derived(page.url.pathname);
+  const isApi = $derived(path.startsWith('/docs/api'));
+  const links = $derived([
+    { title: 'Docs', href: '/docs/', isCurrent: path.startsWith('/docs') && !isApi },
+    { title: 'API', href: '/docs/api/', isCurrent: isApi },
+    { title: 'Examples', href: '/examples/', isCurrent: path.startsWith('/examples') },
+  ]);
 </script>
+
+<svelte:head>
+  <link rel="canonical" href={data.canonical} />
+  <meta property="og:site_name" content="svelcharts" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={data.canonical} />
+</svelte:head>
 
 <a class="skip" href="#content">Skip to content</a>
 <header>
   <div class="container">
-    <a class="logo" href={resolve('/')}>svelcharts</a>
+    <a class="logo" href="/">svelcharts</a>
     <nav aria-label="Main">
-      {#each links as [title, href] (href)}
-        <a href={resolve(href)} aria-current={isCurrent(href) ? 'page' : undefined}>{title}</a>
+      {#each links as { title, href, isCurrent } (href)}
+        <a {href} aria-current={isCurrent ? 'page' : undefined}>{title}</a>
       {/each}
-      <a href="https://github.com/thangdevalone/svelcharts">GitHub</a>
+      <a href={github}>GitHub</a>
+      <a href={npm}>npm</a>
     </nav>
   </div>
 </header>
@@ -32,6 +39,14 @@
 
 <footer>
   <div class="container">
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/roadmap/">Roadmap</a>
+      <a href="/docs/changelog/">Changelog</a>
+      <a href="{github}/issues">Report a problem</a>
+      <a href={github}>GitHub</a>
+      <a href={npm}>npm</a>
+    </nav>
     <p>
       MIT licence. Contains code ported from <a href="https://github.com/recharts/recharts">Recharts</a>, also MIT. Not
       affiliated with or endorsed by the Recharts project.
@@ -75,7 +90,8 @@
   }
   nav {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
   }
   nav a {
     color: var(--text);

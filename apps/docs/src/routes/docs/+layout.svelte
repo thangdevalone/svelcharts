@@ -1,73 +1,136 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
-  import type { Snippet } from 'svelte';
 
-  let { children }: { children: Snippet } = $props();
+  let { data, children } = $props();
 
-  const pages = [
-    ['Get started', '/docs'],
-    ['Server rendering', '/docs/ssr'],
-    ['Migrate from Recharts', '/docs/migrate'],
-    ['API reference', '/docs/api'],
-  ] as const;
-  const trim = (path: string) => path.replace(/\/$/, '');
+  let isOpen = $state(false);
+  afterNavigate(() => (isOpen = false));
+
+  const links = $derived(data.menu.flatMap((group) => group.links));
+  const index = $derived(links.findIndex((link) => link.href === page.url.pathname));
+  const previous = $derived(links[index - 1]);
+  const next = $derived(index < 0 ? undefined : links[index + 1]);
 </script>
 
+{#snippet menu()}
+  {#each data.menu as group (group.title)}
+    <h2>{group.title}</h2>
+    <ul>
+      {#each group.links as { title, href } (href)}
+        <li><a {href} aria-current={page.url.pathname === href ? 'page' : undefined}>{title}</a></li>
+      {/each}
+    </ul>
+  {/each}
+{/snippet}
+
 <div class="container docs">
-  <nav aria-label="Documentation">
-    {#each pages as [title, href] (href)}
-      <a href={resolve(href)} aria-current={trim(page.url.pathname) === trim(resolve(href)) ? 'page' : undefined}>
-        {title}
-      </a>
-    {/each}
-  </nav>
-  <article>{@render children()}</article>
+  <nav class="side" aria-label="Documentation">{@render menu()}</nav>
+  <details class="small" bind:open={isOpen}>
+    <summary>Menu: {links[index]?.title ?? 'Docs'}</summary>
+    <nav aria-label="Documentation">{@render menu()}</nav>
+  </details>
+  <article>
+    {@render children()}
+    <nav class="steps" aria-label="Previous and next page">
+      {#if previous}<a href={previous.href}><small>Previous</small>{previous.title}</a>{/if}
+      {#if next}<a class="next" href={next.href}><small>Next</small>{next.title}</a>{/if}
+    </nav>
+  </article>
 </div>
 
 <style>
   .docs {
     display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-columns: 210px minmax(0, 1fr);
     gap: 3rem;
-    padding-top: 3rem;
+    padding-top: 2.5rem;
   }
-  nav {
+  article {
+    max-width: 820px;
+    min-width: 0;
+  }
+  .side {
     position: sticky;
-    top: 5.5rem;
+    top: 4.5rem;
     align-self: start;
-    display: grid;
-    gap: 0.15rem;
+    max-height: calc(100vh - 5.5rem);
+    overflow-y: auto;
+    padding-right: 0.5rem;
   }
-  nav a {
+  h2 {
+    margin: 0 0 0.3rem;
+    padding-left: 0.7rem;
+    font-size: 0.85rem;
+    letter-spacing: 0;
+  }
+  ul {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+  li a {
+    display: block;
     color: var(--text);
     text-decoration: none;
-    padding: 0.35rem 0.7rem;
+    padding: 0.25rem 0.7rem;
     border-radius: 6px;
+    font-size: 0.95rem;
   }
-  nav a:hover {
+  li a:hover {
     background: var(--soft);
   }
-  nav a[aria-current] {
+  li a[aria-current] {
     background: var(--soft);
     color: var(--accent);
     font-weight: 600;
   }
-  article :global(> p),
-  article :global(> ul) {
-    max-width: 68ch;
+  .small {
+    display: none;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
   }
-  @media (max-width: 760px) {
+  .small summary {
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .small nav {
+    margin-top: 1rem;
+  }
+  .steps {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .steps a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .steps small {
+    display: block;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+  @media (max-width: 860px) {
     .docs {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
-      padding-top: 1.5rem;
+      padding-top: 1.25rem;
     }
-    nav {
-      position: static;
-      grid-auto-flow: row;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 1rem;
+    .side {
+      display: none;
+    }
+    .small {
+      display: block;
     }
   }
 </style>

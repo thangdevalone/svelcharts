@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import Code from '#lib/components/Code.svelte';
+  import Install from '#lib/components/Install.svelte';
   import First from '#lib/examples/First.svelte';
 
   let { data } = $props();
@@ -15,7 +15,7 @@
 
 <h2>1. Install</h2>
 <p>You need Svelte 5.63 or later. There is nothing to configure and no stylesheet to import.</p>
-<Code {...data.install} label="Install command" />
+<Install commands={data.install} />
 
 <h2>2. Draw a chart</h2>
 <p>
@@ -39,20 +39,17 @@
 </p>
 <Code {...data.responsive} label="Responsive chart" />
 
-<h2>Good to know</h2>
-<h3>Large data</h3>
-<p>
-  From about a thousand points, keep the data in <code>$state.raw</code>. Plain <code>$state</code> works as well, but
-  wraps every point, which costs time and memory. Use <code>dot={'{false}'}</code>, because a thousand circles are
-  slower to draw than one line. Beyond that the animation switches itself off.
-</p>
-<Code {...data.raw} label="Raw state" />
-<h3>Accessibility</h3>
-<p>
-  Give the chart a <code>title</code>, which screen readers announce. The chart can be focused; the arrow keys move from
-  point to point, Enter closes and opens the tooltip, and Escape dismisses it.
-</p>
-<p>Next: <a href={resolve('/examples')}>examples to copy</a>, or <a href={resolve('/docs/api')}>all props</a>.</p>
+<h2>Where to go from here</h2>
+<ul>
+  <li><a href="/examples/">Examples</a> to copy</li>
+  <li>
+    Guides for <a href="/docs/axes/">axes</a>, the <a href="/docs/tooltip/">tooltip</a> and
+    <a href="/docs/styling/">styling</a>
+  </li>
+  <li><a href="/docs/ssr/">Server rendering</a> with SvelteKit</li>
+  <li><a href="/docs/migrate/">Moving over from Recharts</a></li>
+  <li><a href="/docs/api/">All components and props</a></li>
+</ul>
 
 <style>
   .panel {

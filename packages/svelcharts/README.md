@@ -2,9 +2,10 @@
 
 Charts for Svelte 5 with the API of Recharts. SVG, rendered on the server, with keyboard control built in.
 
-[Website and examples](https://thangdevalone.github.io/svelcharts/) ·
-[API](https://thangdevalone.github.io/svelcharts/docs/api/) ·
-[Migrate from Recharts](https://thangdevalone.github.io/svelcharts/docs/migrate/)
+[Website and examples](https://svelcharts.vercel.app/) ·
+[API](https://svelcharts.vercel.app/docs/api/) ·
+[Migrate from Recharts](https://svelcharts.vercel.app/docs/migrate/) ·
+[Changelog](https://svelcharts.vercel.app/docs/changelog/)
 
 ```bash
 npm install svelcharts

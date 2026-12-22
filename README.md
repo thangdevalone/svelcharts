@@ -2,9 +2,10 @@
 
 Charts for Svelte 5 with the API of Recharts. SVG, rendered on the server, with keyboard control built in.
 
-[Website and examples](https://thangdevalone.github.io/svelcharts/) ·
-[API](https://thangdevalone.github.io/svelcharts/docs/api/) ·
-[Migrate from Recharts](https://thangdevalone.github.io/svelcharts/docs/migrate/)
+[Website and examples](https://svelcharts.vercel.app/) ·
+[API](https://svelcharts.vercel.app/docs/api/) ·
+[Migrate from Recharts](https://svelcharts.vercel.app/docs/migrate/) ·
+[Changelog](https://svelcharts.vercel.app/docs/changelog/)
 
 ```bash
 npm install svelcharts
@@ -29,7 +30,7 @@ npm install svelcharts
 </LineChart>
 ```
 
-**Early release.** `LineChart` is ready. The other chart types follow; the roadmap is in [PLAN.md](PLAN.md) (Vietnamese).
+**Early release.** `LineChart` is ready. The other chart types follow; see the [roadmap](https://svelcharts.vercel.app/docs/roadmap/).
 
 svelcharts is not affiliated with or endorsed by the Recharts project. It ports code from Recharts under the MIT
 license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -59,6 +60,11 @@ npm only offers that setting for packages that exist, which makes the very first
 2. On npmjs.com, open the package settings and add a trusted publisher: GitHub Actions, repository
    `thangdevalone/svelcharts`, workflow `release.yml`, environment `npm`, with `npm publish` allowed.
 3. In the settings of the GitHub repository, add the Actions variable `NPM_PUBLISH` with the value `true`.
+
+## Website
+
+`apps/docs` is built from `main` by Vercel, with the settings in `vercel.json`. `pnpm run docs` starts it locally. The guides
+are Markdown files in `apps/docs/src/content`; `[example Name]` shows a component from `src/lib/examples` with its code.
 
 ## Layout
 

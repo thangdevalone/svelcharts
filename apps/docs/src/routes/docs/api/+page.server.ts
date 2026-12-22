@@ -1,3 +1,3 @@
-import { readApi } from '#lib/api.server.js';
+import { components } from '#lib/api.server.js';
 
-export const load = () => ({ components: readApi() });
+export const load = () => ({ components: components.map(([name, summary]) => ({ name, summary })) });

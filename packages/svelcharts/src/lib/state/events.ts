@@ -63,6 +63,13 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
     moveEvent = undefined;
   };
 
+  /** Handles a waiting move at once. A tap sends move and click together, and the click needs to know the point. */
+  const flush = () => {
+    if (frame === undefined) return;
+    cancelAnimationFrame(frame);
+    onFrame();
+  };
+
   const onmousemove = (event: MouseEvent) => {
     pointer = { clientX: event.clientX, clientY: event.clientY };
     moveEvent = event;
@@ -91,7 +98,10 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
     if (next >= 0 && next < count) tooltip.setKeyboard(true, String(next));
   };
 
-  const forward = (name: keyof ChartEventProps) => (event: MouseEvent) => handlers()[name]?.(readState(), event);
+  const forward = (name: keyof ChartEventProps) => (event: MouseEvent) => {
+    flush();
+    handlers()[name]?.(readState(), event);
+  };
 
   return {
     destroy: cancel,
@@ -107,6 +117,7 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
         handlers().onmouseleave?.(readState(), event);
       },
       onclick: (event: MouseEvent) => {
+        flush();
         tooltip.click(locate(event));
         handlers().onclick?.(readState(), event);
       },

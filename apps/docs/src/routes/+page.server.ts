@@ -1,7 +1,8 @@
+import { installCommands } from '#lib/install.server.js';
 import { exampleSource, highlight } from '#lib/server.js';
 
 export const load = async () => ({
-  install: await highlight('npm install svelcharts', 'bash'),
+  install: await installCommands(),
   first: await exampleSource('First'),
   recharts: await highlight(`<LineChart width={480} height={260} data={data}>
   <XAxis dataKey="day" />

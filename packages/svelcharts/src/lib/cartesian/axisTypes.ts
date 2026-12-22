@@ -24,6 +24,14 @@ export type AxisTickContentProps = TextProps & {
   tickFormatter?: TickFormatter;
 };
 
+/** The scales of d3-scale for dates. They take numbers too, but return dates. */
+export interface DateScale {
+  (value: Date | number): number | undefined;
+  domain(): Date[];
+  range(): ReadonlyArray<number>;
+  copy(): DateScale;
+}
+
 /** Props that XAxis and YAxis share. */
 export interface CartesianAxisProps extends Omit<
   SvgProps<SVGTextElement>,
@@ -37,7 +45,8 @@ export interface CartesianAxisProps extends Omit<
   hide?: boolean;
   /** First and last value, for example `[0, 'dataMax + 10']`. */
   domain?: AxisDomain;
-  scale?: ScaleType | CustomScaleDefinition<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** A name, or a scale of d3-scale such as `scaleTime()`. */
+  scale?: ScaleType | CustomScaleDefinition<any> | DateScale; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Exact ticks to show. Calculated by default. */
   ticks?: ReadonlyArray<AxisTick>;
   tickCount?: number;
