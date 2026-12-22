@@ -1,0 +1,466 @@
+{
+ "bench": "b",
+ "part": "",
+ "throttle": 4,
+ "round": 3,
+ "version": "159.0.8154.110",
+ "env": {
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1
+ },
+ "cpuIdlePct": 2.3,
+ "cpuDuringPct": 6.4,
+ "seconds": 43.436,
+ "res": {
+  "fine/path/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.425,
+    "p95": 2.415,
+    "q1": 1.245,
+    "q3": 1.63,
+    "min": 0.64,
+    "max": 3.685
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.18,
+    "p95": 0.23,
+    "q1": 0.025,
+    "q3": 0.195,
+    "min": 0.01,
+    "max": 0.395
+   },
+   "taskPerHover": 1.89707,
+   "scriptPerHover": 0.59698,
+   "changes": 100
+  },
+  "all/dots/1000": {
+   "total": {
+    "n": 100,
+    "median": 4.25,
+    "p95": 5.85,
+    "q1": 4.035,
+    "q3": 4.745,
+    "min": 3.025,
+    "max": 7.465
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.175,
+    "p95": 0.385,
+    "q1": 0.03,
+    "q3": 0.19,
+    "min": 0.02,
+    "max": 0.775
+   },
+   "taskPerHover": 4.92125,
+   "scriptPerHover": 2.52435,
+   "changes": 100
+  },
+  "layered/dots/1000": {
+   "total": {
+    "n": 100,
+    "median": 2.245,
+    "p95": 3.645,
+    "q1": 2.05,
+    "q3": 2.61,
+    "min": 1.85,
+    "max": 4.235
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.18,
+    "p95": 0.4,
+    "q1": 0.025,
+    "q3": 0.19,
+    "min": 0.015,
+    "max": 0.785
+   },
+   "taskPerHover": 2.62035,
+   "scriptPerHover": 0.55029,
+   "changes": 100
+  },
+  "fine/dots-self/1000": {
+   "total": {
+    "n": 100,
+    "median": 3.055,
+    "p95": 4.445,
+    "q1": 2.875,
+    "q3": 3.43,
+    "min": 2.39,
+    "max": 5.045
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.18,
+    "p95": 0.215,
+    "q1": 0.025,
+    "q3": 0.19,
+    "min": 0.015,
+    "max": 0.6
+   },
+   "taskPerHover": 3.5197999999999996,
+   "scriptPerHover": 1.2437699999999996,
+   "changes": 100
+  },
+  "fine/dots-overlay/1000": {
+   "total": {
+    "n": 100,
+    "median": 2.22,
+    "p95": 3.675,
+    "q1": 2.06,
+    "q3": 2.525,
+    "min": 1.845,
+    "max": 4.415
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.175,
+    "p95": 0.38,
+    "q1": 0.02,
+    "q3": 0.185,
+    "min": 0.015,
+    "max": 0.455
+   },
+   "taskPerHover": 2.626009999999999,
+   "scriptPerHover": 0.5070799999999998,
+   "changes": 100
+  },
+  "layered-promoted/dots/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.995,
+    "p95": 3.24,
+    "q1": 1.845,
+    "q3": 2.245,
+    "min": 1.64,
+    "max": 5.495
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.025,
+    "p95": 0.375,
+    "q1": 0.02,
+    "q3": 0.185,
+    "min": 0.01,
+    "max": 0.395
+   },
+   "taskPerHover": 2.3977999999999966,
+   "scriptPerHover": 0.42596999999999996,
+   "changes": 100
+  },
+  "all/path/1000": {
+   "total": {
+    "n": 100,
+    "median": 2.04,
+    "p95": 3.4,
+    "q1": 1.835,
+    "q3": 2.235,
+    "min": 1.405,
+    "max": 4.03
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.185,
+    "p95": 0.395,
+    "q1": 0.025,
+    "q3": 0.2,
+    "min": 0.01,
+    "max": 0.465
+   },
+   "taskPerHover": 2.407600000000003,
+   "scriptPerHover": 1.19155,
+   "changes": 100
+  },
+  "layered/dots/10000": {
+   "total": {
+    "n": 100,
+    "median": 9.895,
+    "p95": 11.305,
+    "q1": 9.62,
+    "q3": 10.135,
+    "min": 9.21,
+    "max": 12.22
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.185,
+    "p95": 0.2,
+    "q1": 0.035,
+    "q3": 0.19,
+    "min": 0.025,
+    "max": 0.365
+   },
+   "taskPerHover": 10.466040000000003,
+   "scriptPerHover": 0.6576099999999996,
+   "changes": 100
+  },
+  "layered-promoted/dots/10000": {
+   "total": {
+    "n": 100,
+    "median": 7.9,
+    "p95": 10,
+    "q1": 7.55,
+    "q3": 8.53,
+    "min": 7.29,
+    "max": 11.615
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.18,
+    "p95": 0.385,
+    "q1": 0.03,
+    "q3": 0.195,
+    "min": 0.02,
+    "max": 1.01
+   },
+   "taskPerHover": 8.78984,
+   "scriptPerHover": 0.5809600000000004,
+   "changes": 100
+  },
+  "fine/dots-self/10000": {
+   "total": {
+    "n": 100,
+    "median": 19.215,
+    "p95": 22.565,
+    "q1": 18.715,
+    "q3": 19.735,
+    "min": 17.335,
+    "max": 26.03
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.195,
+    "p95": 0.395,
+    "q1": 0.19,
+    "q3": 0.205,
+    "min": 0.03,
+    "max": 0.425
+   },
+   "taskPerHover": 20.149209999999993,
+   "scriptPerHover": 7.9501,
+   "changes": 100
+  },
+  "fine/dots-overlay/10000": {
+   "total": {
+    "n": 100,
+    "median": 10.69,
+    "p95": 11.58,
+    "q1": 10.335,
+    "q3": 10.91,
+    "min": 9.755,
+    "max": 12.3
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.185,
+    "p95": 0.205,
+    "q1": 0.035,
+    "q3": 0.19,
+    "min": 0.025,
+    "max": 0.395
+   },
+   "taskPerHover": 11.106499999999997,
+   "scriptPerHover": 0.5666599999999988,
+   "changes": 100
+  },
+  "all/path/10000": {
+   "total": {
+    "n": 100,
+    "median": 6.27,
+    "p95": 7.47,
+    "q1": 5.91,
+    "q3": 6.695,
+    "min": 5.705,
+    "max": 10.21
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.18,
+    "p95": 0.39,
+    "q1": 0.025,
+    "q3": 0.195,
+    "min": 0.015,
+    "max": 0.77
+   },
+   "taskPerHover": 6.906140000000001,
+   "scriptPerHover": 5.366130000000001,
+   "changes": 100
+  },
+  "fine/path/10000": {
+   "total": {
+    "n": 100,
+    "median": 1.255,
+    "p95": 2.04,
+    "q1": 1.21,
+    "q3": 1.55,
+    "min": 0.875,
+    "max": 2.45
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.04,
+    "p95": 0.22,
+    "q1": 0.02,
+    "q3": 0.19,
+    "min": 0.01,
+    "max": 0.79
+   },
+   "taskPerHover": 1.647850000000002,
+   "scriptPerHover": 0.47153000000000217,
+   "changes": 100
+  },
+  "all/dots/10000": {
+   "total": {
+    "n": 100,
+    "median": 33.745,
+    "p95": 45.085,
+    "q1": 32.395,
+    "q3": 36.735,
+    "min": 30.02,
+    "max": 51.21
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.205,
+    "p95": 0.44,
+    "q1": 0.2,
+    "q3": 0.215,
+    "min": 0.03,
+    "max": 0.78
+   },
+   "taskPerHover": 36.390919999999994,
+   "scriptPerHover": 22.14253,
+   "changes": 100
+  },
+  "lookup-us/linear/1000": {
+   "n": 30,
+   "median": 9,
+   "p95": 9.1,
+   "q1": 8.25,
+   "q3": 9.025,
+   "min": 8.175,
+   "max": 14.175
+  },
+  "lookup-us/bisect/1000": {
+   "n": 30,
+   "median": 0.121,
+   "p95": 0.279,
+   "q1": 0.078,
+   "q3": 0.16,
+   "min": 0.045,
+   "max": 0.365
+  },
+  "lookup-us/linear/10000": {
+   "n": 30,
+   "median": 89.75,
+   "p95": 100.5,
+   "q1": 81.5,
+   "q3": 90.75,
+   "min": 71.75,
+   "max": 113.5
+  },
+  "lookup-us/bisect/10000": {
+   "n": 30,
+   "median": 0.248,
+   "p95": 0.405,
+   "q1": 0.158,
+   "q3": 0.328,
+   "min": 0.102,
+   "max": 0.562
+  },
+  "lookup-us/linear/100000": {
+   "n": 30,
+   "median": 932,
+   "p95": 1133,
+   "q1": 855,
+   "q3": 1052,
+   "min": 637,
+   "max": 1160
+  },
+  "lookup-us/bisect/100000": {
+   "n": 30,
+   "median": 0.53,
+   "p95": 0.783,
+   "q1": 0.5,
+   "q3": 0.642,
+   "min": 0.445,
+   "max": 0.827
+  },
+  "layoutread/read/0": {
+   "n": 40,
+   "median": 1.275,
+   "p95": 2.065,
+   "q1": 1.205,
+   "q3": 1.465,
+   "min": 0.87,
+   "max": 2.22
+  },
+  "layoutread/cached/0": {
+   "n": 40,
+   "median": 0.86,
+   "p95": 1.575,
+   "q1": 0.795,
+   "q3": 1.05,
+   "min": 0.44,
+   "max": 1.6
+  },
+  "layoutread/read/1000": {
+   "n": 40,
+   "median": 4.055,
+   "p95": 4.865,
+   "q1": 3.8,
+   "q3": 4.43,
+   "min": 2.705,
+   "max": 5.215
+  },
+  "layoutread/cached/1000": {
+   "n": 40,
+   "median": 3.63,
+   "p95": 4.275,
+   "q1": 3.43,
+   "q3": 3.845,
+   "min": 2.98,
+   "max": 4.475
+  },
+  "layoutread/read/10000": {
+   "n": 40,
+   "median": 26.225,
+   "p95": 30.23,
+   "q1": 25.245,
+   "q3": 28.515,
+   "min": 23.505,
+   "max": 31.065
+  },
+  "layoutread/cached/10000": {
+   "n": 40,
+   "median": 26.26,
+   "p95": 31.76,
+   "q1": 24.735,
+   "q3": 27.515,
+   "min": 23.575,
+   "max": 32.635
+  },
+  "layoutread-dirtypage/read": {
+   "n": 30,
+   "median": 94.585,
+   "p95": 124.39,
+   "q1": 85.52,
+   "q3": 110.54,
+   "min": 79.945,
+   "max": 126.74
+  },
+  "layoutread-dirtypage/cached": {
+   "n": 30,
+   "median": 28.555,
+   "p95": 36.065,
+   "q1": 27.05,
+   "q3": 33.225,
+   "min": 17.43,
+   "max": 40.065
+  }
+ }
+}

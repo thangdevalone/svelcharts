@@ -1,0 +1,466 @@
+{
+ "bench": "b",
+ "part": "",
+ "throttle": 1,
+ "round": 3,
+ "version": "159.0.8154.110",
+ "env": {
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1
+ },
+ "cpuIdlePct": 2.7,
+ "cpuDuringPct": 5.5,
+ "seconds": 34.406,
+ "res": {
+  "all/path/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.05,
+    "p95": 1.945,
+    "q1": 0.805,
+    "q3": 1.585,
+    "min": 0.515,
+    "max": 2.465
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.045,
+    "p95": 0.095,
+    "q1": 0.035,
+    "q3": 0.06,
+    "min": 0.02,
+    "max": 0.15
+   },
+   "taskPerHover": 1.3997,
+   "scriptPerHover": 0.6657299999999999,
+   "changes": 100
+  },
+  "layered-promoted/dots/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.01,
+    "p95": 1.83,
+    "q1": 0.855,
+    "q3": 1.275,
+    "min": 0.625,
+    "max": 2.115
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.045,
+    "p95": 0.075,
+    "q1": 0.035,
+    "q3": 0.055,
+    "min": 0.02,
+    "max": 0.115
+   },
+   "taskPerHover": 1.2485000000000002,
+   "scriptPerHover": 0.24942000000000009,
+   "changes": 100
+  },
+  "all/dots/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.66,
+    "p95": 3.355,
+    "q1": 1.39,
+    "q3": 2.09,
+    "min": 1.11,
+    "max": 4.22
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.04,
+    "p95": 0.065,
+    "q1": 0.035,
+    "q3": 0.045,
+    "min": 0.025,
+    "max": 0.35
+   },
+   "taskPerHover": 2.0905100000000005,
+   "scriptPerHover": 1.0167300000000001,
+   "changes": 100
+  },
+  "fine/dots-overlay/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.365,
+    "p95": 2.26,
+    "q1": 0.91,
+    "q3": 1.705,
+    "min": 0.575,
+    "max": 2.43
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.05,
+    "p95": 0.115,
+    "q1": 0.035,
+    "q3": 0.06,
+    "min": 0.02,
+    "max": 0.22
+   },
+   "taskPerHover": 1.48548,
+   "scriptPerHover": 0.25452999999999976,
+   "changes": 100
+  },
+  "layered/dots/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.57,
+    "p95": 2.195,
+    "q1": 0.91,
+    "q3": 1.995,
+    "min": 0.5,
+    "max": 2.435
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.06,
+    "p95": 0.08,
+    "q1": 0.035,
+    "q3": 0.07,
+    "min": 0.02,
+    "max": 0.09
+   },
+   "taskPerHover": 1.6301199999999993,
+   "scriptPerHover": 0.2647900000000003,
+   "changes": 100
+  },
+  "fine/path/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.16,
+    "p95": 1.445,
+    "q1": 0.8,
+    "q3": 1.22,
+    "min": 0.375,
+    "max": 1.565
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.07,
+    "p95": 0.12,
+    "q1": 0.045,
+    "q3": 0.075,
+    "min": 0.015,
+    "max": 0.22
+   },
+   "taskPerHover": 1.1945899999999998,
+   "scriptPerHover": 0.31213000000000046,
+   "changes": 100
+  },
+  "fine/dots-self/1000": {
+   "total": {
+    "n": 100,
+    "median": 1.12,
+    "p95": 2.97,
+    "q1": 0.995,
+    "q3": 2.085,
+    "min": 0.71,
+    "max": 3.125
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.035,
+    "p95": 0.08,
+    "q1": 0.03,
+    "q3": 0.05,
+    "min": 0.015,
+    "max": 0.09
+   },
+   "taskPerHover": 1.5856799999999982,
+   "scriptPerHover": 0.5384500000000003,
+   "changes": 100
+  },
+  "all/path/10000": {
+   "total": {
+    "n": 100,
+    "median": 3.655,
+    "p95": 5.105,
+    "q1": 2.79,
+    "q3": 4.295,
+    "min": 1.495,
+    "max": 6.595
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.04,
+    "p95": 0.065,
+    "q1": 0.03,
+    "q3": 0.05,
+    "min": 0.02,
+    "max": 0.14
+   },
+   "taskPerHover": 3.8098299999999985,
+   "scriptPerHover": 3.07934,
+   "changes": 100
+  },
+  "layered-promoted/dots/10000": {
+   "total": {
+    "n": 100,
+    "median": 3.94,
+    "p95": 5.135,
+    "q1": 3.1,
+    "q3": 4.53,
+    "min": 1.865,
+    "max": 5.81
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.04,
+    "p95": 0.07,
+    "q1": 0.035,
+    "q3": 0.05,
+    "min": 0.02,
+    "max": 0.09
+   },
+   "taskPerHover": 4.008799999999999,
+   "scriptPerHover": 0.22815999999999945,
+   "changes": 100
+  },
+  "layered/dots/10000": {
+   "total": {
+    "n": 100,
+    "median": 2.77,
+    "p95": 3.33,
+    "q1": 2.595,
+    "q3": 3.04,
+    "min": 2.255,
+    "max": 3.85
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.04,
+    "p95": 0.05,
+    "q1": 0.035,
+    "q3": 0.045,
+    "min": 0.025,
+    "max": 0.06
+   },
+   "taskPerHover": 2.969000000000004,
+   "scriptPerHover": 0.1922400000000002,
+   "changes": 100
+  },
+  "fine/dots-overlay/10000": {
+   "total": {
+    "n": 100,
+    "median": 2.78,
+    "p95": 3.43,
+    "q1": 2.645,
+    "q3": 3.1,
+    "min": 2.46,
+    "max": 3.82
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.035,
+    "p95": 0.045,
+    "q1": 0.03,
+    "q3": 0.035,
+    "min": 0.025,
+    "max": 0.105
+   },
+   "taskPerHover": 2.9868600000000005,
+   "scriptPerHover": 0.17106999999999986,
+   "changes": 100
+  },
+  "fine/dots-self/10000": {
+   "total": {
+    "n": 100,
+    "median": 4.52,
+    "p95": 5.085,
+    "q1": 4.4,
+    "q3": 4.805,
+    "min": 4.205,
+    "max": 5.71
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.035,
+    "p95": 0.045,
+    "q1": 0.035,
+    "q3": 0.04,
+    "min": 0.025,
+    "max": 0.09
+   },
+   "taskPerHover": 4.72483,
+   "scriptPerHover": 1.9546299999999994,
+   "changes": 100
+  },
+  "fine/path/10000": {
+   "total": {
+    "n": 100,
+    "median": 0.58,
+    "p95": 1.26,
+    "q1": 0.505,
+    "q3": 1.13,
+    "min": 0.285,
+    "max": 1.415
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.04,
+    "p95": 0.085,
+    "q1": 0.03,
+    "q3": 0.07,
+    "min": 0.015,
+    "max": 0.105
+   },
+   "taskPerHover": 0.8601300000000035,
+   "scriptPerHover": 0.2289999999999992,
+   "changes": 100
+  },
+  "all/dots/10000": {
+   "total": {
+    "n": 100,
+    "median": 7.465,
+    "p95": 8.875,
+    "q1": 7.21,
+    "q3": 7.74,
+    "min": 6.95,
+    "max": 11.42
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.04,
+    "p95": 0.055,
+    "q1": 0.035,
+    "q3": 0.04,
+    "min": 0.03,
+    "max": 0.065
+   },
+   "taskPerHover": 8.704450000000001,
+   "scriptPerHover": 4.80432,
+   "changes": 100
+  },
+  "lookup-us/linear/1000": {
+   "n": 30,
+   "median": 2.05,
+   "p95": 2.375,
+   "q1": 2.05,
+   "q3": 2.075,
+   "min": 2,
+   "max": 4.1
+  },
+  "lookup-us/bisect/1000": {
+   "n": 30,
+   "median": 0.04,
+   "p95": 0.072,
+   "q1": 0.015,
+   "q3": 0.046,
+   "min": 0.014,
+   "max": 0.073
+  },
+  "lookup-us/linear/10000": {
+   "n": 30,
+   "median": 20.75,
+   "p95": 23.5,
+   "q1": 19.5,
+   "q3": 21.25,
+   "min": 17.75,
+   "max": 28.25
+  },
+  "lookup-us/bisect/10000": {
+   "n": 30,
+   "median": 0.03,
+   "p95": 0.087,
+   "q1": 0.023,
+   "q3": 0.06,
+   "min": 0.021,
+   "max": 0.095
+  },
+  "lookup-us/linear/100000": {
+   "n": 30,
+   "median": 212,
+   "p95": 261,
+   "q1": 187,
+   "q3": 233,
+   "min": 167,
+   "max": 264
+  },
+  "lookup-us/bisect/100000": {
+   "n": 30,
+   "median": 0.096,
+   "p95": 0.17,
+   "q1": 0.092,
+   "q3": 0.107,
+   "min": 0.08,
+   "max": 0.172
+  },
+  "layoutread/read/0": {
+   "n": 40,
+   "median": 0.865,
+   "p95": 0.95,
+   "q1": 0.56,
+   "q3": 0.925,
+   "min": 0.185,
+   "max": 0.995
+  },
+  "layoutread/cached/0": {
+   "n": 40,
+   "median": 0.625,
+   "p95": 0.72,
+   "q1": 0.57,
+   "q3": 0.655,
+   "min": 0.2,
+   "max": 0.75
+  },
+  "layoutread/read/1000": {
+   "n": 40,
+   "median": 2.12,
+   "p95": 3.385,
+   "q1": 1.125,
+   "q3": 2.84,
+   "min": 0.795,
+   "max": 3.51
+  },
+  "layoutread/cached/1000": {
+   "n": 40,
+   "median": 2.69,
+   "p95": 3.26,
+   "q1": 1.14,
+   "q3": 2.965,
+   "min": 0.695,
+   "max": 3.465
+  },
+  "layoutread/read/10000": {
+   "n": 40,
+   "median": 5.81,
+   "p95": 7.345,
+   "q1": 5.545,
+   "q3": 6.315,
+   "min": 5.29,
+   "max": 7.845
+  },
+  "layoutread/cached/10000": {
+   "n": 40,
+   "median": 5.76,
+   "p95": 7.415,
+   "q1": 5.51,
+   "q3": 6.705,
+   "min": 5.325,
+   "max": 7.995
+  },
+  "layoutread-dirtypage/read": {
+   "n": 30,
+   "median": 19.09,
+   "p95": 29.45,
+   "q1": 18.23,
+   "q3": 25.06,
+   "min": 17.755,
+   "max": 29.995
+  },
+  "layoutread-dirtypage/cached": {
+   "n": 30,
+   "median": 6.305,
+   "p95": 7.335,
+   "q1": 6.2,
+   "q3": 6.61,
+   "min": 6.045,
+   "max": 11.3
+  }
+ }
+}

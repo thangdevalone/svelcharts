@@ -1,0 +1,126 @@
+{
+ "bench": "g",
+ "part": "",
+ "throttle": 4,
+ "round": 3,
+ "version": "159.0.8154.110",
+ "env": {
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1
+ },
+ "cpuIdlePct": 2.4,
+ "cpuDuringPct": 6.5,
+ "seconds": 22.6,
+ "res": {
+  "rect/cached/1ev": {
+   "n": 40,
+   "median": 28.385,
+   "p95": 37.3,
+   "q1": 27.52,
+   "q3": 30.17,
+   "min": 25.97,
+   "max": 41.655
+  },
+  "rect/handler/1ev": {
+   "n": 40,
+   "median": 30.21,
+   "p95": 39.27,
+   "q1": 28.89,
+   "q3": 34.575,
+   "min": 26.98,
+   "max": 39.555
+  },
+  "rect/raf-first/1ev": {
+   "n": 40,
+   "median": 28.665,
+   "p95": 37.5,
+   "q1": 27.695,
+   "q3": 31.44,
+   "min": 26.38,
+   "max": 38.08
+  },
+  "rect/cached/4ev": {
+   "n": 40,
+   "median": 28.385,
+   "p95": 38.185,
+   "q1": 27.55,
+   "q3": 30.205,
+   "min": 26.265,
+   "max": 46.605
+  },
+  "rect/raf-first/4ev": {
+   "n": 40,
+   "median": 29.49,
+   "p95": 37.22,
+   "q1": 28.18,
+   "q3": 31.47,
+   "min": 26.13,
+   "max": 42.555
+  },
+  "rect/handler/4ev": {
+   "n": 40,
+   "median": 101.93,
+   "p95": 118.015,
+   "q1": 84.4,
+   "q3": 108.955,
+   "min": 80.99,
+   "max": 123.01
+  },
+  "hoverpaint/circles/1000": {
+   "n": 80,
+   "median": 1.42,
+   "p95": 2.185,
+   "q1": 1.23,
+   "q3": 1.615,
+   "min": 1.04,
+   "max": 2.64
+  },
+  "hoverpaint/batched/1000": {
+   "n": 80,
+   "median": 0.615,
+   "p95": 1.48,
+   "q1": 0.435,
+   "q3": 0.825,
+   "min": 0.41,
+   "max": 4.015
+  },
+  "hoverpaint/canvas/1000": {
+   "n": 80,
+   "median": 0.615,
+   "p95": 1.405,
+   "q1": 0.59,
+   "q3": 0.805,
+   "min": 0.43,
+   "max": 2.21
+  },
+  "hoverpaint/batched/10000": {
+   "n": 80,
+   "median": 0.6,
+   "p95": 1.43,
+   "q1": 0.425,
+   "q3": 0.81,
+   "min": 0.41,
+   "max": 2.715
+  },
+  "hoverpaint/canvas/10000": {
+   "n": 80,
+   "median": 0.615,
+   "p95": 1.425,
+   "q1": 0.595,
+   "q3": 0.815,
+   "min": 0.295,
+   "max": 2.23
+  },
+  "hoverpaint/circles/10000": {
+   "n": 80,
+   "median": 8.895,
+   "p95": 10.56,
+   "q1": 8.34,
+   "q3": 9.34,
+   "min": 7.87,
+   "max": 12.12
+  }
+ }
+}

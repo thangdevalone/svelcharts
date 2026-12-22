@@ -1,0 +1,7 @@
+import { dom, logs } from './dom.mjs'; const tag = process.argv[2], n = +process.argv[3]; const w = dom(); const C = await import(`./dist/${tag}/client.mjs`); const app = document.getElementById('app');
+const ctl = C.makeCtl(n); C.mount(C.Full, { target: app, props: { ctl } }); C.flushSync(); await new Promise((r) => setTimeout(r, 5)); const el = app.querySelector('.recharts-wrapper'); const pathsBefore = [...app.querySelectorAll('path')].map((p) => p.getAttribute('d'));
+const move = (x) => { el.dispatchEvent(new w.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: 50 })); C.flushSync(); };
+move(100); for (const k in C.hits) delete C.hits[k]; let muts = 0; const mo = new w.MutationObserver((l) => (muts += l.length)); mo.observe(app, { subtree: true, childList: true, attributes: true, characterData: true });
+const N = 1000; const t0 = performance.now(); for (let i = 0; i < N; i++) move(70 + (i * 7) % 320); const dt = performance.now() - t0; await new Promise((r) => setTimeout(r, 5));
+console.log(tag, 'points', n, 'moves', N, 'ms/move', (dt / N).toFixed(4), 'recomputes', JSON.stringify(C.hits), 'mutations/move', (muts / N).toFixed(1), 'dots', app.querySelectorAll('.recharts-active-dot').length);
+for (const k in C.hits) delete C.hits[k]; muts = 0; for (let i = 0; i < 100; i++) move(200 + i * 0.0001); await new Promise((r) => setTimeout(r, 5)); console.log('  same index x100:', JSON.stringify(C.hits), 'mutations', muts, 'logs', logs.length); process.exit();

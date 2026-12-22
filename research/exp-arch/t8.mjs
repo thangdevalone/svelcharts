@@ -1,0 +1,1 @@
+const S = await import('./dist/prod-async/server.mjs'); const r = await S.render(S.Await, { props: { ctl: S.makeCtl() } }); const c = r.body.replace(/<!--[\s\S]*?-->/g, ''); console.log('await child: collectError', globalThis.__collectError?.message, '| paths', (c.match(/<path d="M/g) || []).length, 'desc', c.match(/<desc>[^<]*/)?.[0]);

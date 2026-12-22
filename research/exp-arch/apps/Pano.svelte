@@ -1,0 +1,2 @@
+<script>import Chart from '../lib/Chart.svelte'; import XAxis from '../lib/XAxis.svelte'; import YAxis from '../lib/YAxis.svelte'; import Line from '../lib/Line.svelte'; import Grid from '../lib/Grid.svelte'; import Compact from '../lib/Compact.svelte'; import Legend from '../lib/Legend.svelte'; let { ctl } = $props();</script>
+{#each [1, 2] as n (n)}<Chart data={ctl.data} onstate={(s) => (ctl.chart = s)}><Grid /><Compact><Line dataKey="uv" /></Compact><Line dataKey="pv" /><XAxis /><YAxis width={ctl.yWidth} /><Legend /></Chart>{/each}

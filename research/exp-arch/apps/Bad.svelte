@@ -1,0 +1,2 @@
+<script>import { S } from './s.svelte.js'; import Reg from './Reg.svelte'; let { how, api } = $props(); const s = new S(); let show = $state(false); api.show = () => (show = true); api.s = s; const d = $derived(how === 'derived' ? s.add() : '');</script>
+{s.n}{#if show}{#key s.n > 100}{#each [1, 2] as x (x)}<svelte:boundary><Reg {s} {how} /></svelte:boundary>{/each}{/key}{/if}{#if how === 'template' && show}{s.add()}{/if}{d}

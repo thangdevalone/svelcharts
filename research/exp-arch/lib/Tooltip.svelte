@@ -1,0 +1,2 @@
+<script>import { getChart, useView } from './state.svelte.js'; const chart = getChart(); useView('tooltip', () => 0, html, 'tooltip');</script>
+{#snippet html()}<div class="recharts-tooltip-wrapper" style:visibility={chart.tooltip ? 'visible' : 'hidden'} style:transform="translate({chart.pointer?.x ?? 0}px,{chart.pointer?.y ?? 0}px)">{#if chart.tooltip}<p>{chart.tooltip.label}</p>{#each chart.tooltip.rows as r (r[0])}<li>{r[0]} : {r[1]}</li>{/each}{/if}</div>{/snippet}

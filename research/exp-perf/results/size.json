@@ -1,0 +1,254 @@
+{
+ "react+react-dom hello": {
+  "min": 222740,
+  "gzip": 68945,
+  "brotli": 59356,
+  "top": [
+   [
+    "react-dom",
+    209141
+   ],
+   [
+    "react",
+    7993
+   ],
+   [
+    "scheduler",
+    3689
+   ],
+   [
+    "own",
+    102
+   ]
+  ]
+ },
+ "recharts minimal (LineChart+Line), react bundled": {
+  "min": 578558,
+  "gzip": 175919,
+  "brotli": 148915,
+  "top": [
+   [
+    "recharts",
+    213180
+   ],
+   [
+    "react-dom",
+    209804
+   ],
+   [
+    "d3-shape",
+    21655
+   ],
+   [
+    "@reduxjs/toolkit",
+    14419
+   ],
+   [
+    "d3-scale",
+    14392
+   ],
+   [
+    "immer",
+    13498
+   ],
+   [
+    "decimal.js-light",
+    13072
+   ]
+  ]
+ },
+ "recharts minimal, react external": {
+  "min": 353449,
+  "gzip": 106733,
+  "brotli": 90406,
+  "top": [
+   [
+    "recharts",
+    213340
+   ],
+   [
+    "d3-shape",
+    21655
+   ],
+   [
+    "@reduxjs/toolkit",
+    14419
+   ],
+   [
+    "d3-scale",
+    14392
+   ],
+   [
+    "immer",
+    13497
+   ],
+   [
+    "decimal.js-light",
+    13060
+   ],
+   [
+    "d3-color",
+    10229
+   ]
+  ]
+ },
+ "recharts typical, react bundled": {
+  "min": 676539,
+  "gzip": 200094,
+  "brotli": 167707,
+  "top": [
+   [
+    "recharts",
+    302297
+   ],
+   [
+    "react-dom",
+    209855
+   ],
+   [
+    "d3-shape",
+    21667
+   ],
+   [
+    "@reduxjs/toolkit",
+    14422
+   ],
+   [
+    "d3-scale",
+    14392
+   ],
+   [
+    "es-toolkit",
+    14150
+   ],
+   [
+    "immer",
+    13499
+   ]
+  ]
+ },
+ "recharts typical, react external": {
+  "min": 450705,
+  "gzip": 130886,
+  "brotli": 109200,
+  "top": [
+   [
+    "recharts",
+    301908
+   ],
+   [
+    "d3-shape",
+    21655
+   ],
+   [
+    "@reduxjs/toolkit",
+    14419
+   ],
+   [
+    "d3-scale",
+    14392
+   ],
+   [
+    "es-toolkit",
+    14150
+   ],
+   [
+    "immer",
+    13497
+   ],
+   [
+    "decimal.js-light",
+    13070
+   ]
+  ]
+ },
+ "svelte hello": {
+  "min": 60359,
+  "gzip": 22640,
+  "brotli": 20405,
+  "top": [
+   [
+    "svelte",
+    60128
+   ],
+   [
+    "own",
+    204
+   ],
+   [
+    "esm-env",
+    9
+   ]
+  ]
+ },
+ "proto (grid+axes+tooltip), svelte bundled": {
+  "min": 124535,
+  "gzip": 44173,
+  "brotli": 39338,
+  "top": [
+   [
+    "svelte",
+    75294
+   ],
+   [
+    "d3-shape",
+    16020
+   ],
+   [
+    "d3-color",
+    10229
+   ],
+   [
+    "d3-interpolate",
+    6364
+   ],
+   [
+    "d3-format",
+    4964
+   ],
+   [
+    "own",
+    3238
+   ],
+   [
+    "d3-array",
+    3196
+   ]
+  ]
+ },
+ "proto, svelte external": {
+  "min": 50275,
+  "gzip": 16255,
+  "brotli": 14349,
+  "top": [
+   [
+    "d3-shape",
+    15996
+   ],
+   [
+    "d3-color",
+    10125
+   ],
+   [
+    "d3-interpolate",
+    6327
+   ],
+   [
+    "d3-format",
+    4942
+   ],
+   [
+    "own",
+    4480
+   ],
+   [
+    "d3-array",
+    3196
+   ],
+   [
+    "d3-scale",
+    2722
+   ]
+  ]
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "bench": "e",
+ "part": "hover",
+ "throttle": 4,
+ "round": 2,
+ "version": "159.0.8154.110",
+ "env": {
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1
+ },
+ "cpuIdlePct": 2.2,
+ "cpuDuringPct": 6,
+ "seconds": 19.179,
+ "res": {
+  "hover/recharts/1000/nodots": {
+   "total": {
+    "n": 100,
+    "median": 4.045,
+    "p95": 5.85,
+    "q1": 3.655,
+    "q3": 4.855,
+    "min": 2.805,
+    "max": 6.095
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.395,
+    "p95": 0.625,
+    "q1": 0.25,
+    "q3": 0.415,
+    "min": 0.205,
+    "max": 0.81
+   },
+   "taskPerHover": 5.34636,
+   "changes": 100
+  },
+  "hover/proto/1000/nodots": {
+   "total": {
+    "n": 100,
+    "median": 1.81,
+    "p95": 2.505,
+    "q1": 1.445,
+    "q3": 2.035,
+    "min": 1.21,
+    "max": 4.045
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.185,
+    "p95": 0.385,
+    "q1": 0.03,
+    "q3": 0.195,
+    "min": 0.015,
+    "max": 0.59
+   },
+   "taskPerHover": 2.09009,
+   "changes": 100
+  },
+  "hover/recharts/1000/dots": {
+   "total": {
+    "n": 100,
+    "median": 4.665,
+    "p95": 6.235,
+    "q1": 4.335,
+    "q3": 5.265,
+    "min": 2.79,
+    "max": 7.7
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.24,
+    "p95": 0.655,
+    "q1": 0.22,
+    "q3": 0.405,
+    "min": 0.075,
+    "max": 0.995
+   },
+   "taskPerHover": 5.839710000000002,
+   "changes": 100
+  },
+  "hover/proto/1000/dots": {
+   "total": {
+    "n": 100,
+    "median": 2.4,
+    "p95": 3.475,
+    "q1": 2.2,
+    "q3": 2.65,
+    "min": 1.87,
+    "max": 3.82
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.18,
+    "p95": 0.4,
+    "q1": 0.03,
+    "q3": 0.195,
+    "min": 0.015,
+    "max": 0.805
+   },
+   "taskPerHover": 2.7902799999999983,
+   "changes": 100
+  },
+  "hover/proto/10000/nodots": {
+   "total": {
+    "n": 100,
+    "median": 1.41,
+    "p95": 2.595,
+    "q1": 1.23,
+    "q3": 1.845,
+    "min": 1.035,
+    "max": 6.455
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.185,
+    "p95": 0.395,
+    "q1": 0.03,
+    "q3": 0.195,
+    "min": 0.015,
+    "max": 0.975
+   },
+   "taskPerHover": 1.903889999999997,
+   "changes": 100
+  },
+  "hover/recharts/10000/nodots": {
+   "total": {
+    "n": 100,
+    "median": 5.33,
+    "p95": 7.11,
+    "q1": 4.895,
+    "q3": 5.695,
+    "min": 3.275,
+    "max": 8.555
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.255,
+    "p95": 0.615,
+    "q1": 0.215,
+    "q3": 0.4,
+    "min": 0.075,
+    "max": 0.875
+   },
+   "taskPerHover": 6.298940000000003,
+   "changes": 100
+  },
+  "hover/recharts/10000/dots": {
+   "total": {
+    "n": 100,
+    "median": 12.91,
+    "p95": 16.34,
+    "q1": 12.365,
+    "q3": 13.315,
+    "min": 10.895,
+    "max": 19.985
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.385,
+    "p95": 0.795,
+    "q1": 0.235,
+    "q3": 0.4,
+    "min": 0.07,
+    "max": 1.4
+   },
+   "taskPerHover": 14.19804,
+   "changes": 100
+  },
+  "hover/proto/10000/dots": {
+   "total": {
+    "n": 100,
+    "median": 10.94,
+    "p95": 12.5,
+    "q1": 10.69,
+    "q3": 11.42,
+    "min": 9.975,
+    "max": 16.345
+   },
+   "handler": {
+    "n": 100,
+    "median": 0.19,
+    "p95": 0.2,
+    "q1": 0.04,
+    "q3": 0.19,
+    "min": 0.03,
+    "max": 0.37
+   },
+   "taskPerHover": 11.589229999999997,
+   "changes": 100
+  }
+ }
+}

@@ -1,0 +1,5 @@
+import React from 'react'; import { createRoot } from 'react-dom/client'; import { flushSync } from 'react-dom';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'; import { makeData, host, settle } from './lib.js'; const h = React.createElement;
+const v = { full: [1, 1, 1], noXAxis: [0, 1, 1], noTooltip: [1, 1, 0], lineOnly: [0, 0, 0] };
+window.mountv = async (n, k) => { const [x, y, t] = v[k], data = makeData(n), a = []; for (let i = 0; i < 4; i++) { const el = host(), r = createRoot(el); const t0 = performance.now(); flushSync(() => r.render(h(LineChart, { width: 800, height: 400, data }, y && h(CartesianGrid), x && h(XAxis, { dataKey: 'name' }), y && h(YAxis), t && h(Tooltip), h(Line, { dataKey: 'uv', dot: false, isAnimationActive: false })))); a.push(performance.now() - t0); await settle(4); r.unmount(); el.remove(); } return a.slice(1); };
+window.run = async () => { const o = {}; for (const n of [1000, 10000]) for (const k in v) o[k + '/' + n] = (await window.mountv(n, k)).map(x => Math.round(x * 10) / 10).join(' '); return o; };

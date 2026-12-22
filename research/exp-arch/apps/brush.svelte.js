@@ -1,0 +1,2 @@
+export class B { data = $state.raw([1, 2, 3, 4]); propEnd = $state.raw(undefined); #start = $state.raw(0); end = $derived.by(() => { const d = this.data; return this.propEnd ?? d.length - 1; }); start = $derived(Math.min(this.#start, this.data.length - 1)); set(s, e) { this.#start = s; this.end = e; } }
+export const zbox = () => { let v = $state(700); return { get v() { return v; }, set v(x) { v = x; } }; };

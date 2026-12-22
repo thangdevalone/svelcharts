@@ -1,0 +1,11 @@
+import { dom, logs, clean } from './dom.mjs'; const tag = process.argv[2]; globalThis.__noOwn = process.argv[3] === 'noown'; dom(); const C = await import(`./dist/${tag}/client.mjs`);
+const app = document.getElementById('app'); const mt = () => new Promise((r) => setTimeout(r, 5)); const keys = (c) => c.items.map((i) => i.settings.dataKey).join(); const domo = () => [...app.querySelectorAll('.recharts-zIndex-layer_400 .recharts-line')].map((e) => e.id.split('-').pop()).join();
+const reset = () => { const o = { ...C.hits }; for (const k in C.hits) delete C.hits[k]; return JSON.stringify(o); };
+const ctl = C.makeCtl(); const t = C.mount(C.Small, { target: app, props: { ctl } }); C.flushSync(); await mt(); console.log('mount     ', keys(ctl.chart), domo(), reset());
+ctl.extra = ['a']; C.flushSync(); await mt(); console.log('insert mid', keys(ctl.chart), domo(), reset());
+ctl.extra = ['b', 'a']; C.flushSync(); await mt(); console.log('insert 2  ', keys(ctl.chart), domo()); reset();
+ctl.extra = ['a', 'b']; C.flushSync(); await mt(); console.log('keyed swap', keys(ctl.chart), domo(), reset());
+ctl.stroke = 'blue'; C.flushSync(); console.log('stroke    ', reset());
+ctl.mid = true; C.flushSync(); await mt(); console.log('destroy uv', keys(ctl.chart), domo()); reset(); const p0 = app.querySelector('.recharts-line path').getAttribute('d'), yo = ctl.chart.axis('yAxis', 0).domain.join();
+ctl.data = ctl.mk(7).map((d) => ({ ...d, pv: d.pv * 3, a: d.a * 5 })); C.flushSync(); console.log('new data  ', 'path changed', app.querySelector('.recharts-line path').getAttribute('d') !== p0, 'yDomain', yo, '->', ctl.chart.axis('yAxis', 0).domain.join(), reset()); console.log('logs', logs.length ? [...new Set(logs)] : 'none');
+C.unmount(t); C.flushSync(); console.log('unmounted', JSON.stringify(clean(app.innerHTML)), ctl.chart.items.length, ctl.chart.views.length, 'logs', new Set(logs).size); process.exit();

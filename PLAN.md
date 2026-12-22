@@ -1,0 +1,190 @@
+# svelcharts: kế hoạch port Recharts sang Svelte 5
+
+Ngày lập: 2026-12-22. Bản gốc để đối chiếu: **Recharts 3.11.3** (MIT, commit `c4491f1`), cố định cho tới 1.0.
+
+## 1. Mục tiêu
+
+- Đủ chart và tính năng công khai của Recharts 3.11.3, cùng tên component, cùng props, cùng giao diện mặc định.
+- Viết hoàn toàn bằng Svelte 5 runes. Không React, không Redux.
+- Mượt hơn Recharts khi di chuột và khi data lớn. Render được SVG đầy đủ trên server.
+
+```svelte
+<LineChart {data} width={600} height={300}>
+  <CartesianGrid strokeDasharray="3 3" />
+  <XAxis dataKey="name" />
+  <YAxis />
+  <Tooltip />
+  <Legend />
+  <Line type="monotone" dataKey="uv" stroke="#8884d8" />
+</LineChart>
+```
+
+**Không làm:** zoom (có trong source Recharts nhưng chưa export và chưa có gì gọi tới), `Customized`, các API đã deprecated khác ở [01, mục 4](docs/plan/01-api-parity.md).
+
+**Vì sao không dùng LayerChart:** nó đã tốt và phổ biến trong cộng đồng Svelte. svelcharts chỉ có lý do tồn tại nếu giữ được cả ba điểm: chuyển code từ Recharts gần như không phải học lại, bàn phím và screen reader có sẵn, độ khớp với Recharts được chứng minh bằng test.
+
+## 2. Phạm vi
+
+110 export giá trị và 197 export kiểu. Bảng đầy đủ kèm giá trị mặc định: [01-api-parity.md](docs/plan/01-api-parity.md).
+
+| Nhóm | Gồm |
+|---|---|
+| Chart (12) | Line, Area, Bar, Composed, Scatter, Pie, Radar, RadialBar, Funnel, Treemap, Sankey, Sunburst |
+| Cartesian | XAxis, YAxis, ZAxis, CartesianGrid, Line, Area, Bar, BarStack, Scatter, Funnel, ErrorBar, Brush, ReferenceLine/Area/Dot |
+| Polar | Pie, Radar, RadialBar, PolarGrid, PolarAngleAxis, PolarRadiusAxis |
+| Dùng chung | ResponsiveContainer, Tooltip, Legend, Label, LabelList, Text, 8 shape, 24 hook, theme sáng/tối/auto, gradient và pattern |
+
+## 3. Quyết định kỹ thuật
+
+| # | Quyết định | Lý do | Bằng chứng |
+|---|---|---|---|
+| 1 | Mỗi chart một `ChartState`: input là `$state.raw`, còn lại là `$derived` | Thay Redux + reselect; chỉ tính lại đúng phần đổi | Prototype |
+| 2 | Render hai pha: con **đăng ký** trước, gốc chart **vẽ** theo lớp z-index sau | Giải quyết cùng lúc SSR, thứ tự và z-index | Prototype, đã chạy lại |
+| 3 | Trên server chạy thêm một lượt thu thập trước khi vẽ | Lưới nằm trước trục trong DOM nhưng cần thông tin của trục | HTML trước và sau hydrate giống hệt |
+| 4 | Thứ tự series theo vị trí trong tài liệu, kể cả khi `{#if}` bật/tắt | Stack, cột và legend không bị xáo trộn | Prototype, đã chạy lại |
+| 5 | Hàm toán giữ nguyên tên, chữ ký, đường dẫn của Recharts, đặt trong `core/` không có rune | Dùng lại được test gốc | Đếm trên 388 file test |
+| 6 | Animation: một vòng `requestAnimationFrame` chung ghi thẳng attribute; template luôn là hình cuối | Ngắt giữa chừng liền mạch; SSR không cần JS. Không phải vì tốc độ: với line hai cách bằng nhau, chỉ lợi khoảng 20% khi có hơn 1.000 cột trên máy yếu | Prototype trên Chrome |
+| 7 | Phần tử active (dot, cột, cursor) là lớp phủ riêng | Phần JS của hover không tăng theo số điểm (hàng nghìn dot vẫn tốn thời gian trình duyệt vẽ) | 1000 lần di chuột: 0 lần tính lại scale/điểm |
+| 8 | Prop nhận hàm vẽ (`shape`, `dot`, `label`, `content`...) chỉ nhận **snippet** | Svelte không phân biệt được snippet với hàm thường lúc chạy | Đọc mã biên dịch |
+| 9 | Giao diện mặc định là bộ màu Recharts hiện khi chưa cấu hình theme; theme sáng/tối bật qua provider | Đúng yêu cầu "giao diện tương tự" và so ảnh trực tiếp được | Đọc source |
+| 10 | Workspace pnpm, publish **một** package, chỉ ESM | Đơn giản, tree-shaking tốt | |
+
+Chi tiết: [02-architecture.md](docs/plan/02-architecture.md), [03-rendering-animation.md](docs/plan/03-rendering-animation.md).
+
+### Chỗ các phụ lục khác nhau, chốt như sau
+
+| Vấn đề | Chốt |
+|---|---|
+| Nhận biết đang hydrate | Kiểm tra `id` của svg chart đã có trong DOM (02). Không đọc tiền tố `s`/`c` của `$props.id()` (03), vì đó là chi tiết nội bộ của Svelte |
+| Bản Svelte tối thiểu | Bắt đầu `^5.63.0`. Hạ xuống khi CI xanh ở bản thấp hơn, không bao giờ dưới 5.55.7 (bản vá XSS khi SSR) |
+| `es-toolkit` | Giữ trong lúc port `core/`, thay bằng hàm tự viết trước beta khi test đã xanh |
+| Zoom | Bỏ, cả phần code trong bản đồ module của 02. Test liên quan ghi `dropped` |
+| Hook | Trả object có `.current` (01), không trả hàm getter (02) |
+| `Cell` | Có bản tương thích mỏng ở giai đoạn 5, vì rất nhiều code Recharts đang dùng; tài liệu hướng sang `fill` trong data |
+| Portal | Tooltip và Legend mặc định không dùng portal; prop `portal` vẫn có, chỉ chạy phía client |
+| Bar, Scatter, Radar, RadialBar không có `fill` | Giữ màu đen như Recharts để khớp; cảnh báo ở chế độ dev |
+
+### Bộ công cụ
+
+svelte 5.63, vite 8.4, vitest 5.1, vite-plugin-svelte 7.4, kit 3.6 (docs), `@sveltejs/package` 3.0.3, TypeScript 6.0.3 (typescript-eslint chưa nhận bản 7). Các bản này khớp yêu cầu phiên bản của nhau, nhưng chưa cài thử cùng nhau.
+
+Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
+
+## 4. Lộ trình
+
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, tiếp theo là giai đoạn 1.**
+
+| GĐ | Nội dung | Điều kiện qua |
+|---|---|---|
+| **0. Nền** | Workspace, build, lint, CI; bộ so sánh dựng cùng một chart bằng Recharts thật và svelcharts; chuyển thí nghiệm trong `research/` thành test và benchmark | Component mẫu: build, đóng gói, cài vào app SvelteKit, SSR và hydrate không cảnh báo |
+| **1. Toán** | `core/`: scale, nice ticks, domain, stack, polar, `getTicks`, easing, `matchBy`, các hàm `compute*` | Test logic thuần của Recharts xanh, trừ phần zoom |
+| **2. LineChart trọn vẹn** | `ChartState`, lớp vẽ, engine animation, đo chữ, trục, lưới, Line, Tooltip, Legend, ResponsiveContainer, chuột và bàn phím cơ bản | **Cổng quyết định.** Khớp Recharts ≤ 0,01px, SSR đúng, đạt ngân sách hiệu năng. Không đạt thì sửa kiến trúc trước khi đi tiếp |
+| **3. Cartesian** | Bar, BarStack, Area, Composed, Scatter, ZAxis, Label, LabelList, Reference*, ErrorBar | Mọi component có fixture so sánh. Bản `0.1.0-alpha` |
+| **4. Tương tác** | Brush và panorama, đồng bộ `syncId`, touch, bàn phím đầy đủ, các hook | Test tương tác trên Chromium; không rò listener/observer |
+| **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
+| **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
+| **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 0 (2026-12-22)**
+
+- Kiến trúc đăng ký và vẽ theo lớp chạy đúng trên Chrome thật, Vite, Vitest và SvelteKit 3 (dev lẫn production), không chỉ trên jsdom.
+- `svelte-package` thay import ánh xạ `#collect` bằng bản server cho mọi phía. Phải lồng điều kiện `default` thêm một cấp trong `package.json` và khai kiểu tường minh; `test:consumer` canh lỗi này.
+- HTML server và mã client phải cùng bật hoặc cùng tắt HMR, nếu không hydrate sẽ lệch. Chỉ ảnh hưởng cách dựng test.
+- Bộ so sánh chạy Recharts thật trong mỗi lần test (khoảng 3 giây). Chỉ lưu sẵn kết quả khi nó chậm đi đáng kể.
+- Dời sang giai đoạn 2, khi có `LineChart` thật để đo: benchmark, giới hạn dung lượng gói, so ảnh.
+
+- Giai đoạn 0 đến 2 phải làm tuần tự. Sau cổng ở giai đoạn 2, giai đoạn 3, 5 và 6 chạm file khác nhau nên chia cho nhiều agent làm song song được.
+- Engine animation nằm ở giai đoạn 2, không để sau, vì nó quyết định cấu trúc template của mọi series.
+- Quy mô ước tính: khoảng 30.000 dòng thư viện (±25%), trong đó khoảng 10.000 dòng là hàm toán port gần nguyên văn.
+
+## 5. Hiệu năng
+
+Đo bằng Chrome 159 trên i7-14700K, bản production, cùng một `LineChart`. "x4" là CPU bị làm chậm 4 lần để giả lập máy yếu. Đơn vị ms trên main thread, trung vị của 3 vòng. Chi tiết: [05-performance.md](docs/plan/05-performance.md).
+
+| Đo được | Recharts x1 / x4 | Prototype Svelte x1 / x4 | Ngân sách svelcharts x1 / x4 |
+|---|---|---|---|
+| Mount 1.000 điểm | 14,3 / 59 | 1,6 / 5,1 | ≤ 6 / ≤ 25 |
+| Mount 10.000 điểm | 205 / 962 | 3,4 / 12,5 | ≤ 15 / ≤ 50 |
+| Hover 1.000 điểm | 1,3 / 4,1 | 0,6 / 1,8 | ≤ 1,3 / ≤ 4 |
+| Một frame animation, 10.000 điểm | 7,6 / 32 (khoảng 30 fps) | 3,5 / 6,7 | ≤ 5 / ≤ 8 |
+| Gzip `LineChart` + `Line`, không kể framework | 106,7 KB | 16,3 KB | ≤ 45 KB |
+| Gzip thêm trục, lưới, tooltip, legend | 130,9 KB | chưa đo | ≤ 60 KB |
+
+Prototype thiếu nhiều tính năng (legend, đo chữ, đăng ký component, accessibility) nên số của nó là **cận dưới**; bản thật sẽ chậm và nặng hơn. Ngân sách là mục tiêu tự đặt, xem lại sau alpha.
+
+**Điều rút ra**
+
+- Chỗ lợi lớn nhất là **lúc mount với data lớn**. Recharts đo chữ khoảng 17.000 lần khi mount 10.000 điểm. Mục tiêu của svelcharts là ≤ 200 lần mà vẫn chọn đúng các tick như Recharts. Thuật toán này chưa thử, nên làm thử ngay đầu giai đoạn 2.
+- Hover của Recharts 3 vốn đã nhanh. svelcharts nhanh hơn nhưng chênh lệch nhỏ, không nên quảng cáo quá mức.
+- Data dùng `$state.raw`: với 100.000 điểm, lần tính đầu mất 26 ms thay vì 113 ms và đỡ khoảng 87 MB bộ nhớ.
+
+**Quy tắc bắt buộc**
+
+1. Di chuột: handler chỉ lưu tọa độ, tính toán một lần mỗi frame. Đọc vị trí container một lần ở đầu frame, trước khi ghi DOM, không cache lâu dài (thay cho đề xuất cache ở 02, mục 4.3).
+2. Dot, cột, cursor đang active là lớp phủ riêng. Cấm so `active === i` trong vòng lặp vẽ.
+3. Một series là một `<path>`. Đo chữ theo lô, và giảm số nhãn cần đo trước.
+4. Ở chế độ `auto`, animation tự tắt khi có hơn 1.000 phần tử rời hoặc line hơn 10.000 điểm. Đặt `true` thì vẫn chạy.
+5. Giảm mẫu (LTTB) là tùy chọn, mặc định tắt vì làm thay đổi hình. Chưa làm Canvas ở v1.
+6. Dot luôn vẽ rời như Recharts. Gộp hàng nghìn dot vào một path nhanh hơn khoảng 7 lần khi mount 10.000 dot, nhưng làm DOM khác Recharts, nên là **tùy chọn phải bật**.
+
+**Giữ trong CI:** PR bị chặn bởi bộ đếm cố định (100 lần hover phải có 0 lần tính lại scale/điểm, số lần đo chữ, observer còn sót sau unmount) và kích thước gói. Thời gian chạy hằng đêm, so theo tỉ lệ với Recharts, vì máy CI quá nhiễu để chặn bằng ms.
+
+## 6. Tránh lỗi khi lên production
+
+Danh sách 20 lớp lỗi kèm test chặn: [04, mục 5](docs/plan/04-quality-release.md). Quan trọng nhất:
+
+| Lỗi | Cách chặn |
+|---|---|
+| Vòng lặp cập nhật vô hạn | Mọi giá trị suy ra là `$derived`; `$effect` chỉ để đo DOM; đo ngược có ngưỡng 1px và giới hạn số lần |
+| Data đứng im sau khi gỡ một series | `$derived` của trục thuộc về chart, không thuộc component con |
+| Animation bị ngắt để lại hình sai | Ngắt, hủy hay tắt animation đều phải tự ghi frame cuối. Svelte không tự sửa attribute nó nghĩ là chưa đổi |
+| `NaN` trong path | Một cửa duy nhất tạo chuỗi `d`; test với null, chuỗi số, số âm, log ≤ 0, một điểm |
+| Data rỗng hoặc co lại khi tooltip đang mở | Kẹp chỉ số active theo độ dài data (prototype đã lỗi đúng chỗ này) |
+| Hydrate lệch | Lần vẽ đầu ở client dùng đúng ước lượng độ rộng chữ của server, đo thật sau khi mount |
+| Trùng key làm sập chart | `{#each}` dùng index làm key; Svelte báo lỗi khi trùng, React chỉ cảnh báo |
+| Hai chart ảnh hưởng nhau | Không có state thay đổi được ở cấp module, trừ cache có giới hạn |
+| Snippet của người dùng ném lỗi | Bọc bằng `<svelte:boundary>`, có `onerror` |
+
+Lỗi có sẵn của Recharts mà svelcharts **không** chép: Pie chạy lại animation mỗi khi component cha render, easing sai chính tả làm mất đường, Scatter không gọi callback animation, Treemap treo trang khi `aspectRatio` là `NaN`, ErrorBar bỏ qua reduced motion.
+
+## 7. Test
+
+| Lớp | Mục đích |
+|---|---|
+| Unit (Node) | Test toán port từ Recharts |
+| So sánh với Recharts thật (Chromium) | Bằng chứng "giống Recharts": so hình học SVG, sai số khởi điểm 0,01px; khác biệt có chủ ý phải khai báo |
+| Browser (Chromium) | Tương tác, bàn phím, resize, accessibility |
+| SSR + hydrate | Mọi chart, cộng app SvelteKit cài từ gói đã đóng |
+| So ảnh | Số lượng nhỏ: clip, gradient, theme |
+| Rò bộ nhớ, hiệu năng | Bản nhanh trong PR, bản dài chạy hằng đêm |
+
+Các lớp độc lập và chia shard để chạy song song. Mỗi spec của Recharts có một dòng trạng thái (`ported`, `covered`, `rewritten`, `dropped` + lý do), nên "đủ tính năng" đo được bằng số.
+
+## 8. Rủi ro lớn nhất
+
+| Rủi ro | Mức | Xử lý |
+|---|---|---|
+| Khối lượng lớn: khoảng 5.430 test case gốc, 282 file test React không port thẳng được | Cao | Bộ so sánh tự động; alpha chỉ gồm cartesian |
+| Trùng vai trò với LayerChart | Cao | Giữ ba điểm khác biệt ở mục 1; có trang chuyển đổi từ beta |
+| Recharts thay đổi nhanh | Cao | Cố định 3.11.3, chỉ nâng theo đợt |
+| Kiến trúc đăng ký mới thử trên jsdom; hiệu năng mới đo trên Chrome desktop. Chưa thử stack, polar, touch, Firefox, Safari, điện thoại | Trung bình | Cổng quyết định ở giai đoạn 2 |
+| Script của component con chạy hai lần trên server | Trung bình | Ghi tài liệu, cảnh báo ở dev |
+| Ước lượng độ rộng chữ trên server lệch, layout dịch nhẹ sau hydrate | Trung bình | Cho phép đặt cứng kích thước trục và legend |
+
+## 9. Pháp lý và phát hành
+
+- Port từ mã MIT nên gói npm phải kèm `THIRD_PARTY_NOTICES.md` chứa nguyên văn giấy phép và dòng bản quyền của Recharts; file port ghi nguồn gốc ở đầu.
+- Tên `svelcharts` chưa ai đăng ký trên npm (kiểm tra 2026-12-22), chưa được giữ chỗ. Không dùng logo Recharts, README ghi rõ không liên kết với Recharts. Tình trạng nhãn hiệu chưa tra cứu.
+- Phiên bản riêng từ `0.1.0`. CI phát hành qua `.github/workflows/release.yml`, dùng npm trusted publishing nên không cần lưu token. Tài khoản npm và lần publish đầu là việc của chủ dự án; các bước ở README.
+
+## 10. Phụ lục
+
+Mã thí nghiệm: `research/exp-arch` (kiến trúc, SSR, hover) và `research/exp-perf` (đo hiệu năng, kèm kết quả gốc).
+
+1. [API parity và giá trị mặc định](docs/plan/01-api-parity.md)
+2. [Kiến trúc và state](docs/plan/02-architecture.md)
+3. [Rendering, thuật toán, animation](docs/plan/03-rendering-animation.md)
+4. [Chất lượng, test, phát hành](docs/plan/04-quality-release.md)
+5. [Hiệu năng](docs/plan/05-performance.md)
+
+Khi phụ lục và file này khác nhau, theo file này.

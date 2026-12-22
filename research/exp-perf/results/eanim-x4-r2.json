@@ -1,0 +1,66 @@
+{
+ "bench": "e",
+ "part": "anim",
+ "throttle": 4,
+ "round": 2,
+ "version": "159.0.8154.110",
+ "env": {
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1
+ },
+ "cpuIdlePct": 2.8,
+ "cpuDuringPct": 7.7,
+ "seconds": 12.903,
+ "res": {
+  "anim/recharts/1000": {
+   "work": {
+    "n": 81,
+    "median": 5.09,
+    "p95": 6.65,
+    "q1": 4.855,
+    "q3": 5.64,
+    "min": 0.38,
+    "max": 7.26
+   },
+   "interval": {
+    "n": 80,
+    "median": 16.69,
+    "p95": 18.445,
+    "q1": 16.255,
+    "q3": 17.245,
+    "min": 0.605,
+    "max": 20.66
+   },
+   "late": 1,
+   "frames": 81,
+   "moved": 78,
+   "taskPerFrame": 6.349172839506173
+  },
+  "anim/recharts/10000": {
+   "work": {
+    "n": 56,
+    "median": 32.165,
+    "p95": 36.315,
+    "q1": 1.45,
+    "q3": 34.54,
+    "min": 0.2,
+    "max": 40.36
+   },
+   "interval": {
+    "n": 55,
+    "median": 33.155,
+    "p95": 39.155,
+    "q1": 1.99,
+    "q3": 35.265,
+    "min": 0.605,
+    "max": 45.395
+   },
+   "late": 37,
+   "frames": 56,
+   "moved": 38,
+   "taskPerFrame": 38.308428571428564
+  }
+ }
+}

@@ -1,0 +1,2 @@
+import { createElement as h } from 'react'; import { createRoot } from 'react-dom/client'; import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+export const go = (el, data) => createRoot(el).render(h(ResponsiveContainer, null, h(LineChart, { data }, h(CartesianGrid), h(XAxis, { dataKey: 'name' }), h(YAxis), h(Tooltip), h(Legend), h(Line, { dataKey: 'uv' }))));

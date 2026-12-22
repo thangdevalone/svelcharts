@@ -1,0 +1,126 @@
+{
+ "bench": "g",
+ "part": "",
+ "throttle": 1,
+ "round": 2,
+ "version": "159.0.8154.110",
+ "env": {
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1
+ },
+ "cpuIdlePct": 3.7,
+ "cpuDuringPct": 3.7,
+ "seconds": 14.818,
+ "res": {
+  "rect/cached/1ev": {
+   "n": 40,
+   "median": 6.43,
+   "p95": 8.255,
+   "q1": 6.15,
+   "q3": 7.31,
+   "min": 6.025,
+   "max": 10.7
+  },
+  "rect/raf-first/1ev": {
+   "n": 40,
+   "median": 6.2,
+   "p95": 8.485,
+   "q1": 6.125,
+   "q3": 6.625,
+   "min": 6.025,
+   "max": 10.08
+  },
+  "rect/handler/1ev": {
+   "n": 40,
+   "median": 6.74,
+   "p95": 8.36,
+   "q1": 6.45,
+   "q3": 7.365,
+   "min": 6.055,
+   "max": 8.425
+  },
+  "rect/raf-first/4ev": {
+   "n": 40,
+   "median": 6.52,
+   "p95": 8.885,
+   "q1": 6.155,
+   "q3": 7.445,
+   "min": 5.995,
+   "max": 10.945
+  },
+  "rect/cached/4ev": {
+   "n": 40,
+   "median": 6.645,
+   "p95": 9.715,
+   "q1": 6.19,
+   "q3": 7.645,
+   "min": 6.03,
+   "max": 9.99
+  },
+  "rect/handler/4ev": {
+   "n": 40,
+   "median": 23.06,
+   "p95": 25.52,
+   "q1": 18.525,
+   "q3": 25.09,
+   "min": 18.035,
+   "max": 25.555
+  },
+  "hoverpaint/circles/1000": {
+   "n": 80,
+   "median": 1.275,
+   "p95": 1.48,
+   "q1": 0.795,
+   "q3": 1.375,
+   "min": 0.345,
+   "max": 1.72
+  },
+  "hoverpaint/canvas/1000": {
+   "n": 80,
+   "median": 0.575,
+   "p95": 0.685,
+   "q1": 0.55,
+   "q3": 0.61,
+   "min": 0.2,
+   "max": 0.745
+  },
+  "hoverpaint/batched/1000": {
+   "n": 80,
+   "median": 0.475,
+   "p95": 0.57,
+   "q1": 0.435,
+   "q3": 0.5,
+   "min": 0.16,
+   "max": 0.77
+  },
+  "hoverpaint/batched/10000": {
+   "n": 80,
+   "median": 0.255,
+   "p95": 0.445,
+   "q1": 0.23,
+   "q3": 0.305,
+   "min": 0.115,
+   "max": 11.34
+  },
+  "hoverpaint/circles/10000": {
+   "n": 80,
+   "median": 2.42,
+   "p95": 4.025,
+   "q1": 2.16,
+   "q3": 2.93,
+   "min": 1.91,
+   "max": 4.89
+  },
+  "hoverpaint/canvas/10000": {
+   "n": 80,
+   "median": 0.555,
+   "p95": 0.665,
+   "q1": 0.45,
+   "q3": 0.585,
+   "min": 0.15,
+   "max": 0.91
+  }
+ }
+}

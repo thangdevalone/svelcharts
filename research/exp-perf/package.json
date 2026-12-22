@@ -1,0 +1,1 @@
+{"name":"exp-perf","private":true,"version":"0.0.0","type":"module","dependencies":{"d3-array":"3.2.5","d3-scale":"4.0.3","d3-shape":"3.2.1","esbuild":"0.28.2","playwright-core":"1.66.1","react":"19.3.1","react-dom":"19.3.1","react-is":"19.3.1","recharts":"3.11.3","svelte":"5.63.0"}}
