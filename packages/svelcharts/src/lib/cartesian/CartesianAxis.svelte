@@ -16,6 +16,7 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { getXAxisSize, getYAxisSize } from '../core/state/selectors/axisSelectors.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import type { AxisPipeline } from '../state/AxisPipeline.svelte.js';
   import type { ChartState } from '../state/ChartState.svelte.js';
   import { useView } from '../state/register.svelte.js';
@@ -45,7 +46,7 @@
     axisLine = true,
     tickSize = 6,
     tickMargin = 2,
-    stroke = '#666',
+    stroke: ownStroke,
     strokeWidth,
     strokeOpacity,
     strokeDasharray,
@@ -76,7 +77,15 @@
   const labelProps = $derived(toLabelProps(label));
 
   const own = $derived(svgPropertiesNoEvents(others) as Record<string, unknown>);
-  const strokes = $derived({ stroke, strokeWidth, strokeOpacity, strokeDasharray });
+  const strokes = $derived(
+    getLook(
+      chart.theme,
+      'axis',
+      { stroke: ownStroke, strokeWidth, strokeOpacity, strokeDasharray },
+      { stroke: '#666' },
+    ),
+  );
+  const { stroke } = $derived(strokes);
 
   const axisLineAttributes = $derived.by(() => {
     const { x, y } = axis.position;

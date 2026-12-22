@@ -13,6 +13,7 @@
   import { isNullish } from '../core/util/DataUtils.js';
   import { toStyleString, type StyleObject } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
+  import { findChart } from '../state/ChartState.svelte.js';
   import LabelText, { type LabelTextProps } from './LabelText.svelte';
   import Text from './Text.svelte';
 
@@ -31,7 +32,7 @@
     textBreakAll = false,
     class: className,
     style,
-    fill = '#808080',
+    fill,
     textAnchor,
     ...others
   } = $derived(props);
@@ -41,10 +42,23 @@
   const anchor = $derived(isValidTextAnchor(textAnchor) ? textAnchor : undefined);
   const path = $derived(box && isRadialLabelPosition(position) ? getRadialLabelPath(position, offset, box) : undefined);
   const place = $derived(box && !path ? getAttrsOfPolarLabel(box, offset, position) : undefined);
+  const chart = findChart();
+  const color = $derived(
+    fill ??
+      chart?.theme?.typography?.fill ??
+      chart?.theme?.typography?.color ??
+      (chart?.isThemed ? undefined : '#808080'),
+  );
   const css = $derived(
     typeof style === 'string'
-      ? `fill:${fill};${style}`
-      : toStyleString(cssStylesToSvgStyles({ fill, ...(style as object | undefined) } as never) as StyleObject),
+      ? `${toStyleString({ ...chart?.theme?.typography, fill: color } as StyleObject)};${style}`
+      : toStyleString(
+          cssStylesToSvgStyles({
+            ...chart?.theme?.typography,
+            fill: color,
+            ...(style as object | undefined),
+          } as never) as StyleObject,
+        ),
   );
 </script>
 

@@ -9,6 +9,7 @@
   import LabelText from '../component/LabelText.svelte';
   import type { AnimationInterpolateFn } from '../core/animation/AnimatedItems.js';
   import { computeTreemap, flattenTreemap, getTileFill } from '../core/chart/Treemap.js';
+  import { hasOwnColors } from '../core/theme/dataEntryStyles.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { interpolate } from '../core/util/DataUtils.js';
@@ -17,6 +18,7 @@
   import { createTextEstimator } from '../core/util/textMeasurer.js';
   import type { CartesianLayout } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getIndexedLooks, getPageBackground } from '../theme/looks.js';
   import Polygon from '../shape/Polygon.svelte';
   import Rectangle, { type RectangleProps } from '../shape/Rectangle.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
@@ -75,6 +77,22 @@
 
   const chart = getChart('Treemap');
 
+  /** With a theme, every tile of the first level gets the next of its colours, and those inside of it get the same. */
+  const looks = $derived(getIndexedLooks(chart.theme, { fill, stroke }));
+  const hasColor = (entry: unknown) => hasOwnColors({ fill, stroke }) || hasOwnColors(entry);
+  function getTileLook(node: TreemapNode): RectangleProps {
+    if (!looks) return { fill: getTileFill(node, colorPanel), stroke: '#fff' };
+    const own = colorPanel?.length ? getTileFill(node, colorPanel) : undefined;
+    if (hasColor(node)) return { fill: own };
+    const branch = /^children\[(\d+)\]/.exec(node.tooltipIndex ?? '')?.[1];
+    // The tile around all others stays empty, so that gaps show what is behind the chart.
+    if (branch === undefined) return { fill: own ?? 'none', stroke: 'none' };
+    const { look } = looks(Number(branch));
+    return { fill: own ?? look.fill, stroke: getPageBackground(chart.theme) ?? look.stroke };
+  }
+  const colorOf = (node: TreemapNode) =>
+    (node.fill as string | undefined) ?? fill ?? (getTileLook(node).fill as string | undefined);
+
   const item = useItem<GraphicalItemSettings>('treemap', {
     settings: (id) => ({ id, data: undefined, dataKey, hide: false }),
     geometry: () =>
@@ -92,6 +110,7 @@
       dataDefinedOnItem: root,
       getPosition: (index) => positions.get(index),
       indexes: [...positions.keys()],
+      getEntryColor: looks && ((node) => (node ? colorOf(node as TreemapNode) : undefined)),
       settings: {
         stroke,
         strokeWidth: undefined,
@@ -193,6 +212,7 @@
     return bindItemEvents(handlers as never, itemTooltip, node, index, node.tooltipIndex ?? '');
   }
 
+  const textColor = $derived(chart.theme?.typography?.fill ?? chart.theme?.typography?.color);
   const isLabelled = $derived((label == null || label === true) && !content);
   function hasRoom({ name, width, height, depth }: TreemapNode): boolean {
     if (!isLabelled || depth === 0 || animation.isAnimating || width <= 20 || height <= 20) return false;
@@ -203,6 +223,7 @@
 
   setSeries({
     name: 'Treemap',
+    isFilled: true,
     get id() {
       return item.id;
     },
@@ -215,7 +236,7 @@
               value: node.name,
               payload: node,
               viewBox: toTrapezoid({ x: node.x, y: node.y, width: node.width, height: node.height }),
-              fill: (node.fill as string | undefined) ?? fill ?? getTileFill(node, colorPanel),
+              fill: colorOf(node),
               index,
             })),
     clip: () => undefined,
@@ -236,8 +257,7 @@
           {@render content({ ...own, ...node, root } as unknown as TreemapNode)}
         {:else}
           <Rectangle
-            fill={getTileFill(node, colorPanel)}
-            stroke="#fff"
+            {...getTileLook(node)}
             {...own}
             {...getEntryAttributes(node)}
             x={node.x}
@@ -262,8 +282,8 @@
             viewBox={{ x: node.x, y: node.y, width: node.width, height: node.height }}
             position="insideLeft"
             offset={8}
-            fontSize={14}
-            fill="#000"
+            fontSize={chart.theme?.typography?.fontSize ?? 14}
+            fill={looks ? getPageBackground(chart.theme) : (textColor ?? '#000')}
             pointerEvents="none"
           />
         {/if}

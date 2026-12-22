@@ -8,9 +8,11 @@
   import LabelList, { type LabelListProps } from '../component/LabelList.svelte';
   import Text, { type TextProps } from '../component/Text.svelte';
   import { computeSunburstSectors } from '../core/chart/Sunburst.js';
+  import { hasOwnColors } from '../core/theme/dataEntryStyles.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getIndexedLooks, getPageBackground } from '../theme/looks.js';
   import Sector, { type SectorProps } from '../shape/Sector.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -30,18 +32,11 @@
     cy,
     startAngle = 0,
     endAngle = 360,
-    fill,
-    stroke,
+    fill: ownFill,
+    stroke: ownStroke,
     cornerRadius,
     shape,
-    textOptions = {
-      fontWeight: 'bold',
-      paintOrder: 'stroke fill',
-      fontSize: '.75rem',
-      stroke: '#FFF',
-      fill: 'black',
-      pointerEvents: 'none',
-    },
+    textOptions: ownTextOptions,
     label,
     onclick,
     onmouseenter,
@@ -50,6 +45,20 @@
   }: SunburstChartProps = $props();
 
   const chart = getChart('SunburstChart');
+  /** With a theme, every sector of the first ring gets the next of its colours, and those outside of it get the same. */
+  const looks = $derived(getIndexedLooks(chart.theme, { fill: ownFill, stroke: ownStroke }));
+  const fill = $derived(ownFill ?? (looks ? undefined : '#333'));
+  const stroke = $derived(ownStroke ?? (looks ? undefined : '#FFF'));
+  const defaultTextOptions = {
+    fontWeight: 'bold',
+    paintOrder: 'stroke fill',
+    fontSize: '.75rem',
+    stroke: '#FFF',
+    fill: 'black',
+    pointerEvents: 'none',
+  };
+  const textOptions: TextProps = $derived(ownTextOptions ?? (looks ? {} : defaultTextOptions));
+  const isOwnColor = $derived(ownFill != null || ownStroke != null);
 
   const item = useItem<GraphicalItemSettings>('sunburst', {
     settings: (id) => ({ id, data: undefined, dataKey, hide: false }),
@@ -64,12 +73,13 @@
         startAngle,
         endAngle,
         ringPadding,
-        fill,
+        fill: looks && !isOwnColor ? (branch) => looks(branch).look.fill : () => fill,
       }),
     tooltip: (id): TooltipPayloadConfiguration => ({
       dataDefinedOnItem: data?.children,
       getPosition: (index) => positions.get(index),
       indexes: [...positions.keys()],
+      getEntryColor: looks && ((node) => sectors.find(({ payload }) => payload === node)?.fill),
       settings: {
         stroke,
         strokeWidth: undefined,
@@ -113,8 +123,20 @@
     return result as never;
   });
 
+  function getSectorLook({ payload, fill, branch }: SunburstSector): SectorProps {
+    const own = getEntryAttributes(payload) as SectorProps | undefined;
+    const strokeWidth = own?.strokeWidth ?? padding;
+    if (!looks) return { ...own, fill, stroke: own?.stroke ?? stroke, strokeWidth };
+    const { look } = looks(branch, payload);
+    const isColored = isOwnColor || hasOwnColors(payload);
+    const line = isColored ? (own?.stroke ?? stroke) : (getPageBackground(chart.theme) ?? look.stroke);
+    return { ...look, ...own, fill, stroke: line, strokeWidth };
+  }
+
   setSeries({
     name: 'Sunburst',
+    isFilled: true,
+    themeOf: (index) => sectors[index] && looks?.(sectors[index].branch).label,
     get id() {
       return item.id;
     },
@@ -141,8 +163,16 @@
   {@render children?.()}
 </g>
 
-{#snippet text({ x, y, value }: LabelContentProps)}
-  <Text {...textOptions as TextProps} {x} {y} alignmentBaseline="middle" textAnchor="middle" {value} />
+{#snippet text({ x, y, value, fill, style }: LabelContentProps)}
+  <Text
+    {...textOptions}
+    {...looks ? { fill, style } : undefined}
+    {x}
+    {y}
+    alignmentBaseline="middle"
+    textAnchor="middle"
+    {value}
+  />
 {/snippet}
 
 {#snippet sunburst()}
@@ -152,13 +182,9 @@
         {#if typeof shape === 'function'}
           {@render shape(sector)}
         {:else}
-          {const own = $derived(getEntryAttributes(sector.payload) as SectorProps | undefined)}
           <Sector
-            {...own}
-            fill={sector.fill}
-            stroke={own?.stroke ?? stroke}
-            strokeWidth={own?.strokeWidth ?? padding}
-            {cornerRadius}
+            {...getSectorLook(sector)}
+            cornerRadius={cornerRadius ?? chart.theme?.shape?.sectorRadius}
             {...shape}
             cx={sector.cx}
             cy={sector.cy}

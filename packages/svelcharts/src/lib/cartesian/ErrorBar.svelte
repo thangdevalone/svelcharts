@@ -33,6 +33,7 @@
   import { toStyleString } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
   import { useExtra, useView } from '../state/register.svelte.js';
@@ -45,8 +46,8 @@
     animationBegin = 0,
     animationDuration = 400,
     animationEasing = 'ease-in-out',
-    stroke = 'black',
-    strokeWidth = 1.5,
+    stroke,
+    strokeWidth,
     zIndex,
     class: className,
     style,
@@ -63,6 +64,9 @@
   // Right below a line, whose own layer is the same, and above bars.
   useView(extra.id, () => zIndex ?? DefaultZIndexes.line - 1, bars);
 
+  const look = $derived(
+    getLook(chart.theme, 'errorBar', { ...others, stroke, strokeWidth }, { stroke: 'black', strokeWidth: 1.5 }),
+  );
   const toNumber = (value: unknown) => (value == null ? NaN : Number(value));
 
   const shapes = $derived.by(() => {
@@ -111,7 +115,7 @@
   <g class="recharts-layer recharts-errorBars" clip-path={series.clip()?.path}>
     {#each shapes as { lines, origin }, i (i)}
       <g
-        {...toSvgAttributes({ ...others, stroke, strokeWidth })}
+        {...toSvgAttributes({ ...others, ...look })}
         class={['recharts-layer recharts-errorBar', className]}
         style="{toStyleString(style) ?? ''};transform-origin:{origin}"
         {@attach grow}

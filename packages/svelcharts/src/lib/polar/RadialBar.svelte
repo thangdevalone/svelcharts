@@ -89,6 +89,7 @@
   import type { RadialBarSettings } from '../core/state/types/RadialBarSettings.js';
   import { getNormalizedStackId, getTooltipNameProp } from '../core/util/ChartUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook, getSeriesLook } from '../theme/looks.js';
   import Sector from '../shape/Sector.svelte';
   import { MARKER } from '../state/documentOrder.js';
   import { bindItemEvents, splitEvents, type ItemTooltip } from '../state/itemEvents.js';
@@ -100,15 +101,15 @@
     id: userId,
     dataKey: ownDataKey,
     name,
-    fill,
-    stroke,
-    strokeWidth,
+    fill: ownFill,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
     stackId,
     barSize,
     maxBarSize,
     minPointSize = 0,
     minAngle = 0,
-    cornerRadius = 0,
+    cornerRadius,
     forceCornerRadius = false,
     cornerIsExternal = false,
     shape,
@@ -143,6 +144,20 @@
   );
   const dataKey = $derived(ownDataKey ?? valueAxis.settings.dataKey);
 
+  const theme = $derived(
+    getSeriesLook(chart, dataKey, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth }, {}),
+  );
+  const { fill, stroke, strokeWidth } = $derived(theme.look);
+  const colorsOf = (entry: unknown) => {
+    const own = theme.forEntry(entry) ?? theme.look;
+    return { fill: getEntryColor(entry, own.fill, undefined), stroke: own.stroke };
+  };
+  const colorOf = (entry: unknown) => {
+    const own = theme.forEntry(entry) ?? theme.look;
+    return getEntryColor(entry, own.fill, own.stroke);
+  };
+  const behind = $derived(getLook(chart.theme, 'barBackground', {}, { fill: '#eee' }));
+
   const item = useItem<RadialBarSettings>('radialBar', {
     settings: (id) => ({
       type: 'radialBar',
@@ -164,12 +179,12 @@
         type: legendType,
         value: (entry as { name?: string } | null | undefined)?.name,
         payload: entry as object,
-        color: getEntryColor(entry, fill, stroke),
+        color: colorOf(entry),
       })),
     tooltip: (id): TooltipPayloadConfiguration => ({
       dataDefinedOnItem: sectors ?? [],
       getPosition: () => undefined,
-      getEntryColor: (sector) => getEntryColor(sector, fill, stroke),
+      getEntryColor: colorOf,
       settings: {
         stroke,
         strokeWidth: strokeWidth as number,
@@ -226,12 +241,12 @@
 
   const events = $derived(splitEvents(others as SectorProps));
   const corners = $derived({
-    cornerRadius: parseCornerRadius(cornerRadius) ?? 0,
+    cornerRadius: parseCornerRadius(cornerRadius) ?? chart.theme?.shape?.sectorRadius ?? 0,
     forceCornerRadius,
     cornerIsExternal,
   });
   /** Attributes that all bars have in common. */
-  const shared = $derived<SectorProps>({ ...events.attributes, fill, stroke, strokeWidth, ...corners });
+  const shared = $derived<SectorProps>({ ...events.attributes, ...theme.look, ...corners });
 
   const target = ({ tooltipPosition }: RadialBarDataItem, index: number) => ({
     id,
@@ -259,6 +274,10 @@
 
   setSeries({
     name: 'RadialBar',
+    isFilled: true,
+    get theme() {
+      return theme.label;
+    },
     get id() {
       return id;
     },
@@ -278,6 +297,7 @@
               clockWise: false,
             },
             fill: sector.fill,
+            shape: colorsOf(sector.payload),
             index,
           })),
     clip: () => undefined,
@@ -296,7 +316,9 @@
   {:else}
     <Sector
       {...shared}
+      {...theme.forEntry(sector.payload)}
       {...getEntryAttributes(sector.payload)}
+      {...isActive ? theme.active(option === undefined || option === shape ? true : option, sector.payload) : undefined}
       cx={sector.cx}
       cy={sector.cy}
       innerRadius={sector.innerRadius}
@@ -343,12 +365,12 @@
               {@render background({
                 ...toSnippetProps(sector, i, false),
                 ...(sector.background as RadialBarShapeProps),
-                fill: '#eee',
+                fill: behind.fill,
               })}
             {:else}
               <Sector
                 cornerRadius={corners.cornerRadius}
-                fill="#eee"
+                {...behind}
                 {...sector.background as SectorProps}
                 {...typeof background === 'object' ? background : undefined}
                 class={['recharts-radial-bar-background-sector', typeof background === 'object' && background.class]}

@@ -84,6 +84,7 @@
   import { getLinearRegression } from '../core/util/DataUtils.js';
   import type { TickItem } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getSeriesLook } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
   import Symbols from '../shape/Symbols.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
@@ -98,9 +99,9 @@
     dataKey,
     data,
     name,
-    fill,
-    stroke,
-    strokeWidth,
+    fill: ownFill,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
     strokeOpacity,
     strokeDasharray,
     fillOpacity,
@@ -136,6 +137,17 @@
   const y = $derived(chart.axis('yAxis', yAxisId));
   const z = $derived(chart.axis('zAxis', zAxisId));
 
+  const themeKey = $derived(dataKey ?? (chart.layout === 'horizontal' ? y : x).settings.dataKey);
+  const theme = $derived(
+    getSeriesLook(
+      chart,
+      themeKey,
+      { fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth, strokeOpacity, strokeDasharray, fillOpacity },
+      {},
+    ),
+  );
+  const { fill, stroke, strokeWidth } = $derived(theme.look);
+
   const item = useItem<ScatterSettings>('scatter', {
     settings: (id) => ({
       type: 'scatter',
@@ -165,7 +177,7 @@
         layout: chart.layout,
         seriesFill: fill,
         seriesStroke: stroke,
-        unthemedColors: undefined,
+        unthemedColors: chart.isThemed ? { fill: ownFill, stroke: ownStroke } : undefined,
       });
     },
     legend: (): LegendPayload[] => [
@@ -228,7 +240,7 @@
   });
 
   const events = $derived(splitEvents(others as SymbolsProps));
-  const shared = $derived<SymbolsProps>({ fill, stroke, strokeWidth, strokeOpacity, strokeDasharray, fillOpacity });
+  const shared = $derived<SymbolsProps>(theme.look);
 
   const target = (point: ScatterPointItem, index: number) => ({
     id: String(userId ?? item.id),
@@ -267,6 +279,9 @@
   const clip = $derived(getItemClip(chart, x, y));
   setSeries({
     name: 'Scatter',
+    get theme() {
+      return theme.label;
+    },
     get id() {
       return String(userId ?? item.id);
     },
@@ -284,6 +299,7 @@
             payload,
             viewBox: { x: x ?? 0, y: y ?? 0, width, height },
             parentViewBox: chart.plotArea,
+            shape: { ...theme.look, ...theme.forEntry(payload), ...getEntryAttributes(payload) },
             index,
           })),
     clip: () => clip && { area: clip, path: `url(#${clipId})` },
@@ -304,7 +320,9 @@
   {:else}
     <Symbols
       {...shared}
+      {...theme.forEntry(point.payload)}
       {...getEntryAttributes(point.payload)}
+      {...isActive ? theme.active(option === shape ? true : option, point.payload) : undefined}
       cx={point.cx}
       cy={point.cy}
       size={point.size}

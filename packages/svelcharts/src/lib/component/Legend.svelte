@@ -54,19 +54,22 @@
     layout: layoutProp = 'auto',
     align = 'center',
     verticalAlign = 'bottom',
-    position,
-    offset = 0,
+    position: ownPosition,
+    offset: ownOffset,
     width,
     height,
     itemSorter = 'value',
     payloadUniqBy,
-    wrapperStyle,
+    wrapperStyle: ownWrapperStyle,
     portal,
     iconSize = 14,
     ...contentProps
   }: LegendProps = $props();
 
   const chart = getChart('Legend');
+  const position = $derived(ownPosition ?? chart.theme?.legend?.position);
+  const offset = $derived(ownOffset ?? chart.theme?.legend?.offset ?? 0);
+  const wrapperStyle = $derived({ ...(chart.theme?.legend?.wrapperStyle as StyleObject), ...ownWrapperStyle });
   const layout = $derived(layoutProp === 'auto' ? getLayoutForPosition(position) : layoutProp);
   const isOutside = $derived(
     position === undefined || (typeof position === 'string' && ['top', 'left', 'right', 'bottom'].includes(position)),

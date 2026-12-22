@@ -5,6 +5,7 @@ import type { StyleObject } from '../core/util/style.js';
 import type { SyncMethod } from '../core/synchronisation/types.js';
 import type { SyncId } from '../state/sync.js';
 import type { ChartEventProps } from '../state/events.js';
+import type { ChartTheme } from '../theme/ChartTheme.js';
 import type { SvgProps } from '../types.js';
 
 /** Props that all charts with axes have in common. */
@@ -39,6 +40,8 @@ export interface ChartProps
   /** Accessible name. */
   title?: string;
   desc?: string;
+  /** The look of the whole chart, for example `darkTheme`. By default the one of the `<ThemeProvider>` around it. */
+  theme?: ChartTheme | null;
   /** Style of the element around the svg. */
   style?: StyleObject;
   svgRef?: SVGSVGElement | null;
@@ -82,6 +85,8 @@ export interface DiagramProps extends Omit<
   /** Accessible name. */
   title?: string;
   desc?: string;
+  /** The look of the whole chart, for example `darkTheme`. By default the one of the `<ThemeProvider>` around it. */
+  theme?: ChartTheme | null;
   /** Style of the element around the svg. */
   style?: StyleObject;
   svgRef?: SVGSVGElement | null;

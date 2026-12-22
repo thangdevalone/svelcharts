@@ -44,6 +44,8 @@
 <script lang="ts">
   import get from 'es-toolkit/compat/get';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
+  import { toStyleString } from '../core/util/style.js';
+  import { findTheme } from '../theme/context.js';
   import ChartRoot from './ChartRoot.svelte';
   import TreemapNodes from './TreemapNodes.svelte';
 
@@ -72,9 +74,25 @@
     onAnimationEnd,
     margin = { top: 0, right: 0, bottom: 0, left: 0 },
     svgRef = $bindable(null),
+    theme: ownTheme,
     children,
     ...others
   }: TreemapProps = $props();
+
+  const themeAround = findTheme();
+  const theme = $derived(ownTheme === undefined ? themeAround?.() : ownTheme);
+  const boxStyle = $derived(
+    toStyleString({
+      cursor: 'pointer',
+      display: 'inline-block',
+      padding: '0 7px',
+      marginRight: 3,
+      border: 0,
+      font: 'inherit',
+      ...(theme?.graphicalItems ? { background: 'none' } : { background: '#000', color: '#fff' }),
+      ...theme?.typography,
+    }),
+  );
 
   const options: ChartOptions = {
     chartName: 'Treemap',
@@ -99,7 +117,7 @@
       <button
         type="button"
         class="recharts-treemap-nest-index-box"
-        style="cursor:pointer;display:inline-block;padding:0 7px;background:#000;color:#fff;margin-right:3px;border:0;font:inherit"
+        style={boxStyle}
         onclick={() => (opened = { data, nodes: path.slice(0, i) })}
       >
         {#if nestIndexContent}
@@ -112,7 +130,15 @@
   </div>
 {/snippet}
 
-<ChartRoot {...others} {options} {margin} {footerHeight} footer={type === 'nest' ? wayBack : undefined} bind:svgRef>
+<ChartRoot
+  {...others}
+  {theme}
+  {options}
+  {margin}
+  {footerHeight}
+  footer={type === 'nest' ? wayBack : undefined}
+  bind:svgRef
+>
   <TreemapNodes
     attributes={others}
     {data}

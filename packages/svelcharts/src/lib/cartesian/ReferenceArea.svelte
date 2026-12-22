@@ -27,6 +27,7 @@
   import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
   import type { RechartsScale } from '../core/util/scale/RechartsScale.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import Rectangle from '../shape/Rectangle.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -41,10 +42,10 @@
     ifOverflow = 'discard',
     xAxisId = 0,
     yAxisId = 0,
-    fill = '#ccc',
-    fillOpacity = 0.5,
-    stroke = 'none',
-    strokeWidth = 1,
+    fill: ownFill,
+    fillOpacity: ownFillOpacity,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
     label,
     shape,
     zIndex = DefaultZIndexes.area,
@@ -82,14 +83,19 @@
   });
   setLabelBox(() => box);
 
+  const look = $derived(
+    getLook(
+      chart.theme,
+      'reference',
+      { ...others, fill: ownFill, fillOpacity: ownFillOpacity, stroke: ownStroke, strokeWidth: ownStrokeWidth },
+      { fill: '#ccc', fillOpacity: 0.5, stroke: 'none', strokeWidth: 1 },
+    ),
+  );
   const clipId = $derived(ifOverflow === 'hidden' ? `${extra.id}-clip` : undefined);
   const attributes = $derived<RectangleProps>({
     clipPath: clipId && `url(#${clipId})`,
     ...others,
-    fill,
-    fillOpacity,
-    stroke,
-    strokeWidth,
+    ...look,
     ...box,
   });
   const labelProps = $derived(toLabelProps(label));

@@ -2,6 +2,7 @@ import { getContext, setContext } from 'svelte';
 import type { AxisId } from '../core/state/cartesianAxisSlice.js';
 import type { ErrorBarDirection } from '../core/cartesian/ErrorBar.js';
 import type { CartesianViewBoxRequired, PolarViewBoxRequired, TrapezoidViewBox } from '../core/util/types.js';
+import type { LabelTheme } from '../core/theme/RechartsTheme.js';
 import type { ItemClipArea } from '../state/clip.js';
 
 const BOX = Symbol('svelcharts.labelBox');
@@ -28,6 +29,8 @@ export interface LabelEntry {
   viewBox: LabelViewBox;
   parentViewBox?: CartesianViewBoxRequired;
   fill?: string;
+  /** The colours of the shape, for labels that follow them in a theme. */
+  shape?: { fill?: string; stroke?: string };
   index: number;
 }
 
@@ -42,6 +45,12 @@ export interface ErrorPoint {
 export interface SeriesContext {
   readonly name: string;
   readonly id: string;
+  /** Whether labels can be on top of a filled shape, instead of next to a point. */
+  readonly isFilled?: boolean;
+  /** What the theme says about the labels of this series. */
+  readonly theme?: LabelTheme;
+  /** The same, for series whose shapes take a part of the theme each. */
+  themeOf?: (index: number) => LabelTheme | undefined;
   /** Absent in round charts. */
   readonly xAxisId?: AxisId;
   readonly yAxisId?: AxisId;

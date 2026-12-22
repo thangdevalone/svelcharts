@@ -64,6 +64,7 @@
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
   import { useView } from '../state/register.svelte.js';
+  import { getLabelLook } from '../theme/looks.js';
   import { getLabelBox } from './labelContext.js';
   import LabelText from './LabelText.svelte';
 
@@ -77,11 +78,13 @@
     viewBox ?? (box ? box() : (others.position !== 'center' && chart.polarViewBox) || chart.plotArea),
   );
   const { labelText: Writer = LabelText } = chart.options;
+  // Labels of data have a theme of their own, see LabelList.
+  const look = $derived(getLabelLook(chart.theme?.label, others));
   useView(uid, () => zIndex, label);
 </script>
 
 <g {...{ [MARKER]: uid }}></g>
 
 {#snippet label()}
-  <Writer {...others} bind:ref viewBox={around} />
+  <Writer {...others} {...look} bind:ref viewBox={around} />
 {/snippet}

@@ -43,6 +43,7 @@
   import { toStyleString } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
   import { useExtra, useView } from '../state/register.svelte.js';
@@ -56,10 +57,10 @@
     ifOverflow = 'discard',
     xAxisId = 0,
     yAxisId = 0,
-    stroke = '#ccc',
-    strokeWidth = 1,
-    fill = 'none',
-    fillOpacity = 1,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
+    fill: ownFill,
+    fillOpacity: ownFillOpacity,
     label,
     shape,
     zIndex = DefaultZIndexes.line,
@@ -99,6 +100,14 @@
   });
   setLabelBox(() => ends && rectWithCoords(ends));
 
+  const look = $derived(
+    getLook(
+      chart.theme,
+      'reference',
+      { ...others, fill: ownFill, fillOpacity: ownFillOpacity, stroke: ownStroke, strokeWidth: ownStrokeWidth },
+      { fill: 'none', fillOpacity: 1, stroke: '#ccc', strokeWidth: 1 },
+    ),
+  );
   const clipId = $derived(ifOverflow === 'hidden' ? `${extra.id}-clip` : undefined);
   const labelProps = $derived(toLabelProps(label));
 </script>
@@ -113,11 +122,11 @@
     <g class={['recharts-layer recharts-reference-line', className]}>
       {#if clipId}<defs><clipPath id={clipId}><rect {...chart.plotArea} /></clipPath></defs>{/if}
       {#if shape}
-        {@render shape({ ...ends, stroke })}
+        {@render shape({ ...ends, stroke: look.stroke })}
       {:else}
         <line
           clip-path={clipId && `url(#${clipId})`}
-          {...toSvgAttributes({ ...others, stroke, strokeWidth, fill, fillOpacity })}
+          {...toSvgAttributes({ ...others, ...look })}
           class="recharts-reference-line-line"
           style={toStyleString(style)}
           {...ends}

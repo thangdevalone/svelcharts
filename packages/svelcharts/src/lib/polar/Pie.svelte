@@ -114,12 +114,14 @@
     getPieLabelAnchor,
   } from '../core/polar/Pie.js';
   import type { ChartData } from '../core/state/chartDataSlice.js';
+  import type { ColorStyles2D } from '../core/theme/themeFill.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import type { PieSettings } from '../core/state/types/PieSettings.js';
   import { getTooltipNameProp, getValueByDataKey } from '../core/util/ChartUtils.js';
   import { polarToCartesian } from '../core/util/PolarUtils.js';
   import { svgPropertiesNoEvents } from '../core/util/svgPropertiesNoEvents.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getIndexedLooks } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
   import Sector from '../shape/Sector.svelte';
   import { MARKER } from '../state/documentOrder.js';
@@ -133,8 +135,8 @@
     nameKey = 'name',
     data,
     name,
-    fill = '#808080',
-    stroke = '#fff',
+    fill: ownFill,
+    stroke: ownStroke,
     strokeWidth,
     cx = '50%',
     cy = '50%',
@@ -171,7 +173,12 @@
   }: PieProps = $props();
 
   const chart = getPolarChart('Pie');
+  const colorOf = ({ fill, stroke }: ColorStyles2D) => (fill && fill !== 'none' ? fill : stroke);
   const events = $derived(splitEvents(others as SectorProps));
+  /** With a theme, every sector gets the next of its colours. */
+  const looks = $derived(getIndexedLooks(chart.theme, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth }));
+  const fill = $derived(ownFill ?? (looks ? undefined : '#808080'));
+  const stroke = $derived(ownStroke ?? (looks ? undefined : '#fff'));
   /** Attributes that all sectors have in common. */
   const shared = $derived({ ...svgPropertiesNoEvents(events.attributes as object), fill, stroke, strokeWidth });
 
@@ -188,7 +195,7 @@
       name,
       tooltipType,
       legendType,
-      fill,
+      fill: fill!,
       cx,
       cy,
       startAngle,
@@ -198,16 +205,28 @@
       innerRadius,
       outerRadius,
       maxRadius,
-      cornerRadius,
+      cornerRadius: cornerRadius ?? chart.theme?.shape?.sectorRadius,
       presentationProps: shared as PieSettings['presentationProps'],
     }),
-    geometry: (settings) =>
-      computePieSectors({ pieSettings: settings, displayedData, cells: undefined, offset: chart.offset }),
+    geometry(settings) {
+      const sectors = computePieSectors({
+        pieSettings: settings,
+        displayedData,
+        cells: undefined,
+        offset: chart.offset,
+      });
+      if (!looks) return sectors;
+      return sectors?.map((sector, i) => {
+        const { look } = looks(i, sector.payload);
+        const color = { color: colorOf(look), fill: look.fill };
+        return { ...sector, ...look, tooltipPayload: sector.tooltipPayload?.map((entry) => ({ ...entry, ...color })) };
+      });
+    },
     legend: (): LegendPayload[] =>
-      displayedData.map((entry) => ({
+      displayedData.map((entry, i) => ({
         value: getTooltipNameProp(getValueByDataKey(entry, nameKey, name), dataKey),
         dataKey,
-        color: readEntryFill(entry).color ?? fill,
+        color: looks ? colorOf(looks(i, entry).look) : (readEntryFill(entry).color ?? fill),
         payload: entry as object,
         type: legendType,
       })),
@@ -339,6 +358,14 @@
     });
   });
 
+  function lookOf(sector: PieSectorDataItem, index: number, isActive: boolean, option: PieShape | undefined) {
+    const { look, active } = looks!(index, sector.payload);
+    const changes = isActive
+      ? active(option === undefined || option === shape ? true : option, sector.payload)
+      : undefined;
+    return { fill: look.fill, stroke: look.stroke, ...changes };
+  }
+
   setLabelBox(() => {
     const first = sectors?.[0];
     return {
@@ -353,6 +380,8 @@
   });
   setSeries({
     name: 'Pie',
+    isFilled: true,
+    themeOf: (index) => looks?.(index).label,
     get id() {
       return id;
     },
@@ -372,6 +401,7 @@
               clockWise: false,
             },
             fill: sector.fill as string | undefined,
+            shape: { fill: sector.fill as string | undefined },
             index,
           })),
     clip: () => undefined,
@@ -399,7 +429,9 @@
           {:else}
             <Sector
               {...shared}
+              {...looks?.(index).look}
               {...getEntryAttributes(sector.payload)}
+              {...looks && lookOf(sector, index, isActive, option)}
               {style}
               cx={sector.cx}
               cy={sector.cy}

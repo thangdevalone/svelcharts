@@ -31,6 +31,7 @@
   import { toStyleString } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
   import { useView } from '../state/register.svelte.js';
@@ -40,9 +41,9 @@
     radialLines = true,
     polarAngles,
     polarRadius,
-    fill = 'none',
-    stroke = '#ccc',
-    strokeWidth = 1,
+    fill: ownFill,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
     angleAxisId = 0,
     radiusAxisId = 0,
     zIndex = DefaultZIndexes.grid,
@@ -55,6 +56,15 @@
   const chart = getPolarChart('PolarGrid');
   useView(uid, () => zIndex, grid);
 
+  const look = $derived(
+    getLook(
+      chart.theme,
+      'grid',
+      { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth },
+      { fill: 'none', stroke: '#ccc', strokeWidth: 1 },
+    ),
+  );
+  const fill = $derived(look.fill ?? 'none');
   const circle = $derived(chart.polarViewBox);
   const angles = $derived(
     polarAngles ?? chart.polarAxis('angleAxis', angleAxisId).shownTicks.map((tick) => tick.coordinate),
@@ -63,7 +73,7 @@
     polarRadius?.map((radius) => getPercentValue(radius, circle.outerRadius)) ??
       chart.polarAxis('radiusAxis', radiusAxisId).shownTicks.map((tick) => tick.coordinate),
   );
-  const attributes = $derived(toSvgAttributes({ ...others, stroke, strokeWidth }));
+  const attributes = $derived(toSvgAttributes({ ...others, ...look }));
   const css = $derived(toStyleString(style));
 </script>
 

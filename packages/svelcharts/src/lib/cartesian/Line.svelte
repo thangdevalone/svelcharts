@@ -85,7 +85,7 @@
   import { computeLinePoints, defaultLineAnimateItems } from '../core/cartesian/Line.js';
   import { computeAnimatedStrokeDasharray } from '../core/cartesian/LineDrawShape.js';
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
-  import { getLegendPayloadDot } from '../core/shape/DotSymbol.js';
+  import { getLegendPayloadDot, getNoDotsLegendType } from '../core/shape/DotSymbol.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import type { DotType, TickItem } from '../core/util/types.js';
@@ -93,6 +93,7 @@
   import { getRadiusAndStrokeWidthFromDot } from '../core/util/getRadiusAndStrokeWidthFromDot.js';
   import { isClipDot } from '../core/util/ReactUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getSeriesLook } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
   import { getItemClip } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -108,16 +109,16 @@
     type = 'linear',
     name,
     unit,
-    stroke = '#3182bd',
-    strokeWidth = 1,
-    strokeDasharray,
-    fill = '#fff',
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
+    strokeDasharray: ownStrokeDasharray,
+    fill: ownFill,
     dot = true,
     activeDot = true,
     shape,
     connectNulls = false,
     hide = false,
-    legendType = 'line',
+    legendType: ownLegendType,
     tooltipType,
     formatter,
     xAxisId = 0,
@@ -143,6 +144,20 @@
   // A line without its own dataKey shows what the value axis shows.
   const dataKey = $derived(ownDataKey ?? (chart.layout === 'horizontal' ? y : x).settings.dataKey);
 
+  const theme = $derived(
+    getSeriesLook(
+      chart,
+      dataKey,
+      { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth, strokeDasharray: ownStrokeDasharray },
+      { fill: '#fff', stroke: '#3182bd', strokeWidth: 1 },
+    ),
+  );
+  const { fill, stroke, strokeWidth, strokeDasharray } = $derived(theme.look);
+  /** The dots of a theme are filled with the colour of the line. */
+  const dotFill = $derived(ownFill ?? (!chart.isThemed ? fill : stroke && stroke !== 'none' ? stroke : fill));
+  const caps = $derived({ strokeLinecap: chart.theme?.shape?.lineCap, strokeLinejoin: chart.theme?.shape?.lineJoin });
+  const legendType = $derived(ownLegendType ?? getNoDotsLegendType(dot as DotType, chart.isThemed) ?? 'line');
+
   const item = useItem<GraphicalItemSettings>('line', {
     settings: (id) =>
       ({ type: 'line', id: String(userId ?? id), data, dataKey, hide, xAxisId, yAxisId, zAxisId: 0 }) as never,
@@ -151,7 +166,7 @@
         inactive: hide,
         dataKey,
         type: legendType,
-        dot: getLegendPayloadDot(dot as DotType, { fill, stroke }, false),
+        dot: getLegendPayloadDot(dot as DotType, { fill: dotFill, stroke }, chart.isThemed),
         color: stroke,
         value: getTooltipNameProp(name, dataKey),
         payload: { strokeDasharray, strokeWidth, stroke, dataKey, name, legendType },
@@ -256,6 +271,9 @@
   });
   setSeries({
     name: 'Line',
+    get theme() {
+      return theme.label;
+    },
     get id() {
       return String(userId ?? item.id);
     },
@@ -272,6 +290,7 @@
             value: point.value,
             payload: point.payload,
             viewBox: { x: point.x ?? 0, y: point.y ?? 0, width: 0, height: 0 },
+            shape: { stroke: stroke },
             index,
           })),
     clip: () => clips && { area: clips.line, path: lineClip! },
@@ -298,6 +317,8 @@
       {/if}
       {#if animation.shown.length > 1 && shape}
         {@render shape({
+          ...theme.look,
+          ...caps,
           ...others,
           type,
           layout: chart.layout,
@@ -314,6 +335,8 @@
         })}
       {:else if animation.shown.length > 1}
         <Curve
+          {...theme.look}
+          {...caps}
           {...others}
           bind:ref={path}
           id={userId}
@@ -341,7 +364,8 @@
       {dataKey}
       class="recharts-line-dots"
       dotClass="recharts-line-dot"
-      base={{ ...others, stroke, strokeWidth, strokeDasharray, fill }}
+      base={{ ...theme.look, ...others, stroke, strokeWidth, strokeDasharray, fill: dotFill }}
+      forEntry={theme.forEntry}
       clipPath={dotsClip}
     />
   {/if}
@@ -349,6 +373,6 @@
 
 {#snippet activeDotView()}
   {#if active}
-    <ActiveDot point={active} dot={activeDot} {dataKey} color={stroke} clipPath={dotsClip} />
+    <ActiveDot point={active} dot={activeDot} {dataKey} color={stroke} look={theme.active} clipPath={dotsClip} />
   {/if}
 {/snippet}

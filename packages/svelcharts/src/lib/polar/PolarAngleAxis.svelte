@@ -32,6 +32,7 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { svgPropertiesNoEvents } from '../core/util/svgPropertiesNoEvents.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import Dot, { type DotProps } from '../shape/Dot.svelte';
   import Polygon, { type PolygonProps } from '../shape/Polygon.svelte';
   import { MARKER } from '../state/documentOrder.js';
@@ -58,7 +59,7 @@
     name,
     reversed = false,
     allowDecimals = false,
-    stroke,
+    stroke: ownStroke,
     class: className,
     zIndex = DefaultZIndexes.axis,
     ...others
@@ -85,7 +86,9 @@
   }));
   useView(entry.id, () => zIndex, axis);
 
-  const own = $derived({ ...(svgPropertiesNoEvents(others) as Record<string, unknown>), stroke });
+  const look = $derived(getLook(chart.theme, 'axis', { ...others, stroke: ownStroke }, {}));
+  const { stroke } = $derived(look);
+  const own = $derived({ ...(svgPropertiesNoEvents(others) as Record<string, unknown>), ...look });
   const circle = $derived(chart.polarViewBox);
   const ticks = $derived(chart.polarAxis('angleAxis', angleAxisId).shownTicks);
 

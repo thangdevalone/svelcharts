@@ -11,7 +11,7 @@
   import { isPositiveNumber } from '../core/util/isWellBehavedNumber.js';
   import { toStyleString } from '../core/util/style.js';
   import { clearTextMeasurers } from '../core/util/textMeasurer.js';
-  import type { LayoutType, Size } from '../core/util/types.js';
+  import type { LayoutType, Percent, Size } from '../core/util/types.js';
   import type { CartesianChartProps, ChartProps } from './chartProps.js';
   import Bridge from '../state/Bridge.svelte';
   import {
@@ -28,6 +28,7 @@
   import LayerOutlet from '../state/LayerOutlet.svelte';
   import { markCollecting, setRegistry } from '../state/register.svelte.js';
   import { joinGroup, sendTooltip } from '../state/sync.js';
+  import { findTheme } from '../theme/context.js';
 
   interface Props extends ChartProps, Pick<CartesianChartProps, 'baseValue'> {
     options: ChartOptions;
@@ -58,6 +59,7 @@
     barSize,
     maxBarSize,
     baseValue,
+    theme: ownTheme,
     footer,
     footerHeight = 0,
     stackOffset = 'none',
@@ -103,9 +105,12 @@
   const panorama = getPanorama();
   setPanorama(undefined);
 
+  const themeAround = findTheme();
+  const theme = $derived(ownTheme === undefined ? themeAround?.() : ownTheme);
+
   const container = panorama ? undefined : findContainerSize();
-  const outerWidth = $derived(container?.()?.width ?? widthProp);
-  const outerHeight = $derived(container?.()?.height ?? heightProp);
+  const outerWidth = $derived(container?.()?.width ?? widthProp ?? (theme?.chart?.width as Percent | undefined));
+  const outerHeight = $derived(container?.()?.height ?? heightProp ?? (theme?.chart?.height as Percent | undefined));
   /** The browser has to tell the size when it is not given in pixels. */
   const isMeasured = $derived(
     !panorama && (responsive || typeof outerWidth === 'string' || typeof outerHeight === 'string'),
@@ -143,6 +148,7 @@
     {
       isHydrating: typeof document !== 'undefined' && document.getElementById(surfaceId) !== null,
       mainChart: panorama?.chart,
+      theme: () => theme,
     },
   );
   setChart(chart);
@@ -230,7 +236,14 @@
 
   const htmlViews = $derived(chart.views.filter((view) => view.slot !== undefined));
   const css = $derived(
-    toStyleString({ position: 'relative', cursor: 'default', width: outerWidth, height: outerHeight, ...style }),
+    toStyleString({
+      position: 'relative',
+      cursor: 'default',
+      ...theme?.chart,
+      width: outerWidth,
+      height: outerHeight,
+      ...style,
+    }),
   );
 </script>
 

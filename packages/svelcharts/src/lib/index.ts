@@ -153,3 +153,15 @@ export type { ItemEventHandler } from './state/itemEvents.js';
 export type { ChartEventHandler, MouseHandlerDataParam } from './state/events.js';
 export type { TooltipIndex, TooltipPayload, TooltipPayloadEntry } from './core/state/tooltipSlice.js';
 export type { CartesianViewBox, SvgProps } from './types.js';
+
+export { default as ThemeProvider, type ThemeProviderProps } from './theme/ThemeProvider.svelte';
+export {
+  rounded,
+  type ChartTheme,
+  type GraphicalItemStyle,
+  type LabelTheme,
+  type ShapeStyle,
+} from './theme/ChartTheme.js';
+export { lightPalette, lightTheme } from './core/theme/lightTheme.js';
+export { darkPalette, darkTheme } from './core/theme/darkTheme.js';
+export { autoPalette, autoTheme } from './core/theme/autoTheme.js';

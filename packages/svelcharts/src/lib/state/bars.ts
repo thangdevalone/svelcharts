@@ -7,7 +7,9 @@ import { combineBarPosition } from '../core/state/selectors/combiners/combineBar
 import { combineBarSizeList } from '../core/state/selectors/combiners/combineBarSizeList.js';
 import { combineStackedData } from '../core/state/selectors/combiners/combineStackedData.js';
 import type { ChartData } from '../core/state/chartDataSlice.js';
+import type { RectRadius } from '../core/shape/Rectangle.js';
 import type { BarSettings } from '../core/state/types/BarSettings.js';
+import { getValueByDataKey } from '../core/util/ChartUtils.js';
 import type { TickItem } from '../core/util/types.js';
 import type { ChartState } from './ChartState.svelte.js';
 
@@ -75,4 +77,30 @@ export function getStackRectangles(chart: ChartState, stackId: string): readonly
     }
   }
   return rectangles;
+}
+
+/**
+ * The corners of bars whose end is round: the end, not the foot, of the bars that nothing continues. Where values are
+ * pairs, both ends. By data index.
+ */
+export function getRoundEnds(
+  chart: ChartState,
+  { stackId, dataKey }: BarSettings,
+  bars: readonly BarRectangleItem[],
+  radius: number,
+): ReadonlyMap<number, RectRadius> {
+  const isHorizontal = chart.layout === 'horizontal';
+  const stacks = stackId === undefined ? undefined : getStackRectangles(chart, stackId);
+  const isEdge = (a: number, b: number) => Math.abs(a - b) < 0.01;
+  // The corners begin where the value ends, whether that is above or below: a size can be negative.
+  const end: RectRadius = isHorizontal ? [radius, radius, 0, 0] : [0, radius, radius, 0];
+  const entries = bars.flatMap(({ x, y, width, payload, originalDataIndex }): [number, RectRadius][] => {
+    if (!stacks) return [[originalDataIndex, Array.isArray(getValueByDataKey(payload, dataKey)) ? radius : end]];
+    const stack = stacks[originalDataIndex];
+    if (!stack) return [];
+    const at = isHorizontal ? y : x + width;
+    const [from, to] = isHorizontal ? [stack.y, stack.y + stack.height] : [stack.x, stack.x + stack.width];
+    return isEdge(at, from) || isEdge(at, to) ? [[originalDataIndex, end]] : [];
+  });
+  return new Map(entries);
 }

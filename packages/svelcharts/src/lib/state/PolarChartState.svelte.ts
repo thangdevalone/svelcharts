@@ -35,7 +35,7 @@ export class PolarChartState extends ChartState {
   }
 
   protected override createEmpty() {
-    return new PolarChartState(this.uid, this.options, this.#ownProps, this.#polar);
+    return new PolarChartState(this.uid, this.options, this.#ownProps, this.#polar, this.inherited);
   }
 
   /** `centric`: the angle stands for the categories. `radial`: the radius does. */

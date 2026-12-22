@@ -27,6 +27,15 @@
   import { defaultFormatter, lodashLikeSortBy } from '../core/component/DefaultTooltipContent.js';
   import { isNumOrStr } from '../core/util/DataUtils.js';
   import { toStyleString } from '../core/util/style.js';
+  import { findChart } from '../state/ChartState.svelte.js';
+
+  const defaultContentStyle = {
+    margin: 0,
+    padding: 10,
+    backgroundColor: '#fff',
+    border: '1px solid #ccc',
+    whiteSpace: 'nowrap',
+  };
 
   let {
     payload = [],
@@ -43,6 +52,23 @@
     accessibilityLayer = false,
   }: DefaultTooltipContentProps = $props();
 
+  const chart = findChart();
+  const look = $derived.by(() => {
+    const theme = chart?.theme;
+    const { contentStyle, itemStyle, labelStyle } = theme?.tooltip ?? {};
+    const radius = theme?.shape?.tooltipRadius;
+    const round = radius === undefined ? undefined : { borderRadius: radius };
+    const typography = theme?.typography;
+    if (chart?.isThemed) return { typography, contentStyle: { ...contentStyle, ...round }, itemStyle, labelStyle };
+    // Without the colours of a theme, the box looks as in Recharts, except for what the theme names.
+    return {
+      typography,
+      contentStyle: { ...defaultContentStyle, ...contentStyle, ...round },
+      itemStyle: { display: 'block', paddingTop: 4, paddingBottom: 4, color: '#000', ...itemStyle },
+      labelStyle: { margin: 0, ...labelStyle },
+    };
+  }) as Readonly<Record<'typography' | 'contentStyle' | 'itemStyle' | 'labelStyle', StyleObject | undefined>>;
+
   const entries = $derived(
     lodashLikeSortBy(payload, itemSorter).flatMap((entry, i) => {
       if (!entry || entry.type === 'none') return [];
@@ -58,18 +84,14 @@
 
 <div
   class={['recharts-default-tooltip', wrapperClassName]}
-  style={toStyleString({
-    margin: 0,
-    padding: 10,
-    backgroundColor: '#fff',
-    border: '1px solid #ccc',
-    whiteSpace: 'nowrap',
-    ...contentStyle,
-  })}
+  style={toStyleString({ ...look.typography, ...look.contentStyle, ...contentStyle })}
   role={accessibilityLayer ? 'status' : undefined}
   aria-live={accessibilityLayer ? 'assertive' : undefined}
 >
-  <p class={['recharts-tooltip-label', labelClassName]} style={toStyleString({ margin: 0, ...labelStyle })}>
+  <p
+    class={['recharts-tooltip-label', labelClassName]}
+    style={toStyleString({ ...look.typography, ...look.labelStyle, ...labelStyle })}
+  >
     {labelText}
   </p>
   {#if payload.length > 0}
@@ -78,10 +100,9 @@
         <li
           class="recharts-tooltip-item"
           style={toStyleString({
-            display: 'block',
-            paddingTop: 4,
-            paddingBottom: 4,
-            color: color ?? '#000',
+            ...look.typography,
+            ...look.itemStyle,
+            ...(color ? { color } : undefined),
             ...itemStyle,
           })}
         >

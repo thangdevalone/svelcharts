@@ -29,6 +29,7 @@
   import { isClippedAway, type ClipRect } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
   import { useView } from '../state/register.svelte.js';
+  import { getLabelFill, getLabelLook } from '../theme/looks.js';
   import { getSeries, type LabelEntry } from './labelContext.js';
   import LabelText from './LabelText.svelte';
 
@@ -37,12 +38,29 @@
   const uid = $props.id();
   const series = getSeries('LabelList');
   useView(uid, () => zIndex, list);
-  const { labelText: Writer = LabelText } = getChart('LabelList').options;
+  const chart = getChart('LabelList');
+  const { labelText: Writer = LabelText } = chart.options;
 
   const entries = $derived.by(() => {
     const area = series.clip()?.area;
     return series.labels()?.filter((entry) => !area || !isClippedAway(entry.viewBox as ClipRect, area));
   });
+
+  function lookOf(entry: LabelEntry) {
+    const own = { fill, style: others.style };
+    const { theme } = chart;
+    if (!theme || !chart.isThemed) return { ...own, fill: fill ?? entry.fill };
+    const look = getLabelLook(series.themeOf?.(entry.index) ?? series.theme, own);
+    const color = getLabelFill(
+      theme,
+      others.position,
+      'cx' in entry.viewBox,
+      series.isFilled ?? false,
+      entry.shape ?? { fill: entry.fill },
+      Boolean(others.halo),
+    );
+    return { ...own, ...look, fill: look?.fill ?? fill ?? color };
+  }
 
   function valueOf(entry: LabelEntry): LabelValue {
     if (dataKey != null) return getValueByDataKey(entry.payload, dataKey) as LabelValue;
@@ -62,7 +80,7 @@
           width={'width' in entry.viewBox ? entry.viewBox.width : undefined}
           {...others}
           id={id == null ? undefined : `${id}-${entry.index}`}
-          fill={fill ?? entry.fill}
+          {...lookOf(entry)}
           value={valueOf(entry)}
           viewBox={entry.viewBox}
           parentViewBox={entry.parentViewBox}

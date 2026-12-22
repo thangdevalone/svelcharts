@@ -90,8 +90,9 @@
   import { toStyleString } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook, getSeriesLook } from '../theme/looks.js';
   import Rectangle from '../shape/Rectangle.svelte';
-  import { getBarRectangles } from '../state/bars.js';
+  import { getBarRectangles, getRoundEnds } from '../state/bars.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { getItemClip } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -106,14 +107,14 @@
     data,
     name,
     unit,
-    fill,
-    stroke,
-    strokeWidth,
+    fill: ownFill,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
     stackId: ownStackId,
     barSize,
     maxBarSize,
     minPointSize = 0,
-    radius,
+    radius: ownRadius,
     shape,
     activeBar = false,
     background = false,
@@ -145,6 +146,10 @@
   const y = $derived(chart.axis('yAxis', yAxisId));
   // Bars without their own dataKey show what the value axis shows.
   const dataKey = $derived(ownDataKey ?? (chart.layout === 'horizontal' ? y : x).settings.dataKey);
+  const theme = $derived(
+    getSeriesLook(chart, dataKey, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth }, {}),
+  );
+  const { fill, stroke, strokeWidth } = $derived(theme.look);
   const stackId = $derived(getNormalizedStackId(stack ? stack.stackId : ownStackId));
 
   const item = useItem<BarSettings>('bar', {
@@ -163,7 +168,7 @@
       minPointSize,
       isPanorama: false,
       hasCustomShape: shape !== undefined,
-      strokeWidth: strokeWidth as number | string | undefined,
+      strokeWidth: ownStrokeWidth as number | string | undefined,
     }),
     geometry: (settings) => getBarRectangles(chart, settings, entries),
     legend: (): LegendPayload[] => [
@@ -179,7 +184,7 @@
     tooltip: (id): TooltipPayloadConfiguration => ({
       dataDefinedOnItem: undefined,
       getPosition: () => undefined,
-      getEntryColor: (entry) => getEntryColor(entry, fill, stroke),
+      getEntryColor: colorOf,
       settings: {
         stroke,
         strokeWidth: strokeWidth as number,
@@ -208,6 +213,10 @@
   const entries: ChartData = $derived(
     data?.length ? chart.withCells(id, data) : chart.withCells(id, chart.displayedData, chart.range.startIndex),
   );
+  function colorOf(entry: unknown) {
+    const own = theme.forEntry(entry) ?? theme.look;
+    return getEntryColor(entry, own.fill, own.stroke);
+  }
   const rectangles = $derived(item.geometry as readonly BarRectangleItem[] | undefined);
 
   const animation = new ItemsAnimation<BarRectangleItem, CartesianLayout>({
@@ -234,14 +243,20 @@
   /** Attributes that all bars have in common. */
   const shared = $derived<RectangleProps>({
     ...events.attributes,
-    fill,
-    stroke,
-    strokeWidth,
+    ...theme.look,
     ...(typeof shape === 'object' ? shape : undefined),
   });
   const attributes = $derived(toSvgAttributes(shared));
   const css = $derived(toStyleString((typeof shape === 'object' ? shape.style : undefined) ?? style));
-  const corners = $derived((typeof shape === 'object' ? shape.radius : undefined) ?? radius ?? 0);
+  /** One radius for all bars, or with a theme that rounds them one for each. */
+  const radius = $derived((typeof shape === 'object' ? shape.radius : undefined) ?? ownRadius);
+  const ends = $derived.by(() => {
+    const size = chart.theme?.shape?.barRadius;
+    return size && radius === undefined && !stack
+      ? getRoundEnds(chart, item.settings, rectangles ?? [], size)
+      : undefined;
+  });
+  const cornersOf = (entry: BarRectangleItem) => radius ?? ends?.get(entry.originalDataIndex) ?? 0;
 
   const itemTooltip: ItemTooltip = {
     id: () => String(userId ?? item.id),
@@ -261,7 +276,7 @@
 
   const toSnippetProps = (entry: BarRectangleItem, index: number, isActive: boolean): BarShapeProps => ({
     ...(shared as object),
-    radius,
+    radius: cornersOf(entry),
     ...entry,
     index,
     isActive,
@@ -278,8 +293,16 @@
     if (!activeBar || !isActive || index == null || (activeDataKey != null && activeDataKey !== dataKey)) return -1;
     return Number(index);
   });
+  const colorsOf = (entry: unknown) => {
+    const own = theme.forEntry(entry) ?? theme.look;
+    return { fill: getEntryColor(entry, own.fill, undefined), stroke: own.stroke };
+  };
   setSeries({
     name: 'Bar',
+    isFilled: true,
+    get theme() {
+      return theme.label;
+    },
     get id() {
       return String(userId ?? item.id);
     },
@@ -298,6 +321,7 @@
             viewBox: { x, y, width, height },
             parentViewBox,
             fill,
+            shape: chart.isThemed ? colorsOf(payload) : undefined,
             index: originalDataIndex,
           })),
     clip: () => clip && { area: clip, path: `url(#${clipId})` },
@@ -314,6 +338,7 @@
     },
   });
   const labelProps = $derived(toLabelListProps(label));
+  const behind = $derived(getLook(chart.theme, 'barBackground', {}, { fill: '#eee' }));
 </script>
 
 <g {...{ [MARKER]: item.id }}>
@@ -328,9 +353,11 @@
   {:else if isActive}
     <Rectangle
       {...shared}
+      {...theme.forEntry(entry.payload)}
       {...own}
+      {...theme.active(option === undefined || option === shape ? true : option, entry.payload)}
       {style}
-      radius={corners}
+      radius={cornersOf(entry)}
       {...option}
       x={entry.x}
       y={entry.y}
@@ -340,10 +367,10 @@
   {:else if entry.width !== 0 && entry.height !== 0}
     <path
       {...attributes}
-      {...own && toSvgAttributes(own)}
+      {...own && toSvgAttributes({ ...theme.forEntry(entry.payload), ...own })}
       class="recharts-rectangle"
       style={css}
-      d={getRectanglePath(entry.x, entry.y, entry.width, entry.height, corners)}
+      d={getRectanglePath(entry.x, entry.y, entry.width, entry.height, cornersOf(entry))}
     />
   {/if}
 {/snippet}
@@ -396,11 +423,11 @@
             {@render background({
               ...toSnippetProps(entry, i, false),
               ...(entry.background as { x: number; y: number; width: number; height: number }),
-              fill: '#eee',
+              fill: behind.fill,
             })}
           {:else}
             <Rectangle
-              fill="#eee"
+              {...behind}
               x={entry.background.x ?? 0}
               y={entry.background.y ?? 0}
               width={entry.background.width}

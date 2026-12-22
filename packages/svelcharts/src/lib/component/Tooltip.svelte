@@ -82,6 +82,7 @@
   import type { Size } from '../core/util/types.js';
   import { hasSignificantChange } from '../core/util/useElementSize.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import Cross from '../shape/Cross.svelte';
   import Curve from '../shape/Curve.svelte';
   import Rectangle from '../shape/Rectangle.svelte';
@@ -201,8 +202,7 @@
   );
 
   const cursorProps = $derived({
-    stroke: '#ccc',
-    fill: '#ccc',
+    ...getLook(chart.theme, 'cursor', typeof cursor === 'object' ? cursor : {}, { stroke: '#ccc', fill: '#ccc' }),
     pointerEvents: 'none',
     ...(typeof cursor === 'object' ? (cursor as object) : undefined),
     class: ['recharts-tooltip-cursor', typeof cursor === 'object' && cursor.class],

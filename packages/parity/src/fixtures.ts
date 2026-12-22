@@ -1,3 +1,4 @@
+import { lightTheme } from 'recharts';
 import { node, type Fixture, type FixtureNode } from './fixture.js';
 
 const surface = (...children: ReturnType<typeof node>[]) => node('Surface', { width: 300, height: 200 }, ...children);
@@ -1501,7 +1502,7 @@ const withCells: Fixture[] = [
   radialBarChart('cells', {}, radialBar({}, ...cells)),
 ];
 
-export const fixtures: Fixture[] = [
+const untouched: Fixture[] = [
   ...shapes,
   ...charts,
   ...bars,
@@ -1521,3 +1522,13 @@ export const fixtures: Fixture[] = [
   ...sunbursts,
   ...withCells,
 ];
+
+/** Every chart once more in a theme. */
+const themed = untouched
+  .filter(({ root }) => root.type !== 'Surface')
+  .map(({ name, root }): Fixture => ({
+    name: `themed ${name}`,
+    root: node('RechartsThemeProvider', { value: lightTheme }, root),
+  }));
+
+export const fixtures: Fixture[] = [...untouched, ...themed];

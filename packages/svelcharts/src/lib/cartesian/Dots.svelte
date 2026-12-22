@@ -27,8 +27,10 @@
     /** Attributes that the dots take over from their series. */
     base: SvgProps<SVGPathElement>;
     clipPath?: string;
+    /** What changes for an entry that has a colour of its own. */
+    forEntry?: (entry: unknown) => object | undefined;
   }
-  let { points, dot, dataKey, class: className, dotClass, base, clipPath }: Props = $props();
+  let { points, dot, dataKey, class: className, dotClass, base, clipPath, forEntry }: Props = $props();
 
   const symbol = $derived(getDotSymbol(dot as DotType));
   const own = $derived((typeof dot === 'object' ? dot : {}) as Record<string, unknown>);
@@ -41,7 +43,8 @@
     const props = getEntrySvgProps(payload);
     // A field called "name" is far more likely to be the category than an attribute.
     delete props.name;
-    for (const _ in props) return props;
+    // The data wins over the series, and the dot option over what a theme says.
+    for (const _ in props) return { ...forEntry?.(payload), ...(typeof dot === 'object' ? own : undefined), ...props };
     return undefined;
   }
 

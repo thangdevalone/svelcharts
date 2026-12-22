@@ -12,7 +12,9 @@
     getSankeyLinkCenter,
     getSankeyLinkPath,
     getSankeyNodeCenter,
+    THEMED_LINK_STROKE_OPACITY,
     withoutLooseLinks,
+    type SankeyLinkShape,
   } from '../core/chart/Sankey.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
@@ -23,7 +25,10 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import type { Coordinate } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
-  import Rectangle from '../shape/Rectangle.svelte';
+  import { getIndexedLooks } from '../theme/looks.js';
+  import { hasOwnColors } from '../core/theme/dataEntryStyles.js';
+  import Rectangle, { type RectangleProps } from '../shape/Rectangle.svelte';
+  import type { SvgProps } from '../types.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
   import { bindItemEvents, type ItemTooltip } from '../state/itemEvents.js';
@@ -94,12 +99,32 @@
 
   const nodeOptions = $derived(typeof node === 'object' ? node : undefined);
   const linkOptions = $derived(typeof link === 'object' ? link : undefined);
+  /** With a theme, every node gets the next of its colours, and links the one of the node they come from. */
+  const looks = $derived(getIndexedLooks(chart.theme, { ...nodeOptions }));
+  const getNodeLook = (index: number): RectangleProps =>
+    looks ? looks(index, entries.nodes[index]).look : { fill: '#0088fe', fillOpacity: '0.8' };
+  function getLinkLook({ index, payload }: SankeyLinkShape): SvgProps<SVGPathElement> {
+    if (!looks) return { stroke: '#333', strokeOpacity: '0.2' };
+    if (hasOwnColors(entries.links[index])) return { strokeOpacity: THEMED_LINK_STROKE_OPACITY };
+    const source = layout.nodes.findIndex((node) => node.payload === payload.source);
+    const { fill, stroke } = getNodeLook(source);
+    return { stroke: fill ?? stroke, strokeOpacity: THEMED_LINK_STROKE_OPACITY };
+  }
   // The look comes from the chart, then from `node` and `link`, then from the data. The place is always the calculated one.
   const nodes = $derived(
-    layout.nodes.map((shape) => ({ ...getEntryAttributes(entries.nodes[shape.index]), ...shape }) as SankeyNodeProps),
+    layout.nodes.map(
+      (shape) =>
+        ({
+          ...(looks && getNodeLook(shape.index)),
+          ...getEntryAttributes(entries.nodes[shape.index]),
+          ...shape,
+        }) as SankeyNodeProps,
+    ),
   );
   const links = $derived(
-    layout.links.map((shape) => ({ ...getLinkAttributes(shape.index), ...shape }) as SankeyLinkProps),
+    layout.links.map(
+      (shape) => ({ ...(looks && getLinkLook(shape)), ...getLinkAttributes(shape.index), ...shape }) as SankeyLinkProps,
+    ),
   );
   function getLinkAttributes(index: number) {
     const { target: _, ...attributes } = getEntryAttributes(entries.links[index]) ?? {};
@@ -115,18 +140,22 @@
           payload: shape.payload,
           name: nameOf(shape.payload),
           value: shape.payload.value as unknown,
-          color: getEntryColor(entries.nodes[i], nodeOptions?.fill as string | undefined, undefined),
+          color: getEntryColor(
+            entries.nodes[i],
+            (nodeOptions?.fill as string | undefined) ?? (looks && shape.fill),
+            undefined,
+          ),
         },
       ]),
     ),
     ...Object.fromEntries(
-      links.map(({ index, payload }) => [
+      links.map(({ index, payload, stroke }) => [
         `link-${index}`,
         {
           payload,
           name: `${nameOf(payload.source)} - ${nameOf(payload.target)}`,
           value: payload.value,
-          color: (entries.links[index]?.stroke ?? linkOptions?.stroke) as string | undefined,
+          color: (entries.links[index]?.stroke ?? linkOptions?.stroke ?? (looks && stroke)) as string | undefined,
         },
       ]),
     ),
@@ -183,7 +212,7 @@
         value: nameOf(payload),
         payload,
         viewBox: { x, y, width, height },
-        fill: fill ?? (nodeOptions?.fill as string | undefined) ?? '#0088fe',
+        fill: fill ?? (nodeOptions?.fill as string | undefined) ?? (looks ? undefined : '#0088fe'),
         index,
       })),
     clip: () => undefined,
@@ -205,8 +234,7 @@
         {:else}
           <path
             fill="none"
-            stroke="#333"
-            stroke-opacity="0.2"
+            {...toSvgAttributes(getLinkLook(shape))}
             stroke-width={shape.linkWidth}
             {...toSvgAttributes(linkOptions ?? {})}
             {...toSvgAttributes(getLinkAttributes(shape.index))}
@@ -225,8 +253,7 @@
           {@render node(shape)}
         {:else}
           <Rectangle
-            fill="#0088fe"
-            fillOpacity="0.8"
+            {...getNodeLook(shape.index)}
             {...nodeOptions}
             {...getEntryAttributes(entries.nodes[shape.index])}
             x={shape.x}

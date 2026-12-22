@@ -74,6 +74,7 @@
   import { getTooltipNameProp } from '../core/util/ChartUtils.js';
   import type { DotType } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getSeriesLook } from '../theme/looks.js';
   import Polygon from '../shape/Polygon.svelte';
   import { MARKER } from '../state/documentOrder.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
@@ -83,9 +84,9 @@
     id: userId,
     dataKey: ownDataKey,
     name,
-    fill,
-    stroke,
-    strokeWidth,
+    fill: ownFill,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
     connectNulls,
     dot = false,
     activeDot = true,
@@ -114,6 +115,11 @@
   const angle = $derived(chart.polarAxis('angleAxis', angleAxisId));
   const radius = $derived(chart.polarAxis('radiusAxis', radiusAxisId));
   const dataKey = $derived(ownDataKey ?? (chart.polarLayout === 'centric' ? radius : angle).settings.dataKey);
+  const theme = $derived(
+    getSeriesLook(chart, dataKey, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth }, {}),
+  );
+  const { fill, stroke, strokeWidth } = $derived(theme.look);
+  const dotFill = $derived(ownFill ?? (!chart.isThemed ? fill : stroke && stroke !== 'none' ? stroke : fill));
   const color = $derived(stroke && stroke !== 'none' ? stroke : fill);
 
   const item = useItem<BasePolarGraphicalItemSettings>('radar', {
@@ -152,7 +158,7 @@
         inactive: hide,
         dataKey,
         type: legendType ?? getDotSymbol(dot as DotType) ?? 'rect',
-        dot: getLegendPayloadDot(dot as DotType, { fill, stroke }, false),
+        dot: getLegendPayloadDot(dot as DotType, { fill: dotFill, stroke }, false),
         color,
         value: getTooltipNameProp(name, dataKey),
         payload: { ...others, fill, stroke, strokeWidth, dataKey, name, legendType } as never,
@@ -222,6 +228,9 @@
   });
   setSeries({
     name: 'Radar',
+    get theme() {
+      return theme.label;
+    },
     get id() {
       return String(userId ?? item.id);
     },
@@ -232,6 +241,7 @@
             value: value ?? '',
             payload,
             viewBox: { x, y, width: 0, height: 0 },
+            shape: { stroke: color },
             index,
           })),
     clip: () => undefined,
@@ -250,6 +260,7 @@
       <g class="recharts-layer recharts-radar-polygon">
         {#if shape}
           {@render shape({
+            ...theme.look,
             ...(others as object),
             fill,
             stroke,
@@ -259,7 +270,17 @@
             isAnimating: animation.isAnimating,
           })}
         {:else}
-          <Polygon {...others} {fill} {stroke} {strokeWidth} points={animation.shown} {baseLinePoints} {connectNulls} />
+          <Polygon
+            strokeLinejoin={chart.theme?.shape?.lineJoin}
+            {...theme.look}
+            {...others}
+            {fill}
+            {stroke}
+            {strokeWidth}
+            points={animation.shown}
+            {baseLinePoints}
+            {connectNulls}
+          />
         {/if}
       </g>
     </g>
@@ -274,13 +295,14 @@
       {dataKey}
       class="recharts-radar-dots"
       dotClass="recharts-radar-dot"
-      base={{ ...others, stroke, strokeWidth, fill }}
+      base={{ ...theme.look, ...others, stroke, strokeWidth, fill: dotFill }}
+      forEntry={theme.forEntry}
     />
   {/if}
 {/snippet}
 
 {#snippet activeDotView()}
   {#if active}
-    <ActiveDot point={active} dot={activeDot} {dataKey} {color} />
+    <ActiveDot point={active} dot={activeDot} {dataKey} {color} look={theme.active} />
   {/if}
 {/snippet}

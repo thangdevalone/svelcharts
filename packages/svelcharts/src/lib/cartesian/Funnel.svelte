@@ -77,6 +77,7 @@
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { getTooltipNameProp, getValueByDataKey } from '../core/util/ChartUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getIndexedLooks } from '../theme/looks.js';
   import Trapezoid from '../shape/Trapezoid.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -90,8 +91,8 @@
     nameKey = 'name',
     data,
     name,
-    fill = '#808080',
-    stroke = '#fff',
+    fill: ownFill,
+    stroke: ownStroke,
     strokeWidth,
     width,
     lastShapeType = 'triangle',
@@ -119,6 +120,14 @@
   }: FunnelProps = $props();
 
   const chart = getChart('Funnel');
+  /** With a theme, every step gets the next of its colours. */
+  const looks = $derived(getIndexedLooks(chart.theme, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth }));
+  const fill = $derived(ownFill ?? (looks ? undefined : '#808080'));
+  const stroke = $derived(ownStroke ?? (looks ? undefined : '#fff'));
+  const colorOf = (entry: unknown, index: number) => {
+    const look = looks?.(index, entry).look;
+    return look ? (look.fill ?? look.stroke) : (readEntryFill(entry).color ?? fill);
+  };
 
   const item = useItem<GraphicalItemSettings & { type: 'funnel' }>('funnel', {
     settings: (id) => ({
@@ -140,8 +149,8 @@
         customWidth: width,
         graphicalItemId: id,
         // Fields of the data such as `x` or `height` do not move the step.
-      }).map((step): FunnelTrapezoidItem => {
-        const color = step.fill ?? fill;
+      }).map((step, index): FunnelTrapezoidItem => {
+        const color = colorOf(step.payload, index);
         const tooltipPayload = step.tooltipPayload.map((entry) => ({ ...entry, color, fill: color }));
         return { ...step, fill: color, tooltipPayload, ...step.labelViewBox };
       }),
@@ -152,7 +161,7 @@
         : displayedData.map((entry, i) => ({
             value: getTooltipNameProp(String(getValueByDataKey(entry, nameKey, i)), dataKey),
             dataKey,
-            color: readEntryFill(entry).color ?? fill,
+            color: colorOf(entry, i),
             payload: entry as object,
             type: legendType,
           })),
@@ -235,8 +244,19 @@
     return Number(index);
   });
 
+  function lookOf(step: FunnelTrapezoidItem, index: number, isActive: boolean, option: FunnelShape | undefined) {
+    const { look, active } = looks!(index, step.payload);
+    const changes =
+      isActive && activeShape
+        ? active(option === undefined || option === shape ? true : option, step.payload)
+        : undefined;
+    return { fill: look.fill, stroke: look.stroke, ...changes };
+  }
+
   setSeries({
     name: 'Funnel',
+    isFilled: true,
+    themeOf: (index) => looks?.(index).label,
     get id() {
       return id;
     },
@@ -249,6 +269,7 @@
             viewBox: labelViewBox,
             parentViewBox,
             fill,
+            shape: { fill },
             index,
           })),
     clip: () => undefined,
@@ -282,7 +303,9 @@
           {:else}
             <Trapezoid
               {...shared}
+              {...looks?.(index).look}
               {...getEntryAttributes(step.payload)}
+              {...looks && lookOf(step, index, isActive, option)}
               {style}
               x={step.x}
               y={step.y}

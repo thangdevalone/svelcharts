@@ -36,6 +36,7 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { svgPropertiesNoEvents } from '../core/util/svgPropertiesNoEvents.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
   import { useAxis, useView } from '../state/register.svelte.js';
@@ -62,7 +63,7 @@
     allowDataOverflow = false,
     includeHidden = false,
     label,
-    stroke = '#ccc',
+    stroke: ownStroke,
     class: className,
     zIndex = DefaultZIndexes.axis,
     children,
@@ -90,7 +91,9 @@
   }));
   useView(entry.id, () => zIndex, axis);
 
-  const own = $derived({ ...(svgPropertiesNoEvents(others) as Record<string, unknown>), stroke });
+  const look = $derived(getLook(chart.theme, 'axis', { ...others, stroke: ownStroke }, { stroke: '#ccc' }));
+  const { stroke } = $derived(look);
+  const own = $derived({ ...(svgPropertiesNoEvents(others) as Record<string, unknown>), ...look });
   const circle = $derived(chart.polarViewBox);
   const ticks = $derived(chart.polarAxis('radiusAxis', radiusAxisId).shownTicks);
   const at = (radius: number) => polarToCartesian(circle.cx, circle.cy, radius, angle);

@@ -25,6 +25,7 @@
   import { isNumOrStr } from '../core/util/DataUtils.js';
   import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getLook } from '../theme/looks.js';
   import Dot from '../shape/Dot.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -38,10 +39,10 @@
     ifOverflow = 'discard',
     xAxisId = 0,
     yAxisId = 0,
-    fill = '#fff',
-    fillOpacity = 1,
-    stroke = '#ccc',
-    strokeWidth = 1,
+    fill: ownFill,
+    fillOpacity: ownFillOpacity,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
     label,
     shape,
     zIndex = DefaultZIndexes.scatter,
@@ -72,15 +73,20 @@
   });
   setLabelBox(() => center && { x: center.cx - r, y: center.cy - r, width: 2 * r, height: 2 * r });
 
+  const look = $derived(
+    getLook(
+      chart.theme,
+      'reference',
+      { ...others, fill: ownFill, fillOpacity: ownFillOpacity, stroke: ownStroke, strokeWidth: ownStrokeWidth },
+      { fill: '#fff', fillOpacity: 1, stroke: '#ccc', strokeWidth: 1 },
+    ),
+  );
   const clipId = $derived(ifOverflow === 'hidden' ? `${extra.id}-clip` : undefined);
   const attributes = $derived<DotProps>({
     clipPath: clipId && `url(#${clipId})`,
     ...others,
     r,
-    fill,
-    fillOpacity,
-    stroke,
-    strokeWidth,
+    ...look,
     ...center,
   });
   const labelProps = $derived(toLabelProps(label));

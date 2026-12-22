@@ -20,6 +20,8 @@ export interface SunburstSector extends GeometrySector {
   /** The own colour, or the one of the nearest ancestor that has one. */
   fill: string | undefined;
   depth: number;
+  /** Position of the sector of the first ring that this one belongs to. */
+  branch: number;
   payload: SunburstData;
 }
 
@@ -41,7 +43,8 @@ export interface SunburstLayoutOptions {
   startAngle: number;
   endAngle: number;
   ringPadding: number;
-  fill: string | undefined;
+  /** Colour of the sectors that have and inherit none, by the position of their first ring. */
+  fill: (branch: number) => string | undefined;
 }
 
 export function computeSunburstSectors({
@@ -70,6 +73,7 @@ export function computeSunburstSectors({
     parentFill: string | undefined,
     parentIndex: string | undefined,
     depth: number,
+    parentBranch: number | undefined,
   ) {
     let currentAngle = initialAngle;
     nodes.forEach((node, i) => {
@@ -78,7 +82,8 @@ export function computeSunburstSectors({
       const start = currentAngle;
       const arcLength = toAngle(numberOf(node[dataKey]));
       currentAngle += arcLength;
-      const fill = readEntryFill(node).color ?? parentFill ?? chartFill;
+      const branch = parentBranch ?? i;
+      const fill = readEntryFill(node).color ?? parentFill ?? chartFill(branch);
       sectors.push({
         cx,
         cy,
@@ -90,12 +95,13 @@ export function computeSunburstSectors({
         tooltipPosition: polarToCartesian(cx, cy, radius + thickness / 2, start),
         fill,
         depth,
+        branch,
         payload: node,
       });
-      drawArcs(node.children ?? [], radius + thickness + ringPadding, start, fill, tooltipIndex, depth + 1);
+      drawArcs(node.children ?? [], radius + thickness + ringPadding, start, fill, tooltipIndex, depth + 1, branch);
     });
   }
 
-  drawArcs(data.children ?? [], innerRadius, startAngle, undefined, undefined, 1);
+  drawArcs(data.children ?? [], innerRadius, startAngle, undefined, undefined, 1, undefined);
   return sectors;
 }

@@ -62,6 +62,7 @@
   import { getChartInPlace } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
   import { useExtra } from '../state/register.svelte.js';
+  import { getLook } from '../theme/looks.js';
   import { sendRange } from '../state/sync.js';
   import { setPanorama } from './panorama.js';
 
@@ -72,8 +73,8 @@
     dy = 0,
     width: ownWidth,
     height = 40,
-    fill = '#fff',
-    stroke = '#666',
+    fill: ownFill,
+    stroke: ownStroke,
     startIndex: ownStart,
     endIndex: ownEnd,
     travellerWidth = 5,
@@ -93,6 +94,12 @@
 
   const chart = getChartInPlace('Brush');
   const extra = useExtra('brush', () => ({ height, startIndex: ownStart, endIndex: ownEnd }));
+
+  const look = $derived(
+    getLook(chart.theme, 'brush', { fill: ownFill, stroke: ownStroke }, { fill: '#fff', stroke: '#666' }),
+  );
+  const fill = $derived(look.fill ?? 'none');
+  const stroke = $derived(look.stroke ?? 'none');
 
   const data = $derived(chart.props.data ?? []);
   const last = $derived(data.length - 1);

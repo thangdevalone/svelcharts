@@ -78,7 +78,7 @@
     type BaseLineType,
   } from '../core/cartesian/Area.js';
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
-  import { getLegendPayloadDot } from '../core/shape/DotSymbol.js';
+  import { getLegendPayloadDot, getNoDotsLegendType } from '../core/shape/DotSymbol.js';
   import { combineStackedData } from '../core/state/selectors/combiners/combineStackedData.js';
   import type { AreaSettings } from '../core/state/types/AreaSettings.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
@@ -88,6 +88,7 @@
   import { isClipDot } from '../core/util/ReactUtils.js';
   import type { DotType, TickItem } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import { getSeriesLook } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { getItemClip } from '../state/clip.js';
@@ -104,10 +105,10 @@
     type = 'linear',
     name,
     unit,
-    stroke = '#3182bd',
-    strokeWidth = 1,
-    fill = '#3182bd',
-    fillOpacity = 0.6,
+    stroke: ownStroke,
+    strokeWidth: ownStrokeWidth,
+    fill: ownFill,
+    fillOpacity: ownFillOpacity,
     stackId: ownStackId,
     baseValue,
     dot = false,
@@ -115,7 +116,7 @@
     shape,
     connectNulls = false,
     hide = false,
-    legendType = 'line',
+    legendType: ownLegendType,
     tooltipType,
     formatter,
     xAxisId = 0,
@@ -142,6 +143,22 @@
   // An area without its own dataKey shows what the value axis shows.
   const dataKey = $derived(ownDataKey ?? valueAxis.settings.dataKey);
   const stackId = $derived(getNormalizedStackId(ownStackId));
+  const theme = $derived(
+    getSeriesLook(
+      chart,
+      dataKey,
+      { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth, fillOpacity: ownFillOpacity },
+      { fill: '#3182bd', fillOpacity: 0.6, stroke: '#3182bd', strokeWidth: 1 },
+    ),
+  );
+  const { fill, stroke, strokeWidth, fillOpacity } = $derived(theme.look);
+  /** The dots of a theme are filled with the colour of the line. */
+  const dotFill = $derived(ownFill ?? (!chart.isThemed ? fill : stroke && stroke !== 'none' ? stroke : fill));
+  const corners = $derived({
+    strokeLinecap: chart.theme?.shape?.lineCap,
+    strokeLinejoin: chart.theme?.shape?.lineJoin,
+  });
+  const legendType = $derived(ownLegendType ?? getNoDotsLegendType(dot as DotType, chart.isThemed) ?? 'line');
   const color = $derived(stroke && stroke !== 'none' ? stroke : fill);
 
   const item = useItem<AreaSettings>('area', {
@@ -165,7 +182,7 @@
         inactive: hide,
         dataKey,
         type: legendType,
-        dot: getLegendPayloadDot(dot as DotType, { fill, stroke }, false),
+        dot: getLegendPayloadDot(dot as DotType, { fill: dotFill, stroke }, chart.isThemed),
         color,
         value: getTooltipNameProp(name, dataKey),
         payload: { fill, fillOpacity, strokeWidth, stroke, dataKey, name, legendType } as never,
@@ -309,6 +326,9 @@
   });
   setSeries({
     name: 'Area',
+    get theme() {
+      return theme.label;
+    },
     get id() {
       return String(userId ?? item.id);
     },
@@ -325,6 +345,7 @@
             value: point.value,
             payload: point.payload,
             viewBox: { x: point.x ?? 0, y: point.y ?? 0, width: 0, height: 0 },
+            shape: { stroke: color },
             index,
           })),
     clip: () => clip && { area: clip, path: areaClipUrl! },
@@ -339,6 +360,8 @@
 
 {#snippet outline(line: readonly { x: number | null; y: number | null }[])}
   <Curve
+    {...theme.look}
+    {...corners}
     {...events.attributes}
     class="recharts-area-curve"
     points={line}
@@ -355,6 +378,7 @@
 {#snippet curves()}
   {#if shape}
     {@render shape({
+      ...theme.look,
       ...events.attributes,
       type,
       layout: chart.layout,
@@ -371,6 +395,7 @@
     })}
   {:else}
     <Curve
+      {...theme.look}
       {...others}
       id={userId}
       class="recharts-area-area"
@@ -418,7 +443,8 @@
       {dataKey}
       class="recharts-area-dots"
       dotClass="recharts-area-dot"
-      base={{ ...events.attributes, stroke, strokeWidth, fill, fillOpacity }}
+      base={{ ...theme.look, ...events.attributes, stroke, strokeWidth, fill: dotFill, fillOpacity }}
+      forEntry={theme.forEntry}
       clipPath={dotsClipUrl}
     />
   {/if}
@@ -426,6 +452,6 @@
 
 {#snippet activeDots()}
   {#each active as point, i (i)}
-    <ActiveDot {point} dot={activeDot} {dataKey} {color} clipPath={dotsClipUrl} />
+    <ActiveDot {point} dot={activeDot} {dataKey} {color} look={theme.active} clipPath={dotsClipUrl} />
   {/each}
 {/snippet}

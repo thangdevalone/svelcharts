@@ -26,6 +26,7 @@ import type {
   StackOffsetType,
   TooltipEventType,
 } from '../core/util/types.js';
+import type { ChartTheme } from '../theme/ChartTheme.js';
 import { AxisPipeline, axisKey, type AxisKind } from './AxisPipeline.svelte.js';
 import { own, stable } from './reactivity.svelte.js';
 import { getRegistry } from './register.svelte.js';
@@ -69,6 +70,7 @@ export interface ChartStateOptions {
   isHydrating?: boolean;
   /** Set for the small chart inside of a Brush: the chart that the brush belongs to. */
   mainChart?: ChartState;
+  theme?: () => ChartTheme | null | undefined;
 }
 
 export interface ChartOptions {
@@ -147,6 +149,7 @@ export class ChartState extends Registry {
   /** Sizes of axes with `width="auto"` or `height="auto"`. */
   axisMeasured = $state.raw<ReadonlyMap<string, number>>(new Map());
 
+  #theme: ChartStateOptions['theme'];
   #props: () => ResolvedChartProps;
   #axes = new Map<string, unknown>();
   #stops: (() => void)[] = [];
@@ -157,11 +160,25 @@ export class ChartState extends Registry {
     this.#props = props;
     this.isHydrating = more.isHydrating ?? false;
     this.mainChart = more.mainChart;
+    this.#theme = more.theme;
     this.tooltip = new TooltipState(this);
   }
 
   protected override createEmpty() {
-    return new ChartState(this.uid, this.options, this.#props, { mainChart: this.mainChart });
+    return new ChartState(this.uid, this.options, this.#props, this.inherited);
+  }
+
+  /** What a copy of this chart needs to know as well. */
+  protected get inherited(): ChartStateOptions {
+    return { mainChart: this.mainChart, theme: this.#theme };
+  }
+
+  get theme(): ChartTheme | undefined {
+    return this.#theme?.() ?? undefined;
+  }
+  /** A theme with colours replaces the default look instead of adding to it. */
+  get isThemed(): boolean {
+    return this.theme?.graphicalItems !== undefined;
   }
 
   get props() {
@@ -229,6 +246,8 @@ export class ChartState extends Registry {
   itemSettings: readonly GraphicalItemSettings[] = $derived(
     this.items.map((item) => item.settings as GraphicalItemSettings),
   );
+  /** Of all series. They decide which of them gets which colour of the theme. */
+  dataKeys = $derived(this.itemSettings.map((item) => item.dataKey).filter((key) => key != null));
   /** By the id of the series they belong to. */
   errorBars: ErrorBarsState = $derived.by(() => {
     const bars: Record<string, ErrorBarsSettings[]> = {};
