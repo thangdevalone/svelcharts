@@ -7,6 +7,8 @@ const PAINTING = Symbol('svelcharts.painting');
 
 /** Called by Bridge: from here down, components initialise while the layers are being painted. */
 export const markPainting = () => setContext(PAINTING, true);
+/** Called by a chart: its own children register, even if it is drawn as a part of another chart. */
+export const markCollecting = () => setContext(PAINTING, false);
 
 // The hooks below run while a component initialises, which also happens on the server. Removal goes through $effect and
 // not onDestroy, because onDestroy runs on the server too and would empty the registry before it is painted.

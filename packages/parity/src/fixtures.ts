@@ -754,6 +754,57 @@ const references: Fixture[] = [
   ),
 ];
 
+const brush = (props?: Record<string, unknown>, ...children: FixtureNode[]) => node('Brush', props, ...children);
+const brushes: Fixture[] = [
+  lineChart('brush', { data: many }, xAxis(), yAxis(), line(), brush()),
+  lineChart(
+    'brush over a part of the data',
+    { data: many },
+    xAxis(),
+    yAxis(),
+    line(),
+    brush({ startIndex: 10, endIndex: 25, dataKey: 'name', alwaysShowText: true }),
+  ),
+  lineChart(
+    'brush with its own place and colours',
+    {},
+    xAxis(),
+    yAxis(),
+    node('Legend'),
+    line(),
+    brush({ x: 100, y: 20, width: 300, height: 25, travellerWidth: 12, stroke: 'navy', fill: '#eef', startIndex: 1 }),
+  ),
+  lineChart(
+    'brush below an axis and a legend',
+    { margin: { bottom: 30 } },
+    xAxis(),
+    yAxis(),
+    node('Legend'),
+    line(),
+    brush({ height: 30 }),
+  ),
+  barChart('brush', { data: many }, xAxis(), yAxis(), bar({ stackId: 'a' }), brush({ startIndex: 5, endIndex: 20 })),
+  lineChart(
+    'brush with a small chart',
+    { data: many },
+    xAxis(),
+    yAxis(),
+    line(),
+    brush({ startIndex: 5, endIndex: 20 }, node('LineChart', {}, line({ dot: false }))),
+  ),
+  areaChart(
+    'brush with small areas',
+    {},
+    xAxis(),
+    yAxis({ domain: [0, 2000] }),
+    ...stackedAreas,
+    brush(
+      { endIndex: 3 }, // Its own stackId: Recharts would add the small stack to the one of the main chart.
+      node('AreaChart', {}, area({ stackId: 'small' }), area({ ...pv, stackId: 'small' })),
+    ),
+  ),
+];
+
 export const fixtures: Fixture[] = [
   ...shapes,
   ...charts,
@@ -763,4 +814,5 @@ export const fixtures: Fixture[] = [
   ...composed,
   ...labels,
   ...references,
+  ...brushes,
 ];

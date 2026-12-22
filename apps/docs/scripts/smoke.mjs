@@ -72,6 +72,28 @@ async function use() {
   await page.waitForTimeout(200);
   const values = await page.locator('#Bubbles .recharts-tooltip-wrapper').textContent();
   expect('the tooltip of a point', values?.includes('82'));
+  // With a real pointer: tests of the library can only imitate its capture.
+  const days = page.locator('#BrushChart .recharts-xAxis-tick-labels').first();
+  const [before, handle] = [await days.textContent(), page.locator('#BrushChart .recharts-brush-traveller').first()];
+  await handle.scrollIntoViewIfNeeded();
+  const { x, y, height } = await handle.boundingBox();
+  await page.mouse.move(x + 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x - 150, y - 40, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  const after = await days.textContent();
+  expect('the brush', after !== before);
+  await page.mouse.move(x, y, { steps: 3 });
+  expect('letting go of the brush', (await days.textContent()) === after);
+
+  await page
+    .locator('#SyncedCharts .recharts-wrapper')
+    .first()
+    .hover({ position: { x: 200, y: 60 } });
+  await page.waitForTimeout(200);
+  const tips = await page.locator('#SyncedCharts .recharts-tooltip-label').allTextContents();
+  expect('synchronising', tips.length === 2 && tips[0] !== '' && tips[0] === tips[1]);
   await page.close();
 }
 

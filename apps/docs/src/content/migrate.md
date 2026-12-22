@@ -54,6 +54,24 @@ The arguments are the same, except that you get the DOM event instead of a React
 <XAxis><Label position="bottom" value="Month" /></XAxis>
 ```
 
+## Hooks return an object
+
+The value is in `current`, so that it can change without running the component again.
+
+```tsx
+// Recharts
+const scale = useXAxisScale();
+const x = scale?.('Mon');
+```
+
+```svelte
+<!-- svelcharts -->
+<script>
+  const scale = useXAxisScale();
+  const x = $derived(scale.current?.('Mon'));
+</script>
+```
+
 ## Cell is not there yet
 
 Put `fill` into the data instead, as in [this example](/docs/bars/#colours).
@@ -68,4 +86,7 @@ Put `fill` into the data instead, as in [this example](/docs/bars/#colours).
 - When the chart is resized, lines follow at once instead of animating.
 - An unknown `animationEasing` falls back to `ease`. In Recharts the line stays invisible.
 - `horizontal` and `vertical` of `CartesianGrid` accept attributes for the lines.
+- The handles of a `Brush` snap to the data when you let go of them.
+- A chart inside of a `Brush` has stacks of its own. In Recharts they are added to those of the main chart.
+- Moves of the pointer are always handled once per frame. `throttleDelay` and `throttledEvents` do not exist.
 - The server renders the chart, not an empty box.

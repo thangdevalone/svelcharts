@@ -14,6 +14,7 @@ export {
   type BarShapeProps,
 } from './cartesian/Bar.svelte';
 export { default as BarStack, type BarStackProps } from './cartesian/BarStack.svelte';
+export { default as Brush, type BrushProps, type BrushRange, type BrushTravellerProps } from './cartesian/Brush.svelte';
 export {
   default as CartesianGrid,
   type CartesianGridProps,
@@ -70,12 +71,19 @@ export {
 export { default as Layer, type LayerProps } from './container/Layer.svelte';
 export { default as Surface, type SurfaceProps } from './container/Surface.svelte';
 
+export { default as ZIndexLayer, type ZIndexLayerProps } from './container/ZIndexLayer.svelte';
+export { DefaultZIndexes } from './core/zIndex/DefaultZIndexes.js';
+
 export { default as Cross, type CrossProps } from './shape/Cross.svelte';
 export { default as Curve, type CurveProps, type CurveType } from './shape/Curve.svelte';
 export { default as Dot, type DotProps } from './shape/Dot.svelte';
 export { default as Rectangle, type RectangleProps, type RectRadius } from './shape/Rectangle.svelte';
 export { default as Symbols, type SymbolsProps, type SymbolType } from './shape/Symbols.svelte';
 
+export * from './hooks.svelte.js';
+export type { SyncMethod } from './core/synchronisation/types.js';
+export { getNiceTickValues } from './core/util/scale/getNiceTickValues.js';
+export { getRelativeCoordinate } from './core/util/getRelativeCoordinate.js';
 export { registerScale } from './core/util/scale/registry.js';
 export { matchAppend, matchByDataKey, matchByIndex } from './core/animation/matchBy.js';
 export type { ItemEventHandler } from './state/itemEvents.js';

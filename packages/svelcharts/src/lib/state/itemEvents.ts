@@ -14,6 +14,10 @@ export interface ItemEventProps<Item> {
   onmouseout?: ItemEventHandler<Item>;
 }
 
+/** Tell which shape an element belongs to. Only set when single shapes have a tooltip. */
+export const ITEM_INDEX = 'data-recharts-item-index';
+export const ITEM_ID = 'data-recharts-item-id';
+
 type Handlers = Record<string, (...args: never[]) => void>;
 
 /** Tells the event handlers of a series from its attributes. */
@@ -29,6 +33,7 @@ export function splitEvents<P extends object>(props: P): { handlers: Handlers | 
 
 /** What a shape has to do besides calling the handlers of the user. */
 export interface ItemTooltip {
+  id: () => string;
   enter: (item: never, index: number) => void;
   leave: () => void;
   click: (item: never, index: number) => void;
@@ -40,11 +45,12 @@ export function bindItemEvents(
   tooltip: ItemTooltip | undefined,
   item: unknown,
   index: number,
-): Record<string, (event: Event) => void> | undefined {
+): Record<string, unknown> | undefined {
   if (!handlers && !tooltip) return undefined;
   const bound: Record<string, (event: Event) => void> = {};
   for (const name in handlers) bound[name] = (event) => handlers[name]!(item as never, index as never, event as never);
   if (tooltip) {
+    Object.assign(bound, { [ITEM_ID]: tooltip.id(), [ITEM_INDEX]: index });
     const { onmouseenter, onmouseleave, onclick } = bound;
     bound.onmouseenter = (event) => {
       tooltip.enter(item as never, index);

@@ -23,9 +23,10 @@
     inflateRectangle,
   } from '../core/state/selectors/barStackSelectors.js';
   import { getRectanglePath } from '../core/shape/Rectangle.js';
+  import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getStackRectangles, isBar } from '../state/bars.js';
   import { getChart } from '../state/ChartState.svelte.js';
-  import { useExtra } from '../state/register.svelte.js';
+  import { useExtra, useView } from '../state/register.svelte.js';
   import { setBarStack } from './barStackContext.js';
 
   let { stackId: ownId, radius = 0, children }: BarStackProps = $props();
@@ -34,6 +35,8 @@
   // Unlike an id from Svelte, this one is the same in both passes on the server.
   const { id: uid } = useExtra('barStack', () => undefined);
   const stackId = $derived(ownId === undefined ? uid : String(ownId));
+  // In a view and not in place, because the bars are known only when the views are drawn.
+  useView(uid, () => DefaultZIndexes.bar, outlines);
   const clipId = (index: number) => `${uid}-stack-${index}`;
   setBarStack({
     get stackId() {
@@ -52,20 +55,23 @@
 </script>
 
 {@render children?.()}
-<defs>
-  {#each rectangles as rectangle, i (i)}
-    {#if rectangle}
-      <clipPath id={clipId(i)}>
-        <path
-          d={getRectanglePath(
-            rectangle.x,
-            rectangle.y,
-            rectangle.width,
-            rectangle.height,
-            inflateRadius(radius, inflation),
-          )}
-        />
-      </clipPath>
-    {/if}
-  {/each}
-</defs>
+
+{#snippet outlines()}
+  <defs>
+    {#each rectangles as rectangle, i (i)}
+      {#if rectangle}
+        <clipPath id={clipId(i)}>
+          <path
+            d={getRectanglePath(
+              rectangle.x,
+              rectangle.y,
+              rectangle.width,
+              rectangle.height,
+              inflateRadius(radius, inflation),
+            )}
+          />
+        </clipPath>
+      {/if}
+    {/each}
+  </defs>
+{/snippet}

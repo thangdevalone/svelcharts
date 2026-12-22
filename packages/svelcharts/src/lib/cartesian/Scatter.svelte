@@ -232,6 +232,7 @@
     coordinate: point.tooltipPosition,
   });
   const itemTooltip: ItemTooltip = {
+    id: () => String(userId ?? item.id),
     enter: (point, index) => chart.tooltip.enterItem(target(point, index)),
     leave: () => chart.tooltip.leaveItem(),
     click: (point, index) => chart.tooltip.clickItem(target(point, index)),

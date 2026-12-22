@@ -10,8 +10,8 @@ svelcharts is young. Until version 1.0, a release may change how something works
 | --------------------------------------------------------------------- | ------- |
 | `LineChart`, `BarChart`, `AreaChart`, `ScatterChart`, `ComposedChart` | Ready   |
 | Axes, grid, tooltip, legend, labels, reference lines, error bars      | Ready   |
-| Brush, synchronised charts, touch gestures, hooks                     | Planned |
-| `PieChart`, `RadarChart`, `RadialBarChart`                            | Planned |
+| Brush, synchronised charts, touch, functions for your own parts       | Ready   |
+| `PieChart`, `RadarChart`, `RadialBarChart`                            | Next    |
 | Themes                                                                | Planned |
 | `FunnelChart`, `Treemap`, `Sankey`, `SunburstChart`                   | Planned |
 

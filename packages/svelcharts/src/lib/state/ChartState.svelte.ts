@@ -10,12 +10,15 @@ import type { ErrorBarsSettings, ErrorBarsState } from '../core/state/errorBarSl
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
 import type { LegendSettings } from '../core/state/legendSlice.js';
 import { combineChartOffsetInternal } from '../core/state/selectors/combiners/cartesianLayout.js';
+import type { SyncMethod } from '../core/synchronisation/types.js';
 import type { CSSProperties } from '../core/platform.js';
 import { getBandSizeOfAxis, isCategoricalAxis } from '../core/util/ChartUtils.js';
 import type { CartesianLayout, Margin, Size, StackOffsetType, TooltipEventType } from '../core/util/types.js';
 import { AxisPipeline, axisKey, type AxisKind } from './AxisPipeline.svelte.js';
 import { own, stable } from './reactivity.svelte.js';
+import { getRegistry } from './register.svelte.js';
 import { Registry } from './Registry.svelte.js';
+import type { SyncId } from './sync.js';
 import { TooltipState } from './TooltipState.svelte.js';
 
 /** Chart props after defaults, as far as calculations need them. */
@@ -33,6 +36,23 @@ export interface ResolvedChartProps {
   stackOffset: StackOffsetType;
   reverseStackOrder: boolean;
   accessibilityLayer: boolean;
+  syncId: SyncId | undefined;
+  syncMethod: SyncMethod | undefined;
+}
+
+/** The part of the data that a Brush has chosen. Both ends are included. */
+export interface DataRange {
+  startIndex: number;
+  endIndex: number;
+}
+interface BrushSettings extends Partial<DataRange> {
+  height: number;
+}
+
+export interface ChartStateOptions {
+  isHydrating?: boolean;
+  /** Set for the small chart inside of a Brush: the chart that the brush belongs to. */
+  mainChart?: ChartState;
 }
 
 export interface ChartOptions {
@@ -49,6 +69,16 @@ export function getChart(component: string): ChartState {
   const chart = findChart();
   if (!chart) throw new Error(`<${component}> has to be placed inside a chart, for example <LineChart>.`);
   return chart;
+}
+
+/**
+ * For components that read from the chart while they initialise or in their markup, not in a view. On the server they
+ * run once before the chart is complete, and a derived that is read then never changes again. In that pass they get the
+ * chart that is thrown away afterwards.
+ */
+export function getChartInPlace(component: string): ChartState {
+  getChart(component);
+  return getRegistry() as ChartState;
 }
 
 /** `undefined` outside of a chart. */
@@ -72,6 +102,7 @@ export class ChartState extends Registry {
   readonly tooltip: TooltipState;
   /** The markup came from the server and this is its first render, which has to reproduce it. */
   readonly isHydrating: boolean;
+  readonly mainChart: ChartState | undefined;
 
   /**
    * False on the server and during the first render, when text sizes are estimated. Turns true once mounted, before the
@@ -88,16 +119,17 @@ export class ChartState extends Registry {
   #axes = new Map<string, AxisPipeline>();
   #stops: (() => void)[] = [];
 
-  constructor(uid: string, options: ChartOptions, props: () => ResolvedChartProps, isHydrating = false) {
+  constructor(uid: string, options: ChartOptions, props: () => ResolvedChartProps, more: ChartStateOptions = {}) {
     super(uid);
     this.options = options;
     this.#props = props;
-    this.isHydrating = isHydrating;
+    this.isHydrating = more.isHydrating ?? false;
+    this.mainChart = more.mainChart;
     this.tooltip = new TooltipState(this);
   }
 
   protected override createEmpty() {
-    return new ChartState(this.uid, this.options, this.#props);
+    return new ChartState(this.uid, this.options, this.#props, { mainChart: this.mainChart });
   }
 
   get props() {
@@ -116,13 +148,39 @@ export class ChartState extends Registry {
     return this.props.height;
   }
 
+  get syncMethod(): SyncMethod {
+    return this.props.syncMethod ?? 'index';
+  }
+
+  #brush = $derived(this.extras.findLast((extra) => extra.kind === 'brush')?.settings as BrushSettings | undefined);
+  #chosenRange = $state.raw<(DataRange & { count: number }) | undefined>(undefined);
+
+  range: DataRange = $derived.by(
+    stable(shallowEqual, () => {
+      const count = this.props.data?.length ?? 0;
+      const last = Math.max(count - 1, 0);
+      const clamp = (index: number) => Math.min(Math.max(index, 0), last);
+      const { startIndex = 0, endIndex = last } = this.#chosenRange ?? this.#brush ?? {};
+      // With more or fewer entries than before, the end of the data stays in view.
+      const isOutdated = this.#chosenRange !== undefined && this.#chosenRange.count !== count;
+      return { startIndex: clamp(startIndex), endIndex: isOutdated ? last : clamp(endIndex) };
+    }),
+  );
+
+  /** Returns whether that changed anything. */
+  selectRange({ startIndex, endIndex }: DataRange): boolean {
+    const before = this.range;
+    this.#chosenRange = { startIndex, endIndex, count: this.props.data?.length ?? 0 };
+    return this.range !== before;
+  }
+
   chartData: ChartDataState = $derived.by(() => {
     const { data } = this.props;
     return {
       chartData: data,
       computedData: undefined,
-      dataStartIndex: 0,
-      dataEndIndex: data?.length ? data.length - 1 : 0,
+      dataStartIndex: this.range.startIndex,
+      dataEndIndex: this.range.endIndex,
     };
   });
 
@@ -182,9 +240,13 @@ export class ChartState extends Registry {
   offset = $derived.by(
     stable(shallowEqual, () => {
       const legend = this.legendSettings;
-      const legendSize = legend.takesSpace ? (this.legendMeasured ?? legend.estimate?.() ?? noSize) : noSize;
+      const legendSize =
+        legend.takesSpace && !this.mainChart ? (this.legendMeasured ?? legend.estimate?.() ?? noSize) : noSize;
       const { width, height, margin } = this.props;
-      return combineChartOffsetInternal(width, height, margin, 0, this.xAxes, this.yAxes, legend, legendSize);
+      // The small chart inside of a brush shows its series only.
+      const [xAxes, yAxes] = this.mainChart ? [[], []] : [this.xAxes, this.yAxes];
+      const brushHeight = this.#brush?.height ?? 0;
+      return combineChartOffsetInternal(width, height, margin, brushHeight, xAxes, yAxes, legend, legendSize);
     }),
   );
 

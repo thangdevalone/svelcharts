@@ -20,6 +20,10 @@ export interface ChartEventProps {
   ondblclick?: ChartEventHandler;
   oncontextmenu?: ChartEventHandler;
   onmousedown?: ChartEventHandler;
+  ontouchstart?: ChartEventHandler<TouchEvent>;
+  /** The tooltip follows the finger. */
+  ontouchmove?: ChartEventHandler<TouchEvent>;
+  ontouchend?: ChartEventHandler<TouchEvent>;
   onmouseup?: ChartEventHandler;
   onmouseenter?: ChartEventHandler;
   onmouseleave?: ChartEventHandler;
@@ -36,6 +40,7 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
   let frame: number | undefined;
   let pointer: Pointer | undefined;
   let moveEvent: MouseEvent | undefined;
+  let touchEvent: TouchEvent | undefined;
 
   const readState = (): MouseHandlerDataParam => ({
     activeTooltipIndex: tooltip.index,
@@ -52,7 +57,12 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
   const onFrame = () => {
     frame = undefined;
     if (pointer) tooltip.hover(locate(pointer));
+    if (pointer && touchEvent && tooltip.eventType === 'item') {
+      tooltip.touchItem(document.elementFromPoint(pointer.clientX, pointer.clientY));
+    }
     if (moveEvent) handlers().onmousemove?.(readState(), moveEvent);
+    if (touchEvent) handlers().ontouchmove?.(readState(), touchEvent);
+    touchEvent = undefined;
     pointer = undefined;
     moveEvent = undefined;
   };
@@ -61,6 +71,7 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
     frame = undefined;
     pointer = undefined;
     moveEvent = undefined;
+    touchEvent = undefined;
   };
 
   /** Handles a waiting move at once. A tap sends move and click together, and the click needs to know the point. */
@@ -73,6 +84,14 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
   const onmousemove = (event: MouseEvent) => {
     pointer = { clientX: event.clientX, clientY: event.clientY };
     moveEvent = event;
+    frame ??= requestAnimationFrame(onFrame);
+  };
+
+  const ontouchmove = (event: TouchEvent) => {
+    const [touch] = event.touches;
+    if (!touch) return;
+    pointer = { clientX: touch.clientX, clientY: touch.clientY };
+    touchEvent = event;
     frame ??= requestAnimationFrame(onFrame);
   };
 
@@ -98,9 +117,9 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
     if (next >= 0 && next < count) tooltip.setKeyboard(true, String(next));
   };
 
-  const forward = (name: keyof ChartEventProps) => (event: MouseEvent) => {
+  const forward = (name: keyof ChartEventProps) => (event: MouseEvent | TouchEvent) => {
     flush();
-    handlers()[name]?.(readState(), event);
+    (handlers()[name] as ChartEventHandler<Event> | undefined)?.(readState(), event);
   };
 
   return {
@@ -125,7 +144,12 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
       oncontextmenu: forward('oncontextmenu'),
       onmousedown: forward('onmousedown'),
       onmouseup: forward('onmouseup'),
-      onfocusin: () => {
+      ontouchmove,
+      ontouchstart: forward('ontouchstart'),
+      ontouchend: forward('ontouchend'),
+      onfocusin: ({ target }: FocusEvent) => {
+        // Parts such as the handles of a brush have keys of their own.
+        if (!(target instanceof Element && target.matches('svg.recharts-surface'))) return;
         if (!chart.props.accessibilityLayer || tooltip.keyboard.active || tooltip.keyboard.index != null) return;
         if (tooltip.pointCount > 0) tooltip.setKeyboard(true, '0');
       },

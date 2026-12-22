@@ -38,6 +38,8 @@ const usage: Record<string, string> = {
   ErrorBar: `<Bar dataKey="mean">
   <ErrorBar dataKey="error" />
 </Bar>`,
+  Brush: `<Brush dataKey="day" startIndex={10} endIndex={30} />`,
+  ZIndexLayer: `<ZIndexLayer zIndex={700}>…</ZIndexLayer>`,
   Label: `<YAxis><Label value="Growth" angle={-90} position="insideLeft" /></YAxis>`,
   LabelList: `<Bar dataKey="value">
   <LabelList dataKey="name" position="top" />
@@ -69,6 +71,8 @@ const guides: Record<string, string> = {
   ScatterChart: 'scatter',
   Scatter: 'scatter',
   ZAxis: 'scatter',
+  Brush: 'zoom',
+  ZIndexLayer: 'hooks',
   ReferenceLine: 'labels',
   ReferenceArea: 'labels',
   ReferenceDot: 'labels',
@@ -115,6 +119,18 @@ For \`animationMatchBy\`: pairs points that have the same value in a field. Take
 
 \`\`\`svelte
 <Line dataKey="value" animationMatchBy={matchByDataKey('timestamp')} />
+\`\`\`
+
+## useXAxisScale and others
+
+Functions that tell your own components about the chart around them. See [your own parts](/docs/hooks/).
+
+## getNiceTickValues
+
+Calculates round ticks as the axes do.
+
+\`\`\`ts
+getNiceTickValues([0, 97], 5); // [0, 25, 50, 75, 100]
 \`\`\`
 `;
 

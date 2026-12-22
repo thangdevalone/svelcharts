@@ -69,7 +69,7 @@
       ? getXAxisSize(chart.offset, axis.settings as XAxisSettings)
       : getYAxisSize(chart.offset, axis.settings as YAxisSettings),
   );
-  const isShown = $derived(!hide && size.width > 0 && size.height > 0);
+  const isShown = $derived(!hide && !chart.mainChart && size.width > 0 && size.height > 0);
 
   setLabelBox(() => (isShown ? { ...axis.position, width: size.width, height: size.height } : undefined));
   const labelProps = $derived(toLabelProps(label));

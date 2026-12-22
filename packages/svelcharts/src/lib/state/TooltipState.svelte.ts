@@ -18,8 +18,10 @@ import {
   type TooltipPayloadConfiguration,
   type TooltipState as RechartsTooltipState,
 } from '../core/state/tooltipSlice.js';
+import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
 import type { TooltipTrigger } from '../core/chart/types.js';
 import type { Coordinate, DataKey, RelativePointer } from '../core/util/types.js';
+import { ITEM_ID, ITEM_INDEX } from './itemEvents.js';
 import type { ChartState } from './ChartState.svelte.js';
 import { stable } from './reactivity.svelte.js';
 
@@ -61,6 +63,8 @@ export class TooltipState {
   keyboard = $state.raw<TooltipInteractionState>(noInteraction);
   itemHover = $state.raw<TooltipInteractionState>(noInteraction);
   itemClick = $state.raw<TooltipInteractionState>(noInteraction);
+  /** What another chart with the same `syncId` shows. */
+  sync = $state.raw<TooltipInteractionState>(noInteraction);
 
   constructor(chart: ChartState) {
     this.#chart = chart;
@@ -82,6 +86,7 @@ export class TooltipState {
     axisInteraction: { hover: this.axisHover, click: this.axisClick },
     itemInteraction: { hover: this.itemHover, click: this.itemClick },
     keyboardInteraction: this.keyboard,
+    syncInteraction: { ...initialState.syncInteraction, ...this.sync },
     tooltipItemPayloads: this.#configurations,
     settings: this.settings,
   }));
@@ -212,6 +217,20 @@ export class TooltipState {
   enterItem(target: ItemTarget) {
     this.#deactivateKeyboard();
     this.itemHover = interactionWith(target);
+  }
+
+  /** Finds the shape under a finger, which sends no `mouseenter`. */
+  touchItem(element: Element | null) {
+    const shape = element?.closest(`[${ITEM_ID}]`);
+    if (!shape) return;
+    const [id, index] = [shape.getAttribute(ITEM_ID)!, Number(shape.getAttribute(ITEM_INDEX))];
+    const item = this.#chart.items.find((other) => (other.settings as GraphicalItemSettings).id === id);
+    const shapes = item?.geometry as
+      readonly { originalDataIndex?: number; tooltipPosition?: Coordinate }[] | undefined;
+    const target = shapes?.find((shape, i) => (shape.originalDataIndex ?? i) === index);
+    if (!item || !target) return;
+    const { dataKey } = item.settings as GraphicalItemSettings;
+    this.enterItem({ id, index, dataKey, coordinate: target.tooltipPosition });
   }
 
   leaveItem() {

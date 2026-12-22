@@ -15,6 +15,6 @@ Handlers on the chart receive the active point first, and the DOM event second.
 | `isTooltipActive`    | Whether a point is active      |
 | `activeCoordinate`   | Its position in pixels         |
 
-Charts take `onclick`, `ondblclick`, `oncontextmenu`, `onmousedown`, `onmouseup`, `onmousemove`, `onmouseenter` and `onmouseleave`.
+Charts take `onclick`, `ondblclick`, `oncontextmenu`, `onmousedown`, `onmouseup`, `onmousemove`, `onmouseenter`, `onmouseleave`, `ontouchstart`, `ontouchmove` and `ontouchend`.
 
 Handlers on a `Line` are those of its SVG path, and receive the DOM event alone. A thin line is hard to hit, so prefer the chart, or a dot that you draw with a snippet.

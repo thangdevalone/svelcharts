@@ -239,6 +239,7 @@
   const corners = $derived((typeof shape === 'object' ? shape.radius : undefined) ?? radius ?? 0);
 
   const itemTooltip: ItemTooltip = {
+    id: () => String(userId ?? item.id),
     enter: ({ tooltipPosition }: BarRectangleItem, index) =>
       chart.tooltip.enterItem({ id: String(userId ?? item.id), index, dataKey, coordinate: tooltipPosition }),
     leave: () => chart.tooltip.leaveItem(),

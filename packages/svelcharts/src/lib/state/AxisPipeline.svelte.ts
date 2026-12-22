@@ -85,7 +85,11 @@ export class AxisPipeline {
   }
 
   /** `undefined` when the user declared no such axis. It then has default settings and takes no space. */
-  declared = $derived.by(() => this.#chart.axisSettings.get(axisKey(this.kind, this.id)));
+  declared = $derived.by(() => {
+    const key = axisKey(this.kind, this.id);
+    // Inside of a brush, the axes of the chart around it apply.
+    return this.#chart.axisSettings.get(key) ?? this.#chart.mainChart?.axisSettings.get(key);
+  });
 
   settings: XAxisSettings | YAxisSettings = $derived.by(
     () => this.declared ?? { ...implicitAxes[this.kind as AxisKind], id: this.id },
@@ -230,10 +234,16 @@ export class AxisPipeline {
 
   rangeWithReverse = $derived.by(stable(sameEntries, () => combineAxisRangeWithReverse(this.settings, this.range)));
 
-  scale = $derived.by(() =>
-    rechartsScaleFactory(
-      combineConfiguredScale(this.settings, this.realScaleType, this.#domainWithNiceTicks, this.rangeWithReverse),
-    ),
+  /** The scale of d3 behind `scale`. */
+  configuredScale = $derived.by(() =>
+    combineConfiguredScale(this.settings, this.realScaleType, this.#domainWithNiceTicks, this.rangeWithReverse),
+  );
+
+  scale = $derived.by(() => rechartsScaleFactory(this.configuredScale));
+
+  /** Values in the data, in the order of the axis. */
+  sortedValues = $derived.by(() =>
+    this.#applied.map((item) => item.value).sort((a, b) => Number(a! > b!) - Number(a! < b!)),
   );
 
   withScale = $derived(this.scale && { ...this.settings, scale: this.scale });

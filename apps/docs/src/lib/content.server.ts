@@ -50,6 +50,8 @@ const order = [
     'styling',
     'animation',
     'events',
+    'zoom',
+    'hooks',
   ],
   ...['performance', 'accessibility', 'typescript'],
   ...['troubleshooting', 'roadmap', 'changelog'],

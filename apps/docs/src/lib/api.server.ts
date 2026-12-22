@@ -185,6 +185,7 @@ export const components: Array<[name: string, summary: string]> = [
   ['CartesianGrid', 'Lines behind the chart, at the ticks of the axes.'],
   ['Tooltip', 'Shows the values at the pointer, or at the point chosen with the arrow keys.'],
   ['Legend', 'Names the series.'],
+  ['Brush', 'Chooses which part of the data the chart shows.'],
   ['ReferenceLine', 'A line at a fixed value.'],
   ['ReferenceArea', 'Marks a part of the chart.'],
   ['ReferenceDot', 'Marks a point of the chart.'],
@@ -197,6 +198,7 @@ export const components: Array<[name: string, summary: string]> = [
   ['Symbols', 'Circle, cross, diamond, square, star, triangle and wye.'],
   ['Dot', 'A circle.'],
   ['Cross', 'Two lines that cross.'],
+  ['ZIndexLayer', 'Draws its children in another layer of the chart.'],
   ['Layer', 'A group of SVG elements.'],
   ['Surface', 'An svg element with a view box.'],
 ];

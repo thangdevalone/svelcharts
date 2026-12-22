@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, 1, 2, 3, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 4.**
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 4, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 5.** Giai đoạn 3 và 4 nằm trên nhánh `more-charts`, chưa phát hành.
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,14 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 4 (2026-12-22)**
+
+- **Xong:** `Brush` kèm bản thu nhỏ bên trong, `syncId` và `syncMethod`, tooltip theo ngón tay, 21 hook, `ZIndexLayer`, `DefaultZIndexes`, `getNiceTickValues`, `getRelativeCoordinate`.
+- **Chart thu nhỏ có state riêng** và mượn thiết lập trục của chart chính. Đơn giản hơn cờ `isPanorama` xuyên suốt của Recharts, và không trộn series của hai chart.
+- **Bẫy SSR:** component đọc chart ngay trong markup (hook, `Brush`) chạy cả ở lượt thu thập. Derived trên server chỉ tính một lần, nên ở lượt đó chúng phải đọc chart nháp (`getChartInPlace`). Component cần hình của series thì phải vẽ qua view.
+- **Khác Recharts có chủ ý:** kéo bằng Pointer Events thay cho cặp chuột và chạm, nên không có `leaveTimeOut`; thả tay thì tay nắm về đúng điểm dữ liệu; data dài thêm vẫn giữ phần cuối trong khung; `useCartesianScale` trả về giữa cột, không phải mép; không có `throttleDelay`.
+- **Chưa thử** trên điện thoại thật. Chạm mới được test bằng sự kiện giả lập trong Chrome.
 
 **Ghi nhận từ giai đoạn 3 (2026-12-22)**
 
