@@ -1,6 +1,8 @@
-<!-- Round charts in which every part takes the place of another one of the same kind. -->
+<!-- Round charts and a funnel in which every part takes the place of another one of the same kind. -->
 <script lang="ts">
   import {
+    Funnel,
+    FunnelChart,
     LabelList,
     Pie,
     PieChart,
@@ -56,4 +58,11 @@
       <RadialBar dataKey="value" {...still} />
     {/if}
   </RadialBarChart>
+  <FunnelChart {...size}>
+    {#if model.isFirst}
+      <Funnel data={first} dataKey="value" {...still} />
+    {:else}
+      <Funnel data={second.slice(1)} dataKey="value" {...still} />
+    {/if}
+  </FunnelChart>
 {/key}

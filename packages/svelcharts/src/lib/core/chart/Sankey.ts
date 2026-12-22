@@ -5,7 +5,7 @@ import sumBy from 'es-toolkit/compat/sumBy';
 import type { SVGProps } from '../platform.js';
 import type { ColorStyles2D } from '../theme/themeFill.js';
 import type { SVGPropsNoEvents } from '../util/svgPropertiesNoEvents.js';
-import type { SankeyLink, SankeyNode } from '../util/types.js';
+import type { Coordinate, SankeyLink, SankeyNode } from '../util/types.js';
 import { minOf } from '../util/extent.js';
 
 const centerY = (node: SankeyNode) => node.y + node.dy / 2;
@@ -644,3 +644,98 @@ export interface SankeyData {
  * and so that overlapping links stay see-through.
  */
 export const THEMED_LINK_STROKE_OPACITY = 0.4;
+
+/** Place of a node, with the margins of the chart. */
+export interface SankeyNodeShape {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  index: number;
+  payload: SankeyNode;
+}
+
+/** The ends of a link and the points that bend it. */
+export interface SankeyLinkShape {
+  sourceX: number;
+  targetX: number;
+  sourceY: number;
+  targetY: number;
+  sourceControlX: number;
+  targetControlX: number;
+  sourceRelativeY: number;
+  targetRelativeY: number;
+  linkWidth: number;
+  index: number;
+  /** The link, with its nodes instead of their indexes. */
+  payload: Omit<SankeyLink, 'source' | 'target'> & { source: SankeyNode; target: SankeyNode };
+}
+
+export const buildNodeShape = (node: SankeyNode, index: number, left: number, top: number): SankeyNodeShape => ({
+  x: node.x + left,
+  y: node.y + top,
+  width: node.dx,
+  height: node.dy,
+  index,
+  payload: node,
+});
+
+export const buildLinkShape = (
+  link: SankeyLink,
+  index: number,
+  nodes: ReadonlyArray<SankeyNode>,
+  linkCurvature: number,
+  left: number,
+  top: number,
+): SankeyLinkShape | undefined => {
+  const { sy: sourceRelativeY, ty: targetRelativeY, dy: linkWidth } = link;
+  const sourceNode = nodes[link.source];
+  const targetNode = nodes[link.target];
+  if (sourceNode == null || targetNode == null) {
+    return undefined;
+  }
+  const sourceX = sourceNode.x + sourceNode.dx + left;
+  const targetX = targetNode.x + left;
+  const at = (share: number) => sourceX + (targetX - sourceX) * share;
+  return {
+    sourceX,
+    targetX,
+    sourceY: sourceNode.y + sourceRelativeY + linkWidth / 2 + top,
+    targetY: targetNode.y + targetRelativeY + linkWidth / 2 + top,
+    sourceControlX: at(linkCurvature),
+    targetControlX: at(1 - linkCurvature),
+    sourceRelativeY,
+    targetRelativeY,
+    linkWidth,
+    index,
+    payload: { ...link, source: sourceNode, target: targetNode },
+  };
+};
+
+export const getSankeyLinkPath = ({
+  sourceX,
+  sourceY,
+  sourceControlX,
+  targetX,
+  targetY,
+  targetControlX,
+}: SankeyLinkShape): string =>
+  `M${sourceX},${sourceY}C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`;
+
+export const getSankeyNodeCenter = ({ x, y, width, height }: SankeyNodeShape): Coordinate => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
+export const getSankeyLinkCenter = ({ sourceX, targetX, sourceY, targetY }: SankeyLinkShape): Coordinate => ({
+  x: (sourceX + targetX) / 2,
+  y: (sourceY + targetY) / 2,
+});
+
+/** Links that lead to a node that does not exist would stop the calculation, and a width cannot be negative. */
+export const withoutLooseLinks = ({ nodes, links }: SankeyData): SankeyData => ({
+  nodes,
+  links: links
+    .filter((link) => link != null && nodes[link.source] != null && nodes[link.target] != null)
+    .map((link) => (link.value >= 0 && link.value < Infinity ? link : { ...link, value: 0 })),
+});

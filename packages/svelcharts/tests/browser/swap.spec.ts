@@ -51,14 +51,15 @@ it('parts of round charts take the place of others as well', async () => {
     radars: count('.recharts-radar'),
     ticks: [...texts('.recharts-polar-angle-axis-tick'), ...texts('.recharts-polar-radius-axis-tick')],
     bars: count('.recharts-radial-bar-sector'),
+    steps: count('.recharts-trapezoid'),
   });
   const first = {
     ...{ sectors: 3, labels: ['a', 'b', 'c'], grids: 1, rings: 0, radars: 1 },
-    ...{ ticks: ['a', 'b', 'c', '0', '10'], bars: 3 },
+    ...{ ticks: ['a', 'b', 'c', '0', '10'], bars: 3, steps: 3 },
   };
   const second = {
     ...{ sectors: 2, labels: ['A', 'B'], grids: 1, rings: 2, radars: 2 },
-    ...{ ticks: ['A', 'B', 'C', '0', '100'], bars: 6 },
+    ...{ ticks: ['A', 'B', 'C', '0', '100'], bars: 6, steps: 2 },
   };
 
   await settle();

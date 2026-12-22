@@ -97,11 +97,12 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
 
   const step = (key: string) => {
     const { index } = tooltip.keyboard;
-    const current = index != null && tooltip.isReachable(Number(index)) ? Number(index) : undefined;
+    const position = index == null ? -1 : tooltip.positionOf(index);
+    const current = index != null && tooltip.isReachable(position) ? position : undefined;
     const count = tooltip.pointCount;
 
     if (key === 'Enter') {
-      if (current !== undefined) tooltip.setKeyboard(!tooltip.keyboard.active, String(current));
+      if (current !== undefined) tooltip.setKeyboard(!tooltip.keyboard.active, tooltip.indexAt(current));
       return;
     }
     const isForward =
@@ -114,7 +115,7 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
       next = isForward ? 0 : count - 1;
       while (next >= 0 && next < count && !tooltip.isReachable(next)) next += isForward ? 1 : -1;
     }
-    if (next >= 0 && next < count) tooltip.setKeyboard(true, String(next));
+    if (next >= 0 && next < count) tooltip.setKeyboard(true, tooltip.indexAt(next));
   };
 
   const forward = (name: keyof ChartEventProps) => (event: MouseEvent | TouchEvent) => {
@@ -151,7 +152,7 @@ export function createChartEvents(chart: ChartState, wrapper: () => HTMLElement,
         // Parts such as the handles of a brush have keys of their own.
         if (!(target instanceof Element && target.matches('svg.recharts-surface'))) return;
         if (!chart.props.accessibilityLayer || tooltip.keyboard.active || tooltip.keyboard.index != null) return;
-        if (tooltip.pointCount > 0) tooltip.setKeyboard(true, '0');
+        if (tooltip.pointCount > 0) tooltip.setKeyboard(true, tooltip.indexAt(0));
       },
       onfocusout: () => {
         if (tooltip.keyboard.active) tooltip.keyboard = { ...tooltip.keyboard, active: false };

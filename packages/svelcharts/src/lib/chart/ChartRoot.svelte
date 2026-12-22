@@ -3,7 +3,7 @@
   RechartsWrapper.tsx and src/container/RootSurface.tsx. Not public: LineChart, PieChart and their siblings are.
 -->
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import { getPanorama, setPanorama } from '../cartesian/panorama.js';
   import { findContainerSize } from '../component/containerSize.js';
   import Surface from '../container/Surface.svelte';
@@ -39,6 +39,9 @@
       props: () => ResolvedChartProps,
       more: ChartStateOptions,
     ) => ChartState;
+    /** Drawn below the svg, inside of the height of the chart. */
+    footer?: Snippet;
+    footerHeight?: number;
   }
 
   let {
@@ -55,6 +58,8 @@
     barSize,
     maxBarSize,
     baseValue,
+    footer,
+    footerHeight = 0,
     stackOffset = 'none',
     reverseStackOrder = false,
     syncId,
@@ -260,11 +265,12 @@
         role={role ?? (accessibilityLayer ? 'application' : undefined)}
         tabIndex={tabIndex ?? (accessibilityLayer ? 0 : undefined)}
         {width}
-        {height}
-        style="width:100%;height:100%;display:block"
+        height={height - footerHeight}
+        style="width:100%;height:{footerHeight > 0 ? `calc(100% - ${footerHeight}px)` : '100%'};display:block"
       >
         {@render drawing()}
       </Surface>
+      {@render footer?.()}
       {#each htmlViews as view (view.id)}<Bridge {view} />{/each}
     {/if}
   </div>

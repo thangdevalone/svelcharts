@@ -1,0 +1,273 @@
+<!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/Treemap.tsx. Not public: Treemap uses it. -->
+<svelte:options namespace="svg" />
+
+<script lang="ts">
+  import { ItemsAnimation } from '../animation/ItemsAnimation.svelte.js';
+  import { getEntryAttributes } from '../cartesian/entryAttributes.js';
+  import { setSeries, toTrapezoid } from '../component/labelContext.js';
+  import LabelList, { toLabelListProps } from '../component/LabelList.svelte';
+  import LabelText from '../component/LabelText.svelte';
+  import type { AnimationInterpolateFn } from '../core/animation/AnimatedItems.js';
+  import { computeTreemap, flattenTreemap, getTileFill } from '../core/chart/Treemap.js';
+  import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
+  import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
+  import { interpolate } from '../core/util/DataUtils.js';
+  import { getStringSize } from '../core/util/DOMUtils.js';
+  import { svgPropertiesNoEvents } from '../core/util/svgPropertiesNoEvents.js';
+  import { createTextEstimator } from '../core/util/textMeasurer.js';
+  import type { CartesianLayout } from '../core/util/types.js';
+  import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import Polygon from '../shape/Polygon.svelte';
+  import Rectangle, { type RectangleProps } from '../shape/Rectangle.svelte';
+  import { getChart } from '../state/ChartState.svelte.js';
+  import { MARKER } from '../state/documentOrder.js';
+  import { bindItemEvents, type ItemTooltip } from '../state/itemEvents.js';
+  import { useItem, useView } from '../state/register.svelte.js';
+  import type { TreemapNode, TreemapProps } from './Treemap.svelte';
+
+  type Given =
+    | 'dataKey'
+    | 'nameKey'
+    | 'aspectRatio'
+    | 'type'
+    | 'nodeInset'
+    | 'nodeGap'
+    | 'isAnimationActive'
+    | 'animationBegin'
+    | 'animationDuration'
+    | 'animationEasing';
+  interface Props extends Required<Pick<TreemapProps, Given>>, Omit<TreemapProps, Given> {
+    /** Attributes of the chart that the tiles take over. */
+    attributes: object;
+    footerHeight: number;
+    /** The node whose children are shown, once one was opened. */
+    parent: TreemapNode | undefined;
+    onopen: (node: TreemapNode) => void;
+  }
+  let {
+    attributes,
+    data,
+    dataKey,
+    nameKey,
+    aspectRatio,
+    type,
+    nodeInset,
+    nodeGap,
+    colorPanel,
+    fill,
+    stroke,
+    content,
+    label,
+    onclick,
+    onmouseenter,
+    onmouseleave,
+    isAnimationActive,
+    animationBegin,
+    animationDuration,
+    animationEasing,
+    onAnimationStart,
+    onAnimationEnd,
+    footerHeight,
+    parent,
+    onopen,
+    children,
+  }: Props = $props();
+
+  const chart = getChart('Treemap');
+
+  const item = useItem<GraphicalItemSettings>('treemap', {
+    settings: (id) => ({ id, data: undefined, dataKey, hide: false }),
+    geometry: () =>
+      computeTreemap({
+        parent: parent ?? { children: data },
+        width: chart.width,
+        height: chart.height - footerHeight,
+        dataKey,
+        nameKey,
+        aspectRatio,
+        nodeInset,
+        nodeGap,
+      }),
+    tooltip: (id): TooltipPayloadConfiguration => ({
+      dataDefinedOnItem: root,
+      getPosition: (index) => positions.get(index),
+      indexes: [...positions.keys()],
+      settings: {
+        stroke,
+        strokeWidth: undefined,
+        fill,
+        dataKey,
+        nameKey,
+        name: undefined,
+        hide: false,
+        type: undefined,
+        color: fill,
+        unit: '',
+        graphicalItemId: id,
+      },
+    }),
+  });
+  useView(item.id, () => DefaultZIndexes.area, tiles);
+
+  const root = $derived(item.geometry as TreemapNode);
+  const nodes = $derived(flattenTreemap(root, type === 'nest' ? 1 : undefined));
+  const centerOf = ({ x, y, width, height }: TreemapNode) => ({ x: x + width / 2, y: y + height / 2 });
+  /** Middle of every tile that the arrow keys go through: those that nothing covers. */
+  const positions = $derived(
+    new Map(
+      nodes
+        .filter((node) => node.depth > 0 && (type === 'nest' || !node.children?.length) && node.value > 0)
+        .map((node) => [node.tooltipIndex ?? '', centerOf(node)]),
+    ),
+  );
+
+  /** Tiles that were there before move to their new place, new ones come in from the left. */
+  const move: AnimationInterpolateFn<TreemapNode, CartesianLayout> = (items, progress) =>
+    (items ?? []).flatMap((item) => {
+      if (item.status === 'removed') return [];
+      const { next } = item;
+      if (item.status === 'added') return [{ ...next, x: interpolate(-next.width, next.x, progress) }];
+      const { prev } = item;
+      return [
+        {
+          ...next,
+          x: interpolate(prev.x, next.x, progress),
+          y: interpolate(prev.y, next.y, progress),
+          width: interpolate(prev.width, next.width, progress),
+          height: interpolate(prev.height, next.height, progress),
+        },
+      ];
+    });
+  const animation = new ItemsAnimation<TreemapNode, CartesianLayout>({
+    items: () => nodes,
+    layout: () => chart.layout,
+    isSameShape: (a, b) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height,
+    isSameData: (a, b) => a.value === b.value && a.name === b.name,
+    plotArea: () => chart.offset,
+    props: () => ({
+      isAnimationActive,
+      animationBegin,
+      animationDuration,
+      animationEasing,
+      onAnimationStart,
+      onAnimationEnd,
+    }),
+    matchBy: () => (node) => `${parent?.tooltipIndex ?? ''}/${node.depth}/${node.tooltipIndex}`,
+    interpolate: () => move,
+    isTooMuch: () => nodes.length > 1000,
+    skipEntrance: chart.isHydrating,
+  });
+
+  const own = $derived.by(() => {
+    const result: Record<string, unknown> = { ...svgPropertiesNoEvents(attributes) };
+    if (fill !== undefined) result.fill = fill;
+    if (stroke !== undefined) result.stroke = stroke;
+    for (const name of ['tabIndex', 'role', 'id']) delete result[name];
+    return result as RectangleProps;
+  });
+
+  const target = (node: TreemapNode) => ({
+    id: item.id,
+    index: node.tooltipIndex ?? '',
+    dataKey,
+    coordinate: centerOf(node),
+  });
+  const itemTooltip: ItemTooltip = {
+    id: () => item.id,
+    enter: (node) => chart.tooltip.enterItem(target(node)),
+    leave: () => chart.tooltip.leaveItem(),
+    click: (node) => chart.tooltip.clickItem(target(node)),
+  };
+  function listeners(node: TreemapNode, index: number) {
+    const canOpen = type === 'nest' && node.depth > 0 && node.children?.length;
+    // Tiles below others only have a tooltip, as in Recharts.
+    const isListening = type === 'nest' || !node.children?.length;
+    const handlers: Record<string, (node: TreemapNode, index: number, event: MouseEvent) => void> = {
+      onclick(node, _, event) {
+        if (isListening) onclick?.(node, event);
+        if (canOpen) onopen(node);
+      },
+    };
+    if (isListening && onmouseenter) handlers.onmouseenter = (node, _, event) => onmouseenter(node, event);
+    if (isListening && onmouseleave) handlers.onmouseleave = (node, _, event) => onmouseleave(node, event);
+    return bindItemEvents(handlers as never, itemTooltip, node, index, node.tooltipIndex ?? '');
+  }
+
+  const isLabelled = $derived((label == null || label === true) && !content);
+  function hasRoom({ name, width, height, depth }: TreemapNode): boolean {
+    if (!isLabelled || depth === 0 || animation.isAnimating || width <= 20 || height <= 20) return false;
+    // On the server and in the first render that has to match it, text cannot be measured.
+    const size = chart.live ? getStringSize(name) : createTextEstimator().size(name);
+    return size.width < width && size.height < height;
+  }
+
+  setSeries({
+    name: 'Treemap',
+    get id() {
+      return item.id;
+    },
+    labels: () =>
+      animation.isAnimating
+        ? undefined
+        : nodes
+            .filter((node) => node.depth > 0)
+            .map((node, index) => ({
+              value: node.name,
+              payload: node,
+              viewBox: toTrapezoid({ x: node.x, y: node.y, width: node.width, height: node.height }),
+              fill: (node.fill as string | undefined) ?? fill ?? getTileFill(node, colorPanel),
+              index,
+            })),
+    clip: () => undefined,
+  });
+  const labelProps = $derived(label === true ? undefined : toLabelListProps(label));
+</script>
+
+<g {...{ [MARKER]: item.id }}>
+  {#if labelProps}<LabelList pointerEvents="none" {...labelProps} />{/if}
+  {@render children?.()}
+</g>
+
+{#snippet tiles()}
+  <g class="recharts-layer recharts-treemap">
+    {#each animation.shown as node, index (index)}
+      <g class="recharts-layer recharts-treemap-depth-{node.depth}" {...listeners(node, index)}>
+        {#if content}
+          {@render content({ ...own, ...node, root } as unknown as TreemapNode)}
+        {:else}
+          <Rectangle
+            fill={getTileFill(node, colorPanel)}
+            stroke="#fff"
+            {...own}
+            {...getEntryAttributes(node)}
+            x={node.x}
+            y={node.y}
+            width={node.width}
+            height={node.height}
+          />
+          {#if type === 'nest' && node.depth > 0 && node.children && node.width > 10 && node.height > 10}
+            {const middle = $derived(node.y + node.height / 2)}
+            <Polygon
+              points={[
+                { x: node.x + 2, y: middle },
+                { x: node.x + 6, y: middle + 3 },
+                { x: node.x + 2, y: middle + 6 },
+              ]}
+            />
+          {/if}
+        {/if}
+        {#if hasRoom(node)}
+          <LabelText
+            value={node.name}
+            viewBox={{ x: node.x, y: node.y, width: node.width, height: node.height }}
+            position="insideLeft"
+            offset={8}
+            fontSize={14}
+            fill="#000"
+            pointerEvents="none"
+          />
+        {/if}
+      </g>
+    {/each}
+  </g>
+{/snippet}

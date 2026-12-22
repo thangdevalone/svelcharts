@@ -65,3 +65,26 @@ export interface PolarChartProps extends ChartProps {
   innerRadius?: number | string;
   outerRadius?: number | string;
 }
+
+/** Props of the charts that are a drawing of their own, without axes and series. */
+export interface DiagramProps extends Omit<
+  SvgProps<SVGSVGElement>,
+  'width' | 'height' | 'style' | 'title' | 'data' | keyof ChartEventProps
+> {
+  /** Pixels, or a percentage of the parent. Not needed inside a ResponsiveContainer. */
+  width?: number | Percent;
+  height?: number | Percent;
+  /** Fills the parent and follows its size. */
+  responsive?: boolean;
+  margin?: Partial<Margin>;
+  /** Arrow keys move the tooltip, and screen readers are told about it. On by default. */
+  accessibilityLayer?: boolean;
+  /** Accessible name. */
+  title?: string;
+  desc?: string;
+  /** Style of the element around the svg. */
+  style?: StyleObject;
+  svgRef?: SVGSVGElement | null;
+  /** `<Tooltip>`, `<LabelList>` and your own components. */
+  children?: Snippet;
+}

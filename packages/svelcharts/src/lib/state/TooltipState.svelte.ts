@@ -100,8 +100,20 @@ export class TooltipState {
     combineTooltipInteractionState(this.#state, this.eventType, this.settings.trigger, this.settings.defaultIndex),
   );
 
+  /** Set where an index is no number: all of them, in the order of the arrow keys. */
+  get #names(): readonly string[] | undefined {
+    return this.#configurations[0]?.indexes;
+  }
+  indexAt(position: number): string {
+    return this.#names?.[position] ?? String(position);
+  }
+  positionOf(index: TooltipIndex): number {
+    return this.#names?.indexOf(index ?? '') ?? Number(index);
+  }
+
   /** How many stops there are for the arrow keys. */
   get pointCount(): number {
+    if (this.#names) return this.#names.length;
     const { tooltipTicks, displayedData } = this.#chart.tooltipAxis;
     // Single shapes: the keys go through the first series.
     if (this.eventType === 'item') {
@@ -225,8 +237,14 @@ export class TooltipState {
   touchItem(element: Element | null) {
     const shape = element?.closest(`[${ITEM_ID}]`);
     if (!shape) return;
-    const [id, index] = [shape.getAttribute(ITEM_ID)!, Number(shape.getAttribute(ITEM_INDEX))];
+    const [id, name] = [shape.getAttribute(ITEM_ID)!, shape.getAttribute(ITEM_INDEX)!];
     const item = this.#chart.items.find((other) => (other.settings as GraphicalItemSettings).id === id);
+    if (item && this.#names) {
+      const coordinate = (item.tooltip as TooltipPayloadConfiguration).getPosition(name);
+      this.enterItem({ id, index: name, dataKey: (item.settings as GraphicalItemSettings).dataKey, coordinate });
+      return;
+    }
+    const index = Number(name);
     const shapes = item?.geometry as
       readonly { originalDataIndex?: number; tooltipPosition?: Coordinate }[] | undefined;
     const target = shapes?.find((shape, i) => (shape.originalDataIndex ?? i) === index);
@@ -254,6 +272,7 @@ export class TooltipState {
 
   /** Whether the tooltip can stop at this index. After zooming or with a narrow domain some points are out of view. */
   isReachable(index: number): boolean {
+    if (this.#names) return index >= 0 && index < this.#names.length;
     const { displayedData, settings, domain } = this.#chart.tooltipAxis;
     const interaction = { ...noInteraction, index: String(index) };
     return combineActiveTooltipIndex(interaction, displayedData, settings.dataKey as never, domain) != null;

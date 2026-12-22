@@ -3,9 +3,33 @@ export { default as AreaChart, type AreaChartProps } from './chart/AreaChart.sve
 export { default as BarChart, type BarChartProps } from './chart/BarChart.svelte';
 export { default as ComposedChart, type ComposedChartProps } from './chart/ComposedChart.svelte';
 export { default as ScatterChart, type ScatterChartProps } from './chart/ScatterChart.svelte';
+export { default as FunnelChart, type FunnelChartProps } from './chart/FunnelChart.svelte';
 export { default as PieChart, type PieChartProps } from './chart/PieChart.svelte';
 export { default as RadarChart, type RadarChartProps } from './chart/RadarChart.svelte';
 export { default as RadialBarChart, type RadialBarChartProps } from './chart/RadialBarChart.svelte';
+export {
+  default as Sankey,
+  type SankeyData,
+  type SankeyElementType,
+  type SankeyHandler,
+  type SankeyLinkProps,
+  type SankeyNodeProps,
+  type SankeyProps,
+} from './chart/Sankey.svelte';
+export {
+  default as SunburstChart,
+  type SunburstChartProps,
+  type SunburstData,
+  type SunburstHandler,
+  type SunburstSector,
+} from './chart/SunburstChart.svelte';
+export {
+  default as Treemap,
+  type TreemapDataType,
+  type TreemapNode,
+  type TreemapNodeHandler,
+  type TreemapProps,
+} from './chart/Treemap.svelte';
 export type { CartesianChartProps, PolarChartProps } from './chart/chartProps.js';
 
 export { default as Area, type AreaPointItem, type AreaProps } from './cartesian/Area.svelte';
@@ -23,6 +47,13 @@ export {
   type CartesianGridProps,
   type GridLineProps,
 } from './cartesian/CartesianGrid.svelte';
+export {
+  default as Funnel,
+  type FunnelProps,
+  type FunnelShape,
+  type FunnelShapeProps,
+  type FunnelTrapezoidItem,
+} from './cartesian/Funnel.svelte';
 export { default as Line, type LineDotProps, type LineProps } from './cartesian/Line.svelte';
 export { default as ErrorBar, type ErrorBarProps } from './cartesian/ErrorBar.svelte';
 export {
@@ -109,6 +140,7 @@ export { default as Polygon, type PolygonProps } from './shape/Polygon.svelte';
 export { default as Rectangle, type RectangleProps, type RectRadius } from './shape/Rectangle.svelte';
 export { default as Sector, type SectorProps } from './shape/Sector.svelte';
 export { default as Symbols, type SymbolsProps, type SymbolType } from './shape/Symbols.svelte';
+export { default as Trapezoid, type TrapezoidProps } from './shape/Trapezoid.svelte';
 
 export * from './hooks.svelte.js';
 export type { SyncMethod } from './core/synchronisation/types.js';

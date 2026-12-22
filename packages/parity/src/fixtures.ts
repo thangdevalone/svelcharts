@@ -1296,6 +1296,199 @@ const radialBars: Fixture[] = [
   ),
 ];
 
+const steps = [
+  { name: 'Sent', value: 4567, fill: 'navy' },
+  { name: 'Viewed', value: 2000 },
+  { name: 'Clicked', value: 1400, fill: 'gold', stroke: 'black' },
+  { name: 'Bought', value: 300 },
+];
+const funnel = (props?: Record<string, unknown>, ...children: FixtureNode[]) =>
+  node('Funnel', { dataKey: 'value', ...still, ...props }, ...children);
+const funnelChart = (name: string, props: Record<string, unknown>, ...children: FixtureNode[]): Fixture => ({
+  name: `FunnelChart: ${name}`,
+  root: node('FunnelChart', { width: 500, height: 300, ...props }, ...children),
+});
+
+const funnels: Fixture[] = [
+  {
+    name: 'Trapezoid',
+    root: surface(
+      node('Trapezoid', { x: 10, y: 10, upperWidth: 90, lowerWidth: 40, height: 60, fill: 'gold', stroke: 'red' }),
+      node('Trapezoid', { x: 150, y: 10, upperWidth: 0, lowerWidth: 40, height: 60 }),
+      node('Trapezoid', { x: 10, y: 10, upperWidth: 0, lowerWidth: 0, height: 60 }),
+      node('Trapezoid', { x: 10, y: 10, upperWidth: 10, height: 0 }),
+    ),
+  },
+  funnelChart('data on the funnel', {}, funnel({ data: steps })),
+  funnelChart('data on the chart', { data: steps }, funnel({ fill: 'tomato', stroke: 'none' })),
+  funnelChart('rectangle at the end', { data: steps }, funnel({ lastShapeType: 'rectangle' })),
+  funnelChart('reversed', { data: steps }, funnel({ reversed: true, label: true })),
+  ...[200, '50%'].map((width) => funnelChart(`width ${width}`, { data: steps }, funnel({ width }))),
+  funnelChart('margins and a legend', { data: steps, margin: { left: 80, top: 20 } }, funnel(), node('Legend')),
+  funnelChart('names as labels', { data: steps }, funnel({ label: true })),
+  ...['right', 'left', 'inside', 'insideTopRight', 'top', 'bottom', 'center'].map((position) =>
+    funnelChart(
+      `labels ${position}`,
+      { data: steps, margin: { left: 90, right: 90 } },
+      funnel({}, node('LabelList', { position, dataKey: 'name', fill: 'black', stroke: 'none' })),
+    ),
+  ),
+  funnelChart('one step', { data: steps.slice(0, 1) }, funnel()),
+  funnelChart('no data', { data: [] }, funnel()),
+  funnelChart('nothing but zeros', { data: [{ value: 0 }, { value: 0 }] }, funnel()),
+  funnelChart('odd values', { data: [{ value: 9 }, { value: null }, {}, { value: 'x' }, { value: 5 }] }, funnel()),
+  funnelChart('hidden', { data: steps }, funnel({ hide: true })),
+  funnelChart(
+    'active step',
+    { data: steps },
+    funnel({ activeShape: { fill: 'red' } }),
+    node('Tooltip', { defaultIndex: 1 }),
+  ),
+];
+
+const tree = [
+  {
+    name: 'axis',
+    children: [
+      { name: 'Axes', size: 1302 },
+      { name: 'Axis', size: 24593 },
+      { name: 'Grid', size: 652 },
+    ],
+  },
+  {
+    name: 'controls',
+    children: [
+      { name: 'Tooltip', size: 8435, fill: 'pink' },
+      { name: 'Zoom', size: 9956 },
+    ],
+  },
+  { name: 'data', size: 20544 },
+  {
+    name: 'deep',
+    children: [
+      {
+        name: 'deeper',
+        children: [
+          { name: 'deepest', size: 7000 },
+          { name: 'other', size: 900 },
+        ],
+      },
+    ],
+  },
+  { name: 'nothing', size: 0 },
+];
+const treemap = (name: string, props: Record<string, unknown>, ...children: FixtureNode[]): Fixture => ({
+  name: `Treemap: ${name}`,
+  root: node('Treemap', { width: 500, height: 300, data: tree, dataKey: 'size', ...still, ...props }, ...children),
+});
+
+const treemaps: Fixture[] = [
+  treemap('typical', {}),
+  // Not a stroke: in Recharts the labels inherit it.
+  treemap('colours', { fill: 'teal' }),
+  treemap('own palette', { colorPanel: ['red', 'green'] }),
+  treemap('square tiles', { aspectRatio: 1 }),
+  treemap('flat tiles', { aspectRatio: 4 }),
+  treemap('gaps', { nodeGap: 4, nodeInset: 6 }),
+  treemap('one level at a time', { type: 'nest' }),
+  treemap('own labels', { label: { position: 'insideTopLeft', fill: 'white', fontSize: 9 } }),
+  treemap('labels inside', { label: false }, node('LabelList', { position: 'center', dataKey: 'size' })),
+  treemap('one level', {
+    data: [
+      { name: 'a', value: 3 },
+      { name: 'b', value: 9 },
+    ],
+    dataKey: undefined,
+  }),
+  treemap('names by another key', {
+    data: [
+      { title: 'A', size: 3 },
+      { title: 'B', size: 9 },
+    ],
+    nameKey: 'title',
+  }),
+  treemap('no data', { data: [] }),
+  treemap('odd values', {
+    data: [{ name: 'a', size: -3 }, { name: 'b', size: 'x' }, { name: 'c' }, { name: 'd', size: 5 }],
+  }),
+];
+
+const flows = {
+  nodes: [
+    { name: 'Visit' },
+    { name: 'Favourite', fill: 'gold' },
+    { name: 'Click' },
+    { name: 'Detail' },
+    { name: 'Lost', stroke: 'red' },
+  ],
+  links: [
+    { source: 0, target: 1, value: 3728 },
+    { source: 0, target: 2, value: 3541, stroke: 'teal', strokeOpacity: 0.6 },
+    { source: 2, target: 3, value: 2925 },
+    { source: 3, target: 4, value: 1413 },
+    { source: 1, target: 4, value: 800 },
+  ],
+};
+const sankey = (name: string, props: Record<string, unknown>, ...children: FixtureNode[]): Fixture => ({
+  name: `Sankey: ${name}`,
+  root: node('Sankey', { width: 500, height: 300, data: flows, ...props }, ...children),
+});
+
+const sankeys: Fixture[] = [
+  sankey('typical', {}),
+  sankey('sizes', { nodeWidth: 30, nodePadding: 50, linkCurvature: 0.2, iterations: 5, margin: { left: 40, top: 30 } }),
+  sankey('to the left and top', { align: 'left', verticalAlign: 'top', sort: false }),
+  sankey('attributes', {
+    node: { fill: 'navy', stroke: 'black', strokeWidth: 2 },
+    link: { stroke: 'orange', strokeDasharray: '4 2' },
+  }),
+  sankey('labels', { label: true }),
+  sankey('label list', {}, node('LabelList', { position: 'right', fill: 'black' })),
+  sankey('a circle', { data: { nodes: flows.nodes, links: [...flows.links, { source: 3, target: 2, value: 100 }] } }),
+  sankey('zeros', { data: { nodes: flows.nodes, links: flows.links.map((link) => ({ ...link, value: 0 })) } }),
+  sankey('one link', { data: { nodes: flows.nodes.slice(0, 2), links: flows.links.slice(0, 1) } }),
+];
+
+const rings = {
+  name: 'all',
+  value: 100,
+  children: [
+    {
+      name: 'A',
+      value: 50,
+      fill: 'tomato',
+      children: [
+        { name: 'A1', value: 20 },
+        {
+          name: 'A2',
+          value: 25,
+          fill: 'gold',
+          stroke: 'black',
+          strokeWidth: 4,
+          children: [{ name: 'A2a', value: 10 }],
+        },
+      ],
+    },
+    { name: 'B', value: 30, children: [{ name: 'B1', value: 30 }] },
+    { name: 'C', value: 10 },
+  ],
+};
+const sunburst = (name: string, props: Record<string, unknown>, ...children: FixtureNode[]): Fixture => ({
+  name: `SunburstChart: ${name}`,
+  root: node('SunburstChart', { width: 400, height: 300, data: rings, ...props }, ...children),
+});
+
+const sunbursts: Fixture[] = [
+  sunburst('typical', {}),
+  sunburst('radii', { innerRadius: 20, outerRadius: 100, ringPadding: 8, padding: 1, cx: 150, cy: 120 }),
+  sunburst('half a circle', { startAngle: 180, endAngle: 0, cy: 250, outerRadius: 200 }),
+  sunburst('colours', { fill: 'navy', stroke: 'gold' }),
+  sunburst('text', { textOptions: { fontSize: 20, fill: 'red' } }),
+  sunburst('without labels', { label: false }),
+  sunburst('names as labels', { label: { dataKey: 'name', position: 'insideStart' } }),
+  sunburst('no children', { data: { name: 'all', value: 1 } }),
+];
+
 export const fixtures: Fixture[] = [
   ...shapes,
   ...charts,
@@ -1310,4 +1503,8 @@ export const fixtures: Fixture[] = [
   ...pies,
   ...radars,
   ...radialBars,
+  ...funnels,
+  ...treemaps,
+  ...sankeys,
+  ...sunbursts,
 ];

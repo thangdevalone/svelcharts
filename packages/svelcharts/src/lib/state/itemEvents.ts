@@ -45,12 +45,14 @@ export function bindItemEvents(
   tooltip: ItemTooltip | undefined,
   item: unknown,
   index: number,
+  /** What the tooltip calls this shape, when that is no number. */
+  name: number | string = index,
 ): Record<string, unknown> | undefined {
   if (!handlers && !tooltip) return undefined;
   const bound: Record<string, (event: Event) => void> = {};
   for (const name in handlers) bound[name] = (event) => handlers[name]!(item as never, index as never, event as never);
   if (tooltip) {
-    Object.assign(bound, { [ITEM_ID]: tooltip.id(), [ITEM_INDEX]: index });
+    Object.assign(bound, { [ITEM_ID]: tooltip.id(), [ITEM_INDEX]: name });
     const { onmouseenter, onmouseleave, onclick } = bound;
     bound.onmouseenter = (event) => {
       tooltip.enter(item as never, index);
