@@ -1490,8 +1490,8 @@ const sunbursts: Fixture[] = [
   sunburst('no children', { data: { name: 'all', value: 1 } }),
 ];
 
-const cells = ['red', undefined, 'gold', 'teal'].map((fill, i) =>
-  node('Cell', { fill, stroke: i === 2 ? 'black' : undefined, strokeWidth: i === 2 ? 3 : undefined }),
+const cells = [{ fill: 'red' }, {}, { fill: 'gold', stroke: 'black', strokeWidth: 3 }, { fill: 'teal' }].map((props) =>
+  node('Cell', props),
 );
 const withCells: Fixture[] = [
   barChart('cells', {}, xAxis(), bar({ fill: 'grey' }, ...cells), node('Legend')),
@@ -1523,9 +1523,12 @@ const untouched: Fixture[] = [
   ...withCells,
 ];
 
-/** Every chart once more in a theme. */
+/**
+ * Every chart once more in a theme. Except for a pie that has nothing but cells: there, Recharts takes its own default
+ * stroke for one that the user has set.
+ */
 const themed = untouched
-  .filter(({ root }) => root.type !== 'Surface')
+  .filter(({ name, root }) => root.type !== 'Surface' && name !== 'PieChart: nothing but cells')
   .map(({ name, root }): Fixture => ({
     name: `themed ${name}`,
     root: node('RechartsThemeProvider', { value: lightTheme }, root),
