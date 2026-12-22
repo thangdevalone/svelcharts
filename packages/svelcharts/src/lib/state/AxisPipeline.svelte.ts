@@ -1,7 +1,13 @@
 import { BROWSER } from 'esm-env';
 import { getTicks } from '../core/cartesian/getTicks.js';
 import type { CSSProperties } from '../core/platform.js';
-import type { AxisId, XAxisSettings, YAxisSettings, ZAxisSettings } from '../core/state/cartesianAxisSlice.js';
+import type {
+  AxisId,
+  BaseCartesianAxis,
+  XAxisSettings,
+  YAxisSettings,
+  ZAxisSettings,
+} from '../core/state/cartesianAxisSlice.js';
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
 import {
   combineAllAppliedValues,
@@ -61,7 +67,7 @@ export type AxisKind = CartesianAxisKind | 'zAxis';
 
 const implicitAxes = { xAxis: implicitXAxis, yAxis: implicitYAxis, zAxis: implicitZAxis as never };
 
-const sameEntries = (a: readonly unknown[] | undefined, b: readonly unknown[] | undefined) =>
+export const sameEntries = (a: readonly unknown[] | undefined, b: readonly unknown[] | undefined) =>
   a === b || (a != null && b != null && a.length === b.length && a.every((value, i) => Object.is(value, b[i])));
 
 /**
@@ -128,7 +134,11 @@ export class AxisPipeline {
 
   stackGroups = $derived.by(() =>
     combineStackGroups(
-      combineDisplayedStackedData(this.#stackedItems, this.#chart.chartData, this.#chart.tooltipAxis.settings),
+      combineDisplayedStackedData(
+        this.#stackedItems,
+        this.#chart.chartData,
+        this.#chart.tooltipAxis.settings as BaseCartesianAxis,
+      ),
       this.#stackedItems,
       this.#chart.props.stackOffset,
       this.#chart.props.reverseStackOrder,

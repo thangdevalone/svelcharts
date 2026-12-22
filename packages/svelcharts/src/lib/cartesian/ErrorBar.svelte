@@ -67,7 +67,7 @@
 
   const shapes = $derived.by(() => {
     const isX = direction === 'x';
-    const axis = isX ? chart.axis('xAxis', series.xAxisId) : chart.axis('yAxis', series.yAxisId);
+    const axis = isX ? chart.axis('xAxis', series.xAxisId ?? 0) : chart.axis('yAxis', series.yAxisId ?? 0);
     const { scale } = axis;
     if (!scale || (isX && axis.settings.type !== 'number')) return [];
     const offset = series.errorOffset?.() ?? 0;

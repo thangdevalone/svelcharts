@@ -5,11 +5,11 @@ import { combineInverseScaleFunction } from './core/state/selectors/combiners/co
 import { createCategoricalInverse } from './core/util/scale/createCategoricalInverse.js';
 import type { BandPosition } from './core/util/scale/RechartsScale.js';
 import type {
-  CartesianLayout,
   CartesianViewBoxRequired,
   CategoricalDomain,
   Coordinate,
   Margin,
+  LayoutType,
   NumberDomain,
   TickItem,
 } from './core/util/types.js';
@@ -112,7 +112,7 @@ export const useOffset = (): Reading<Margin> =>
 export const useMargin = (): Reading<Partial<Margin>> => read('useMargin', (chart) => chart.props.margin);
 export const useChartWidth = (): Reading<number> => read('useChartWidth', (chart) => chart.width);
 export const useChartHeight = (): Reading<number> => read('useChartHeight', (chart) => chart.height);
-export const useChartLayout = (): Reading<CartesianLayout> => read('useChartLayout', (chart) => chart.layout);
+export const useChartLayout = (): Reading<LayoutType> => read('useChartLayout', (chart) => chart.props.layout);
 
 export const useIsTooltipActive = (): Reading<boolean> => read('useIsTooltipActive', (chart) => chart.tooltip.isActive);
 /** Value of the active point on the category axis. */

@@ -1,12 +1,13 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/polar/Radar.tsx (the parts that need no React)
 
 import last from 'es-toolkit/compat/last';
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import type { AxisRange } from '../state/selectors/axisSelectors.js';
 import { getValueByDataKey } from '../util/ChartUtils.js';
-import { isNullish } from '../util/DataUtils.js';
+import { interpolate, isNullish } from '../util/DataUtils.js';
 import { polarToCartesian } from '../util/PolarUtils.js';
 import type { RechartsScale } from '../util/scale/RechartsScale.js';
-import type { DataKey } from '../util/types.js';
+import type { DataKey, PolarLayout } from '../util/types.js';
 
 /**
  * @public
@@ -111,3 +112,33 @@ export function computeRadarPoints({
 
   return { points, isRange, baseLinePoints };
 }
+
+export const defaultRadarAnimateItems: AnimationInterpolateFn<RadarPoint, PolarLayout> = (
+  items,
+  animationElapsedTime,
+) => {
+  if (items == null) return [];
+  if (animationElapsedTime === 1) {
+    return items.flatMap((item) => (item.status === 'removed' ? [] : [item.next]));
+  }
+  return items.flatMap((item) => {
+    if (item.status === 'removed') return [];
+    if (item.status === 'matched') {
+      return [
+        {
+          ...item.next,
+          x: interpolate(item.prev.x, item.next.x, animationElapsedTime),
+          y: interpolate(item.prev.y, item.next.y, animationElapsedTime),
+        },
+      ];
+    }
+    // added: animate from center
+    return [
+      {
+        ...item.next,
+        x: interpolate(item.next.cx, item.next.x, animationElapsedTime),
+        y: interpolate(item.next.cy, item.next.y, animationElapsedTime),
+      },
+    ];
+  });
+};

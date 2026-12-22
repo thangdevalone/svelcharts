@@ -1,59 +1,7 @@
 <!--
   Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/CartesianChart.tsx, CategoricalChart.tsx,
-  RechartsWrapper.tsx and src/container/RootSurface.tsx. Not public: LineChart and its siblings are.
+  RechartsWrapper.tsx and src/container/RootSurface.tsx. Not public: LineChart, PieChart and their siblings are.
 -->
-<script lang="ts" module>
-  import type { Snippet } from 'svelte';
-  import type { CartesianLayout, Margin, Percent, StackOffsetType } from '../core/util/types.js';
-  import type { BaseValue } from '../core/cartesian/Area.js';
-  import type { StyleObject } from '../core/util/style.js';
-  import type { SyncMethod } from '../core/synchronisation/types.js';
-  import type { SyncId } from '../state/sync.js';
-  import type { ChartEventProps } from '../state/events.js';
-  import type { SvgProps } from '../types.js';
-
-  export interface CartesianChartProps
-    extends
-      ChartEventProps,
-      Omit<SvgProps<SVGSVGElement>, keyof ChartEventProps | 'width' | 'height' | 'style' | 'title'> {
-    /** One object per data point. */
-    data?: ReadonlyArray<unknown>;
-    /** Pixels, or a percentage of the parent. Not needed inside a ResponsiveContainer. */
-    width?: number | Percent;
-    height?: number | Percent;
-    /** Fills the parent and follows its size. */
-    responsive?: boolean;
-    /** `'vertical'` swaps the axes: categories run down the side. */
-    layout?: CartesianLayout;
-    margin?: Partial<Margin>;
-    /** Space between the bars of neighbouring categories, in pixels or as a percentage of a category. */
-    barCategoryGap?: number | string;
-    /** Space between bars of the same category. */
-    barGap?: number | string;
-    /** Thickness of all bars that do not set their own. */
-    barSize?: number | string;
-    maxBarSize?: number;
-    /** Where the filling of areas ends, unless they set their own. */
-    baseValue?: BaseValue;
-    /** How to stack: `'expand'` fills the height with shares, `'sign'` stacks negative values downwards. */
-    stackOffset?: StackOffsetType;
-    reverseStackOrder?: boolean;
-    /** Charts with the same id show their tooltip, and move their brush, together. */
-    syncId?: SyncId;
-    /** How to find the same point in the other chart: by position, by the value on the axis, or by a function. */
-    syncMethod?: SyncMethod;
-    /** Arrow keys move the tooltip, and screen readers are told about it. On by default. */
-    accessibilityLayer?: boolean;
-    /** Accessible name. */
-    title?: string;
-    desc?: string;
-    /** Style of the element around the svg. */
-    style?: StyleObject;
-    svgRef?: SVGSVGElement | null;
-    children?: Snippet;
-  }
-</script>
-
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { getPanorama, setPanorama } from '../cartesian/panorama.js';
@@ -63,9 +11,16 @@
   import { isPositiveNumber } from '../core/util/isWellBehavedNumber.js';
   import { toStyleString } from '../core/util/style.js';
   import { clearTextMeasurers } from '../core/util/textMeasurer.js';
-  import type { Size } from '../core/util/types.js';
+  import type { LayoutType, Size } from '../core/util/types.js';
+  import type { CartesianChartProps, ChartProps } from './chartProps.js';
   import Bridge from '../state/Bridge.svelte';
-  import { ChartState, setChart, type ChartOptions } from '../state/ChartState.svelte.js';
+  import {
+    ChartState,
+    setChart,
+    type ChartOptions,
+    type ChartStateOptions,
+    type ResolvedChartProps,
+  } from '../state/ChartState.svelte.js';
   import { collect } from '../state/collect.js';
   import { watchDocumentOrder } from '../state/documentOrder.js';
   import { watchElementSize } from '../state/elementSize.js';
@@ -74,8 +29,21 @@
   import { markCollecting, setRegistry } from '../state/register.svelte.js';
   import { joinGroup, sendTooltip } from '../state/sync.js';
 
+  interface Props extends ChartProps, Pick<CartesianChartProps, 'baseValue'> {
+    options: ChartOptions;
+    layout?: LayoutType;
+    /** Charts with other axes than x and y have a state of their own. */
+    createState?: (
+      uid: string,
+      options: ChartOptions,
+      props: () => ResolvedChartProps,
+      more: ChartStateOptions,
+    ) => ChartState;
+  }
+
   let {
     options,
+    createState = (...args) => new ChartState(...args),
     data,
     width: widthProp,
     height: heightProp,
@@ -112,7 +80,7 @@
     ontouchmove,
     ontouchend,
     ...others
-  }: CartesianChartProps & { options: ChartOptions } = $props();
+  }: Props = $props();
 
   const nothing = {
     active: false,
@@ -147,7 +115,7 @@
   );
 
   // svelte-ignore state_referenced_locally
-  const chart = new ChartState(
+  const chart = createState(
     uid,
     options,
     () => ({

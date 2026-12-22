@@ -1,19 +1,31 @@
 import sortBy from 'es-toolkit/compat/sortBy';
-import { createContext } from 'svelte';
+import { createContext, type Component } from 'svelte';
 import type { BaseValue } from '../core/cartesian/Area.js';
 import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
 import type { ReferenceSettings } from '../cartesian/reference.js';
+import type { CursorShapeProps } from '../component/Tooltip.svelte';
 import { legendDefaults } from '../component/legendDefaults.js';
-import type { AxisId, XAxisSettings, YAxisSettings } from '../core/state/cartesianAxisSlice.js';
+import type { AxisId, BaseCartesianAxis, XAxisSettings, YAxisSettings } from '../core/state/cartesianAxisSlice.js';
+import type { BaseAxisWithScale } from '../core/state/selectors/axisSelectors.js';
 import type { ChartData, ChartDataState } from '../core/state/chartDataSlice.js';
 import type { ErrorBarsSettings, ErrorBarsState } from '../core/state/errorBarSlice.js';
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
+import type { TooltipPayloadSearcher } from '../core/state/tooltipSlice.js';
+import type LabelText from '../component/LabelText.svelte';
 import type { LegendSettings } from '../core/state/legendSlice.js';
 import { combineChartOffsetInternal } from '../core/state/selectors/combiners/cartesianLayout.js';
 import type { SyncMethod } from '../core/synchronisation/types.js';
 import type { CSSProperties } from '../core/platform.js';
 import { getBandSizeOfAxis, isCategoricalAxis } from '../core/util/ChartUtils.js';
-import type { CartesianLayout, Margin, Size, StackOffsetType, TooltipEventType } from '../core/util/types.js';
+import type {
+  CartesianLayout,
+  LayoutType,
+  Margin,
+  PolarViewBoxRequired,
+  Size,
+  StackOffsetType,
+  TooltipEventType,
+} from '../core/util/types.js';
 import { AxisPipeline, axisKey, type AxisKind } from './AxisPipeline.svelte.js';
 import { own, stable } from './reactivity.svelte.js';
 import { getRegistry } from './register.svelte.js';
@@ -26,7 +38,7 @@ export interface ResolvedChartProps {
   data: ChartData | undefined;
   width: number;
   height: number;
-  layout: CartesianLayout;
+  layout: LayoutType;
   margin: Partial<Margin>;
   barCategoryGap: number | string;
   barGap: number | string;
@@ -59,7 +71,23 @@ export interface ChartOptions {
   chartName: string;
   defaultTooltipEventType: TooltipEventType;
   validateTooltipEventTypes: ReadonlyArray<TooltipEventType>;
+  /** Finds the entry that belongs to a tooltip index. By default the index is the position in the data. */
+  tooltipPayloadSearcher?: TooltipPayloadSearcher;
+  // Parts that only some kinds of charts need. They come from the chart, so that the others do not bundle them.
+  cursor?: Component<CursorShapeProps>;
+  /** Draws labels in places that LabelText does not know. */
+  labelText?: typeof LabelText;
 }
+
+/** What the tooltip has to know about the axis it moves along, whether that is straight or round. */
+export type TooltipAxis = Pick<
+  AxisPipeline,
+  'displayedData' | 'domain' | 'rangeWithReverse' | 'tooltipTicks' | 'itemTicks'
+> & {
+  kind: 'xAxis' | 'yAxis' | 'angleAxis' | 'radiusAxis';
+  settings: Pick<BaseCartesianAxis, 'dataKey'>;
+  withScale: BaseAxisWithScale | undefined;
+};
 
 const [getChartOrThrow, setChart] = createContext<ChartState>();
 export { setChart };
@@ -116,7 +144,7 @@ export class ChartState extends Registry {
   axisMeasured = $state.raw<ReadonlyMap<string, number>>(new Map());
 
   #props: () => ResolvedChartProps;
-  #axes = new Map<string, AxisPipeline>();
+  #axes = new Map<string, unknown>();
   #stops: (() => void)[] = [];
 
   constructor(uid: string, options: ChartOptions, props: () => ResolvedChartProps, more: ChartStateOptions = {}) {
@@ -138,8 +166,12 @@ export class ChartState extends Registry {
   get chartName() {
     return this.options.chartName;
   }
+  /** Series with an x and a y ask for this. Polar series ask PolarChartState for its `polarLayout`. */
   get layout() {
-    return this.props.layout;
+    return this.props.layout as CartesianLayout;
+  }
+  get polarViewBox(): PolarViewBoxRequired | undefined {
+    return undefined;
   }
   get width() {
     return this.props.width;
@@ -258,10 +290,14 @@ export class ChartState extends Registry {
   });
 
   axis(kind: AxisKind, id: AxisId): AxisPipeline {
+    return this.ownPipeline(kind, id, () => new AxisPipeline(this, kind, id));
+  }
+
+  protected ownPipeline<T>(kind: string, id: AxisId, create: () => T): T {
     const key = axisKey(kind, id);
-    let pipeline = this.#axes.get(key);
+    let pipeline = this.#axes.get(key) as T | undefined;
     if (!pipeline) {
-      const [created, stop] = own(() => new AxisPipeline(this, kind, id));
+      const [created, stop] = own(create);
       this.#axes.set(key, (pipeline = created));
       this.#stops.push(stop);
     }
@@ -269,7 +305,7 @@ export class ChartState extends Registry {
   }
 
   /** The axis along which the tooltip moves. */
-  get tooltipAxis(): AxisPipeline {
+  get tooltipAxis(): TooltipAxis {
     return this.axis(this.layout === 'horizontal' ? 'xAxis' : 'yAxis', this.tooltip.settings.axisId);
   }
 

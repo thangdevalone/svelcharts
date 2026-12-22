@@ -1,31 +1,31 @@
 import { getContext, setContext } from 'svelte';
 import type { AxisId } from '../core/state/cartesianAxisSlice.js';
 import type { ErrorBarDirection } from '../core/cartesian/ErrorBar.js';
-import type { CartesianViewBoxRequired, TrapezoidViewBox } from '../core/util/types.js';
+import type { CartesianViewBoxRequired, PolarViewBoxRequired, TrapezoidViewBox } from '../core/util/types.js';
 import type { ItemClipArea } from '../state/clip.js';
 
 const BOX = Symbol('svelcharts.labelBox');
 const SERIES = Symbol('svelcharts.series');
 
-export const toTrapezoid = ({ x, y, width, height }: CartesianViewBoxRequired): TrapezoidViewBox => ({
-  x,
-  y,
-  width,
-  height,
-  upperWidth: width,
-  lowerWidth: width,
+/** Place and size of what a label belongs to: a rectangle, a trapezoid of a funnel, or a sector of a round chart. */
+export type LabelViewBox = CartesianViewBoxRequired | TrapezoidViewBox | PolarViewBoxRequired;
+
+export const toTrapezoid = (box: CartesianViewBoxRequired | TrapezoidViewBox): TrapezoidViewBox => ({
+  upperWidth: box.width,
+  lowerWidth: box.width,
+  ...box,
 });
 
 /** Tells the labels inside of a component what they belong to. Without a box they are not drawn. */
-export const setLabelBox = (box: () => CartesianViewBoxRequired | undefined) => setContext(BOX, box);
+export const setLabelBox = (box: () => LabelViewBox | undefined) => setContext(BOX, box);
 /** `undefined` when nothing but the chart is around the label. */
-export const getLabelBox = () => getContext<(() => CartesianViewBoxRequired | undefined) | undefined>(BOX);
+export const getLabelBox = () => getContext<(() => LabelViewBox | undefined) | undefined>(BOX);
 
 /** One label of a LabelList. */
 export interface LabelEntry {
   value: unknown;
   payload: unknown;
-  viewBox: CartesianViewBoxRequired;
+  viewBox: LabelViewBox;
   parentViewBox?: CartesianViewBoxRequired;
   fill?: string;
   index: number;
@@ -42,8 +42,9 @@ export interface ErrorPoint {
 export interface SeriesContext {
   readonly name: string;
   readonly id: string;
-  readonly xAxisId: AxisId;
-  readonly yAxisId: AxisId;
+  /** Absent in round charts. */
+  readonly xAxisId?: AxisId;
+  readonly yAxisId?: AxisId;
   /** `undefined` while the shapes move: labels appear when they have arrived. */
   labels: () => readonly LabelEntry[] | undefined;
   clip: () => { area: ItemClipArea; path: string } | undefined;

@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  import type { CartesianChartProps } from './CartesianChart.svelte';
+  import type { CartesianChartProps } from './chartProps.js';
 
   export type ScatterChartProps = CartesianChartProps;
 </script>
 
 <script lang="ts">
-  import CartesianChart from './CartesianChart.svelte';
+  import ChartRoot from './ChartRoot.svelte';
 
   let { svgRef = $bindable(null), ...props }: ScatterChartProps = $props();
 
@@ -16,4 +16,4 @@
   } as const;
 </script>
 
-<CartesianChart {...props} {options} bind:svgRef />
+<ChartRoot {...props} {options} bind:svgRef />

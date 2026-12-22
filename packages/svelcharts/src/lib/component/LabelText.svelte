@@ -1,21 +1,26 @@
 <!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/component/Label.tsx. Not public: Label and LabelList use it. -->
 <svelte:options namespace="svg" />
 
+<script lang="ts" module>
+  import type { LabelProps } from './Label.svelte';
+  import type { LabelViewBox } from './labelContext.js';
+
+  export interface LabelTextProps extends Omit<LabelProps, 'zIndex' | 'viewBox'> {
+    viewBox: LabelViewBox | undefined;
+    index?: number;
+  }
+</script>
+
 <script lang="ts">
   import { getCartesianPosition } from '../core/cartesian/getCartesianPosition.js';
   import { isValidTextAnchor } from '../core/component/Text.js';
   import { isNullish } from '../core/util/DataUtils.js';
   import type { CartesianViewBoxRequired } from '../core/util/types.js';
-  import type { LabelProps } from './Label.svelte';
   import { toTrapezoid } from './labelContext.js';
   import Text from './Text.svelte';
 
-  interface Props extends Omit<LabelProps, 'zIndex' | 'viewBox'> {
-    viewBox: CartesianViewBoxRequired | undefined;
-    index?: number;
-  }
   let {
-    viewBox,
+    viewBox: anyViewBox,
     parentViewBox,
     position = 'middle',
     offset = 5,
@@ -27,7 +32,10 @@
     ref = $bindable(null),
     class: className,
     ...others
-  }: Props = $props();
+  }: LabelTextProps = $props();
+
+  /** For labels of sectors, the charts that have some bring PolarLabelText. */
+  const viewBox = $derived(anyViewBox && 'width' in anyViewBox ? (anyViewBox as CartesianViewBoxRequired) : undefined);
 
   const place = $derived(
     viewBox && getCartesianPosition({ viewBox: toTrapezoid(viewBox), position, offset, parentViewBox, clamp: true }),

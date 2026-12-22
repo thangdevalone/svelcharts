@@ -44,7 +44,7 @@ const defaultSettings: TooltipSettings = {
 /** One shape of a series: a bar or a point. */
 export interface ItemTarget {
   id: string;
-  index: number;
+  index: number | string;
   dataKey: DataKey<any> | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
   coordinate: Coordinate | undefined;
 }
@@ -105,7 +105,9 @@ export class TooltipState {
     const { tooltipTicks, displayedData } = this.#chart.tooltipAxis;
     // Single shapes: the keys go through the first series.
     if (this.eventType === 'item') {
-      return ((this.#configurations[0]?.dataDefinedOnItem as readonly unknown[] | undefined) ?? displayedData).length;
+      return (
+        ((this.#configurations[0]?.dataDefinedOnItem as readonly unknown[] | undefined) ?? displayedData).length ?? 0
+      );
     }
     return tooltipTicks?.length || displayedData.length;
   }
@@ -143,7 +145,7 @@ export class TooltipState {
         this.#chart.chartData,
         this.#chart.tooltipAxis.settings.dataKey,
         this.label,
-        arrayTooltipSearcher,
+        this.#chart.options.tooltipPayloadSearcher ?? arrayTooltipSearcher,
         this.eventType,
       ) ?? [],
   );
@@ -170,7 +172,7 @@ export class TooltipState {
       tooltipAxis.tooltipTicks,
       index,
       this.#activeConfigurations,
-      undefined,
+      this.#chart.polarViewBox,
     ) as Coordinate | undefined;
   }
 
@@ -182,7 +184,7 @@ export class TooltipState {
     return combineActiveProps(
       pointer,
       layout,
-      undefined,
+      this.#chart.polarViewBox,
       tooltipAxis.kind,
       tooltipAxis.rangeWithReverse,
       tooltipAxis.tooltipTicks,

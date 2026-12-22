@@ -20,6 +20,7 @@
   import type { ChartState } from '../state/ChartState.svelte.js';
   import { useView } from '../state/register.svelte.js';
   import type { AxisTickContentProps, CartesianAxisProps } from './axisTypes.js';
+  import { bindTickEvents } from './tickEvents.js';
 
   interface Props extends CartesianAxisProps {
     chart: ChartState;
@@ -150,17 +151,6 @@
     return option as Record<string, unknown>;
   }
   const classOf = (option: unknown) => (option as { class?: string } | undefined)?.class;
-
-  /** Handlers on the axis receive the tick, its index and the event, in the order that Recharts uses. */
-  function tickEvents(entry: unknown, index: number) {
-    const handlers: Record<string, unknown> = {};
-    for (const [name, handler] of Object.entries(others)) {
-      if (name.startsWith('on') && typeof handler === 'function') {
-        handlers[name] = (event: Event) => (handler as (...args: unknown[]) => void)(entry, index, event);
-      }
-    }
-    return handlers;
-  }
 </script>
 
 {#if labelProps}<Label {...labelProps} bind:ref={labelElement} />{/if}
@@ -202,7 +192,7 @@
       style={toStyleString(style)}
     >
       {#each ticks as { entry, tick: { x, y } }, i (i)}
-        <g class="recharts-layer recharts-cartesian-axis-tick-label" {...tickEvents(entry, i)}>
+        <g class="recharts-layer recharts-cartesian-axis-tick-label" {...bindTickEvents(others, entry, i)}>
           {#if tickSnippet}
             {@render tickSnippet({
               ...textProps,

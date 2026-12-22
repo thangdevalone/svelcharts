@@ -805,6 +805,497 @@ const brushes: Fixture[] = [
   ),
 ];
 
+const slices = [
+  { name: 'Group A', value: 400, other: 240 },
+  { name: 'Group B', value: 300, other: 456, fill: 'gold' },
+  { name: 'Group C', value: 300, other: 139 },
+  { name: 'Group D', value: 20, other: 980, fill: 'teal', stroke: 'black' },
+];
+const oddSlices = [
+  { name: 'zero', value: 0 },
+  { name: 'text', value: 'many' },
+  { name: 'some', value: 30 },
+  { name: 'null', value: null },
+  { name: 'missing' },
+  { name: 'more', value: 50 },
+];
+const pie = (props?: Record<string, unknown>, ...children: FixtureNode[]) =>
+  node('Pie', { dataKey: 'value', ...still, ...props }, ...children);
+const pieChart = (name: string, props: Record<string, unknown>, ...children: FixtureNode[]): Fixture => ({
+  name: `PieChart: ${name}`,
+  root: node('PieChart', { width: 500, height: 300, ...props }, ...children),
+});
+const own = { data: slices };
+const sectorLabelPositions = [
+  'outside',
+  'inside',
+  'insideStart',
+  'insideEnd',
+  'end',
+  'center',
+  'centerTop',
+  'centerBottom',
+];
+
+const pies: Fixture[] = [
+  pieChart('data on the pie', {}, pie(own)),
+  pieChart('data on the chart', own, pie()),
+  pieChart('defaults of dataKey and nameKey', own, node('Pie', still), node('Legend')),
+  pieChart('donut', {}, pie({ ...own, innerRadius: 60, outerRadius: 90, fill: 'tomato' })),
+  pieChart('percentages', {}, pie({ ...own, innerRadius: '40%', outerRadius: '70%', cx: '30%', cy: '60%' })),
+  pieChart('gaps', {}, pie({ ...own, innerRadius: 60, paddingAngle: 5 })),
+  pieChart('round corners', {}, pie({ ...own, innerRadius: 60, cornerRadius: 10, paddingAngle: 2 })),
+  pieChart('round corners as a percentage', {}, pie({ ...own, innerRadius: 60, cornerRadius: '40%' })),
+  pieChart('round corners without a hole', {}, pie({ ...own, cornerRadius: 12 })),
+  pieChart('half circle', {}, pie({ ...own, startAngle: 180, endAngle: 0, innerRadius: 50, paddingAngle: 3 })),
+  pieChart('clockwise', {}, pie({ ...own, startAngle: 90, endAngle: -270 })),
+  pieChart('part of a circle', {}, pie({ ...own, startAngle: 30, endAngle: 200, cy: '80%' })),
+  pieChart('smallest angle', {}, pie({ ...own, minAngle: 20 })),
+  pieChart('largest radius', {}, pie({ ...own, maxRadius: 60 })),
+  pieChart(
+    'every sector with its own radius',
+    {},
+    pie({ ...own, innerRadius: 20, outerRadius: (entry: { value: number }) => 40 + entry.value / 5 }),
+  ),
+  pieChart(
+    'two rings',
+    {},
+    pie({ ...own, outerRadius: 50 }),
+    pie({ ...own, dataKey: 'other', innerRadius: 60, outerRadius: 80, fill: 'navy' }),
+  ),
+  pieChart('one entry', {}, pie({ data: slices.slice(0, 1), innerRadius: 30, cornerRadius: 5, paddingAngle: 4 })),
+  pieChart('odd values', {}, pie({ data: oddSlices, paddingAngle: 4, minAngle: 5 })),
+  pieChart('nothing but zeros', {}, pie({ data: [{ name: 'a', value: 0 }] })),
+  pieChart('no data', {}, pie({ data: [] })),
+  pieChart('hidden', {}, pie({ ...own, hide: true })),
+  pieChart('margins and a legend', { margin: { left: 100, top: 20 } }, node('Legend'), pie(own)),
+  pieChart(
+    'legend at the side',
+    {},
+    node('Legend', { layout: 'vertical', align: 'right', verticalAlign: 'middle' }),
+    pie(own),
+  ),
+  pieChart(
+    'strokes',
+    {},
+    pie({ ...own, stroke: 'none' }),
+    pie({ ...own, outerRadius: 30, stroke: 'red', strokeWidth: 3, fillOpacity: 0.5 }),
+  ),
+  pieChart('labels', {}, pie({ ...own, label: true, outerRadius: 80 })),
+  pieChart('labels without lines', {}, pie({ ...own, label: true, labelLine: false, outerRadius: 80 })),
+  pieChart(
+    'styled labels',
+    {},
+    pie({
+      ...own,
+      outerRadius: 80,
+      label: { fill: 'red', fontSize: 20, offsetRadius: 35 },
+      labelLine: { stroke: 'blue', strokeWidth: 2, strokeDasharray: '2 2' },
+    }),
+  ),
+  pieChart('labels of odd values', {}, pie({ data: oddSlices, label: true, outerRadius: 80 })),
+  ...sectorLabelPositions.flatMap((position) => [
+    pieChart(`label list ${position}`, {}, pie({ ...own, innerRadius: 40 }, node('LabelList', { position }))),
+    pieChart(
+      `label ${position}`,
+      {},
+      pie({ ...own, innerRadius: 40 }, node('Label', { value: 'Total', position, offset: 9 })),
+    ),
+    // Recharts ignores the zIndex of labels along the arc, so nothing may be in front of this one.
+    pieChart(`chart label ${position}`, {}, node('Label', { value: 'Chart', position })),
+  ]),
+  pieChart(
+    'label list of names',
+    {},
+    pie(own, node('LabelList', { dataKey: 'name', position: 'insideStart', fill: 'white', stroke: 'none' })),
+  ),
+  pieChart('label with a position', {}, pie({ ...own, label: { position: 'inside', fill: 'white' } })),
+  pieChart(
+    'clockwise labels along the arc',
+    {},
+    pie(
+      { ...own, startAngle: 90, endAngle: -270, innerRadius: 40 },
+      node('LabelList', { position: 'insideStart' }),
+      node('LabelList', { position: 'insideEnd', dataKey: 'name' }),
+    ),
+  ),
+  pieChart(
+    'active sector',
+    {},
+    pie({ ...own, activeShape: { fill: 'red', outerRadius: 130 } }),
+    node('Tooltip', { defaultIndex: 1 }),
+  ),
+  pieChart(
+    'active sector of two pies',
+    {},
+    pie({ ...own, outerRadius: 40, activeShape: { fill: 'red' } }),
+    pie({ ...own, innerRadius: 60, activeShape: { fill: 'red' } }),
+    node('Tooltip', { defaultIndex: 2 }),
+  ),
+];
+
+const slice = { cx: 150, cy: 100, innerRadius: 40, outerRadius: 90, startAngle: 20, endAngle: 130, fill: 'tomato' };
+const roundShapes: Fixture[] = [
+  ...Object.entries({
+    plain: {},
+    clockwise: { startAngle: 130, endAngle: 20 },
+    'without a hole': { innerRadius: 0 },
+    'full circle': { startAngle: 0, endAngle: 360, cornerRadius: 5 },
+    'more than a circle': { startAngle: 0, endAngle: 500 },
+    'large angle': { endAngle: 300, cornerRadius: 8 },
+    'round corners': { cornerRadius: 12 },
+    'round corners as a percentage': { cornerRadius: '20%' },
+    'corners larger than the ring': { cornerRadius: 80 },
+    'narrow with round corners': { cornerRadius: 12, endAngle: 26 },
+    'narrow with forced corners': { cornerRadius: 12, endAngle: 26, forceCornerRadius: true },
+    'external corners': { cornerRadius: 8, cornerIsExternal: true },
+    'external corners without a hole': { cornerRadius: 8, cornerIsExternal: true, innerRadius: 0 },
+    'without an angle': { endAngle: 20 },
+    'inside out': { innerRadius: 95 },
+  }).map(([name, props]) => ({ name: `Sector: ${name}`, root: surface(node('Sector', { ...slice, ...props })) })),
+  ...[true, false].flatMap((connectNulls) =>
+    [false, true].map((isRange) => ({
+      name: `Polygon${isRange ? ' with a base line' : ''}, ${connectNulls ? 'connected' : 'with gaps'}`,
+      root: surface(
+        node('Polygon', {
+          points: [
+            { x: 10, y: 10 },
+            { x: 100, y: 20 },
+            { x: null, y: 30 },
+            { x: 90, y: 90 },
+            { x: 20, y: 80 },
+          ],
+          baseLinePoints: isRange
+            ? [
+                { x: 30, y: 30 },
+                { x: 80, y: 30 },
+                { x: 70, y: 70 },
+              ]
+            : undefined,
+          connectNulls,
+          fill: 'gold',
+          stroke: 'black',
+        }),
+      ),
+    })),
+  ),
+  {
+    name: 'Polygon without gaps',
+    root: surface(
+      node('Polygon', {
+        points: [
+          { x: 10, y: 10 },
+          { x: 100, y: 20 },
+          { x: 90, y: 90 },
+        ],
+        fill: 'gold',
+      }),
+      node('Polygon', { points: [] }),
+    ),
+  },
+];
+
+const subjects = [
+  { subject: 'Math', a: 120, b: 110, range: [20, 80] },
+  { subject: 'Chinese', a: 98, b: 130, range: [50, 90] },
+  { subject: 'English', a: 86, b: 130, range: [10, 60] },
+  { subject: 'Geography', a: 99, b: 100, range: [30, 120] },
+  { subject: 'Physics', a: 85, b: 90, range: [0, 50] },
+  { subject: 'History', a: 65, b: 85, range: [40, 70] },
+];
+const radar = (props?: Record<string, unknown>, ...children: FixtureNode[]) =>
+  node('Radar', { dataKey: 'a', fill: '#8884d8', fillOpacity: 0.6, stroke: 'navy', ...still, ...props }, ...children);
+const angleAxis = (props?: Record<string, unknown>) => node('PolarAngleAxis', { dataKey: 'subject', ...props });
+const radiusAxis = (props?: Record<string, unknown>, ...children: FixtureNode[]) =>
+  node('PolarRadiusAxis', props, ...children);
+const radarChart = (name: string, props: Record<string, unknown>, ...children: FixtureNode[]): Fixture => ({
+  name: `RadarChart: ${name}`,
+  root: node('RadarChart', { width: 500, height: 300, data: subjects, ...props }, ...children),
+});
+
+const radars: Fixture[] = [
+  radarChart('typical', {}, node('PolarGrid'), angleAxis(), radiusAxis(), radar()),
+  radarChart('nothing but a radar', {}, radar()),
+  radarChart('grid without axes', {}, node('PolarGrid'), radar()),
+  radarChart(
+    'two radars and a legend',
+    {},
+    node('PolarGrid'),
+    angleAxis(),
+    radar(),
+    radar({ dataKey: 'b', stroke: 'red', fill: 'none', name: 'B' }),
+    node('Legend'),
+  ),
+  radarChart(
+    'round grid',
+    {},
+    node('PolarGrid', { gridType: 'circle', fill: '#eee', fillOpacity: 0.3 }),
+    angleAxis({ axisLineType: 'circle', stroke: 'red' }),
+    radar(),
+  ),
+  radarChart(
+    'filled polygon grid',
+    {},
+    node('PolarGrid', { fill: '#eee', stroke: 'green', strokeDasharray: '3 3', radialLines: false }),
+    radar(),
+  ),
+  radarChart(
+    'own grid lines',
+    {},
+    node('PolarGrid', { polarAngles: [0, 45, 200], polarRadius: [20, '50%', 90] }),
+    radar(),
+  ),
+  radarChart(
+    'radius axis at an angle',
+    {},
+    node('PolarGrid'),
+    angleAxis(),
+    radiusAxis({ angle: 30, domain: [0, 150], tickCount: 4, stroke: 'red' }),
+    radar(),
+  ),
+  ...['left', 'middle'].map((orientation) =>
+    radarChart(
+      `radius axis with labels ${orientation}`,
+      {},
+      radiusAxis({
+        angle: 90,
+        orientation,
+        tick: { fill: 'teal', fontSize: 9 },
+        axisLine: { stroke: 'red', strokeWidth: 2 },
+      }),
+      radar(),
+    ),
+  ),
+  radarChart(
+    'radius axis without labels or line',
+    {},
+    radiusAxis({ tick: false }),
+    radiusAxis({ radiusAxisId: 'b', axisLine: false }),
+    radar(),
+  ),
+  radarChart(
+    'radius axis with a label',
+    {},
+    radiusAxis({ angle: 60, label: 'Points' }, node('Label', { value: 'outside', position: 'outside' })),
+    radar(),
+  ),
+  radarChart('reversed radius axis', {}, node('PolarGrid'), radiusAxis({ reversed: true }), radar()),
+  radarChart('reversed angle axis', {}, node('PolarGrid'), angleAxis({ reversed: true }), radar()),
+  radarChart(
+    'labels inside',
+    {},
+    angleAxis({ orientation: 'inner', tickSize: 15, stroke: 'navy', tickLine: { stroke: 'red' } }),
+    radar(),
+  ),
+  radarChart(
+    'styled angle axis',
+    {},
+    angleAxis({
+      tick: { fill: 'red', fontSize: 9 },
+      tickLine: false,
+      axisLine: { stroke: 'blue', strokeWidth: 3 },
+      tickFormatter: (value: string) => value.slice(0, 3),
+    }),
+    radar(),
+  ),
+  radarChart(
+    'angle axis without labels and line',
+    {},
+    angleAxis({ tick: false, axisLine: false, stroke: 'red' }),
+    radar(),
+  ),
+  radarChart(
+    'center and radii',
+    { cx: '30%', cy: 120, innerRadius: 20, outerRadius: 90 },
+    node('PolarGrid'),
+    angleAxis(),
+    radiusAxis(),
+    radar(),
+  ),
+  radarChart('other angles', { startAngle: 0, endAngle: 360 }, node('PolarGrid'), angleAxis(), radar()),
+  radarChart('half a circle', { startAngle: 180, endAngle: 0 }, node('PolarGrid'), angleAxis(), radiusAxis(), radar()),
+  radarChart('dots', {}, radar({ dot: true }), radar({ dataKey: 'b', dot: { r: 6, fill: 'red', fillOpacity: 0.4 } })),
+  radarChart('dots as symbols', {}, radar({ dot: 'star' }), node('Legend')),
+  radarChart(
+    'labels at the points',
+    {},
+    radar({ label: true }),
+    radar({ dataKey: 'b' }, node('LabelList', { dataKey: 'subject', position: 'top' })),
+  ),
+  radarChart('ranges', {}, node('PolarGrid'), radiusAxis(), radar({ dataKey: 'range' })),
+  radarChart('ranges without a stroke', {}, radar({ dataKey: 'range', stroke: 'none' })),
+  radarChart(
+    'gaps',
+    { data: [...subjects.slice(0, 3), { subject: 'Gap' }, ...subjects.slice(3)] },
+    node('PolarGrid'),
+    angleAxis(),
+    radar({ dot: true }),
+  ),
+  radarChart('gaps connected', { data: [{ subject: 'Gap', a: null }, ...subjects] }, radar({ connectNulls: true })),
+  radarChart(
+    'negative values',
+    { data: subjects.map((entry, i) => ({ ...entry, a: entry.a - i * 40 })) },
+    node('PolarGrid'),
+    radiusAxis(),
+    radar(),
+  ),
+  radarChart('one point', { data: subjects.slice(0, 1) }, node('PolarGrid'), angleAxis(), radar({ dot: true })),
+  radarChart('no data', { data: [] }, node('PolarGrid'), angleAxis(), radiusAxis(), radar()),
+  radarChart(
+    'hidden',
+    {},
+    node('PolarGrid'),
+    radiusAxis(),
+    radar({ hide: true }),
+    radar({ dataKey: 'b' }),
+    node('Legend'),
+  ),
+  radarChart(
+    'numeric angle axis',
+    { data: subjects.map((entry, i) => ({ ...entry, at: i * 10 })) },
+    node('PolarGrid'),
+    angleAxis({ dataKey: 'at', type: 'number', domain: [0, 60] }),
+    radar(),
+  ),
+  radarChart('own ticks', {}, node('PolarGrid'), radiusAxis({ ticks: [0, 30, 100], domain: [0, 100] }), radar()),
+  radarChart('dataKey of the axis', {}, radiusAxis({ dataKey: 'b' }), radar({ dataKey: undefined })),
+  radarChart(
+    'several axes',
+    {},
+    node('PolarGrid', { radiusAxisId: 'b' }),
+    radiusAxis(),
+    radiusAxis({ radiusAxisId: 'b', angle: 90, domain: [0, 200] }),
+    radar(),
+    radar({ dataKey: 'b', radiusAxisId: 'b' }),
+  ),
+  radarChart('tooltip', {}, node('PolarGrid'), angleAxis(), radar({ dot: true }), node('Tooltip', { defaultIndex: 2 })),
+  radarChart(
+    'styled cursor',
+    {},
+    radar(),
+    node('Tooltip', { defaultIndex: 1, cursor: { stroke: 'red', strokeWidth: 3 } }),
+  ),
+  radarChart(
+    'radial layout',
+    { layout: 'radial' },
+    node('PolarGrid'),
+    angleAxis({ dataKey: undefined }),
+    radiusAxis({ dataKey: 'subject' }),
+    radar(),
+  ),
+];
+
+const radialBar = (props?: Record<string, unknown>, ...children: FixtureNode[]) =>
+  node('RadialBar', { dataKey: 'a', fill: 'teal', ...still, ...props }, ...children);
+const radialBarChart = (name: string, props: Record<string, unknown>, ...children: FixtureNode[]): Fixture => ({
+  name: `RadialBarChart: ${name}`,
+  root: node('RadialBarChart', { width: 500, height: 300, data: subjects, ...props }, ...children),
+});
+const named = subjects.map((entry, i) => ({ ...entry, name: entry.subject, fill: ['red', 'gold', undefined][i % 3] }));
+
+const radialBars: Fixture[] = [
+  radialBarChart('nothing but bars', {}, radialBar()),
+  radialBarChart(
+    'typical',
+    { data: named, innerRadius: '10%', outerRadius: '80%', barSize: 10 },
+    radialBar({ background: true, label: { position: 'insideStart', fill: '#fff' } }),
+    node('Legend'),
+  ),
+  radialBarChart(
+    'half circle',
+    { startAngle: 180, endAngle: 0, innerRadius: 30 },
+    radialBar({ background: { fill: '#ccf', stroke: 'navy' } }),
+  ),
+  radialBarChart('clockwise', { startAngle: 90, endAngle: -270 }, radialBar({ background: true })),
+  radialBarChart('round corners', { innerRadius: 30 }, radialBar({ cornerRadius: 10, background: true })),
+  radialBarChart('round corners as text', { innerRadius: 30 }, radialBar({ cornerRadius: '6' })),
+  radialBarChart(
+    'external and forced corners',
+    { innerRadius: 30, data: [{ a: 1 }, { a: 50 }, { a: 100 }] },
+    radialBar({ cornerRadius: 9, forceCornerRadius: true }),
+    radialBar({ cornerRadius: 9, cornerIsExternal: true }),
+  ),
+  radialBarChart('two bars', { innerRadius: 20 }, radialBar(), radialBar({ dataKey: 'b', fill: 'orange' })),
+  radialBarChart(
+    'stacked bars',
+    { innerRadius: 20 },
+    radialBar({ stackId: 's' }),
+    radialBar({ dataKey: 'b', fill: 'orange', stackId: 's' }),
+  ),
+  radialBarChart(
+    'expanded stack',
+    { innerRadius: 20, stackOffset: 'expand' },
+    radialBar({ stackId: 's' }),
+    radialBar({ dataKey: 'b', fill: 'orange', stackId: 's' }),
+  ),
+  radialBarChart(
+    'sizes and gaps',
+    { barGap: 1, barCategoryGap: '30%', maxBarSize: 8 },
+    radialBar(),
+    radialBar({ dataKey: 'b', maxBarSize: 4 }),
+  ),
+  radialBarChart('bar size', { innerRadius: 40 }, radialBar({ barSize: 5 })),
+  radialBarChart(
+    'axes and grid',
+    { innerRadius: 30 },
+    node('PolarGrid', { gridType: 'circle' }),
+    node('PolarAngleAxis', { type: 'number', domain: [0, 200], stroke: 'red', axisLineType: 'circle' }),
+    radiusAxis({ type: 'category', dataKey: 'subject', angle: 90 }),
+    radialBar(),
+  ),
+  radialBarChart('ranges', {}, radialBar({ dataKey: 'range' })),
+  radialBarChart(
+    'smallest sizes',
+    { data: [{ a: 0 }, { a: 1 }, { a: 100 }] },
+    radialBar({ minPointSize: 10 }),
+    radialBar({ minAngle: 20 }),
+  ),
+  radialBarChart(
+    'odd values',
+    { data: [{ a: null }, {}, { a: 'x' }, { a: 5 }, { a: -5 }] },
+    radialBar({ background: true }),
+  ),
+  radialBarChart('no data', { data: [] }, radialBar(), node('Legend')),
+  radialBarChart('hidden', { data: named }, radialBar({ hide: true }), radialBar({ dataKey: 'b' })),
+  radialBarChart(
+    'labels',
+    { innerRadius: 40 },
+    radialBar(
+      {},
+      node('LabelList', { position: 'end' }),
+      node('LabelList', { dataKey: 'subject', position: 'insideEnd' }),
+    ),
+  ),
+  radialBarChart(
+    'label in the middle',
+    { innerRadius: 40 },
+    radialBar({ label: true }),
+    node('Label', { value: 'Total', position: 'center' }),
+  ),
+  radialBarChart(
+    'centric layout',
+    { layout: 'centric', innerRadius: 20 },
+    node('PolarGrid', { gridType: 'circle' }),
+    angleAxis(),
+    radialBar(),
+    radialBar({ dataKey: 'b', fill: 'orange', cornerRadius: 5 }),
+  ),
+  radialBarChart(
+    'stacked centric layout',
+    { layout: 'centric' },
+    angleAxis(),
+    radialBar({ stackId: 's' }),
+    radialBar({ dataKey: 'b', fill: 'orange', stackId: 's' }),
+  ),
+  radialBarChart('tooltip', { innerRadius: 20 }, radialBar(), node('Tooltip', { defaultIndex: 2 })),
+  radialBarChart(
+    'active bar',
+    { innerRadius: 20 },
+    radialBar({ activeShape: { fill: 'red' } }),
+    node('Tooltip', { defaultIndex: 2, cursor: { stroke: 'blue' } }),
+  ),
+];
+
 export const fixtures: Fixture[] = [
   ...shapes,
   ...charts,
@@ -815,4 +1306,8 @@ export const fixtures: Fixture[] = [
   ...labels,
   ...references,
   ...brushes,
+  ...roundShapes,
+  ...pies,
+  ...radars,
+  ...radialBars,
 ];

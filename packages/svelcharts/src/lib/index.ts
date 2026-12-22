@@ -3,7 +3,10 @@ export { default as AreaChart, type AreaChartProps } from './chart/AreaChart.sve
 export { default as BarChart, type BarChartProps } from './chart/BarChart.svelte';
 export { default as ComposedChart, type ComposedChartProps } from './chart/ComposedChart.svelte';
 export { default as ScatterChart, type ScatterChartProps } from './chart/ScatterChart.svelte';
-export type { CartesianChartProps } from './chart/CartesianChart.svelte';
+export { default as PieChart, type PieChartProps } from './chart/PieChart.svelte';
+export { default as RadarChart, type RadarChartProps } from './chart/RadarChart.svelte';
+export { default as RadialBarChart, type RadialBarChartProps } from './chart/RadialBarChart.svelte';
+export type { CartesianChartProps, PolarChartProps } from './chart/chartProps.js';
 
 export { default as Area, type AreaPointItem, type AreaProps } from './cartesian/Area.svelte';
 export {
@@ -42,6 +45,30 @@ export { default as ZAxis, type ZAxisProps } from './cartesian/ZAxis.svelte';
 export type { AxisTickContentProps } from './cartesian/axisTypes.js';
 
 export {
+  default as Pie,
+  type PieLabel,
+  type PieLabelLineProps,
+  type PieLabelProps,
+  type PieLabelRenderProps,
+  type PieProps,
+  type PieSectorDataItem,
+  type PieSectorShapeProps,
+  type PieShape,
+} from './polar/Pie.svelte';
+export { default as PolarAngleAxis, type PolarAngleAxisProps } from './polar/PolarAngleAxis.svelte';
+export { default as PolarGrid, type PolarGridProps } from './polar/PolarGrid.svelte';
+export { default as PolarRadiusAxis, type PolarRadiusAxisProps } from './polar/PolarRadiusAxis.svelte';
+export type { PolarTickContentProps } from './polar/axisProps.js';
+export { default as Radar, type RadarPoint, type RadarProps, type RadarShapeProps } from './polar/Radar.svelte';
+export {
+  default as RadialBar,
+  type RadialBarDataItem,
+  type RadialBarProps,
+  type RadialBarShape,
+  type RadialBarShapeProps,
+} from './polar/RadialBar.svelte';
+
+export {
   default as DefaultLegendContent,
   type DefaultLegendContentProps,
   type LegendPayload,
@@ -56,6 +83,7 @@ export {
   type LabelPosition,
   type LabelProp,
   type LabelProps,
+  type LabelViewBox,
 } from './component/Label.svelte';
 export { default as LabelList, type LabelListProp, type LabelListProps } from './component/LabelList.svelte';
 export { default as Legend, type LegendProps } from './component/Legend.svelte';
@@ -77,7 +105,9 @@ export { DefaultZIndexes } from './core/zIndex/DefaultZIndexes.js';
 export { default as Cross, type CrossProps } from './shape/Cross.svelte';
 export { default as Curve, type CurveProps, type CurveType } from './shape/Curve.svelte';
 export { default as Dot, type DotProps } from './shape/Dot.svelte';
+export { default as Polygon, type PolygonProps } from './shape/Polygon.svelte';
 export { default as Rectangle, type RectangleProps, type RectRadius } from './shape/Rectangle.svelte';
+export { default as Sector, type SectorProps } from './shape/Sector.svelte';
 export { default as Symbols, type SymbolsProps, type SymbolType } from './shape/Symbols.svelte';
 
 export * from './hooks.svelte.js';

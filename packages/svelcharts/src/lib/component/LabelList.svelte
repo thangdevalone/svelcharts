@@ -25,7 +25,8 @@
 <script lang="ts">
   import { getValueByDataKey } from '../core/util/ChartUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
-  import { isClippedAway } from '../state/clip.js';
+  import { getChart } from '../state/ChartState.svelte.js';
+  import { isClippedAway, type ClipRect } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
   import { useView } from '../state/register.svelte.js';
   import { getSeries, type LabelEntry } from './labelContext.js';
@@ -36,10 +37,11 @@
   const uid = $props.id();
   const series = getSeries('LabelList');
   useView(uid, () => zIndex, list);
+  const { labelText: Writer = LabelText } = getChart('LabelList').options;
 
   const entries = $derived.by(() => {
     const area = series.clip()?.area;
-    return series.labels()?.filter((entry) => !area || !isClippedAway(entry.viewBox, area));
+    return series.labels()?.filter((entry) => !area || !isClippedAway(entry.viewBox as ClipRect, area));
   });
 
   function valueOf(entry: LabelEntry): LabelValue {
@@ -56,8 +58,8 @@
   {#if entries?.length}
     <g class="recharts-layer recharts-label-list">
       {#each entries as entry (entry.index)}
-        <LabelText
-          width={entry.viewBox.width}
+        <Writer
+          width={'width' in entry.viewBox ? entry.viewBox.width : undefined}
           {...others}
           id={id == null ? undefined : `${id}-${entry.index}`}
           fill={fill ?? entry.fill}
