@@ -9,7 +9,8 @@ async function settle(target: Element): Promise<SVGSVGElement> {
   let stableFrames = 0;
   for (let frame = 0; frame < 300; frame++) {
     await nextFrame();
-    const svg = target.querySelector('svg');
+    // Legend icons are svgs as well, and Recharts puts them first.
+    const svg = target.querySelector<SVGSVGElement>('.recharts-wrapper > svg') ?? target.querySelector('svg');
     const current = target.innerHTML;
     stableFrames = svg && current === previous ? stableFrames + 1 : 0;
     if (svg && stableFrames === 3) return svg;
@@ -24,7 +25,9 @@ export async function draw(
   root: FixtureNode,
 ): Promise<Primitive[]> {
   const target = document.createElement('div');
-  target.style.cssText = 'position:absolute;top:0;left:0;font:12px Arial,sans-serif';
+  target.style.cssText = 'position:absolute;top:0;left:0';
+  // On the body, because Recharts measures text there and not in the chart.
+  document.body.style.font = '12px Arial, sans-serif';
   document.body.append(target);
   const destroy = render(target, root);
   try {

@@ -261,3 +261,32 @@ export type TooltipState = {
    */
   settings: TooltipSettingsState;
 };
+
+export const initialState: TooltipState = {
+  itemInteraction: {
+    click: noInteraction,
+    hover: noInteraction,
+  },
+  axisInteraction: {
+    click: noInteraction,
+    hover: noInteraction,
+  },
+  keyboardInteraction: noInteraction,
+  syncInteraction: {
+    active: false,
+    index: null,
+    dataKey: undefined,
+    label: undefined,
+    coordinate: undefined,
+    sourceViewBox: undefined,
+    graphicalItemId: undefined,
+  },
+  tooltipItemPayloads: [],
+  settings: {
+    shared: undefined,
+    trigger: 'hover',
+    axisId: 0,
+    active: false,
+    defaultIndex: undefined,
+  },
+};

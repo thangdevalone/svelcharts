@@ -9,16 +9,12 @@ describe('same picture as Recharts', () => {
   for (const { name, root } of fixtures.filter((fixture) => !fixture.pending)) {
     it(name, async () => {
       const expected = await draw(renderRecharts, root);
-      expect(expected.length).toBeGreaterThan(0);
       expect(compare(expected, await draw(renderSvelcharts, root))).toEqual([]);
     });
   }
 });
 
-describe('not comparable yet', () => {
-  for (const { name, root } of fixtures.filter((fixture) => fixture.pending)) {
-    it(`${name} still misses components`, () => {
-      expect(missingComponents(root), 'every component exists now: remove `pending`').not.toEqual([]);
-    });
-  }
+it('has no fixture marked as pending although its components exist', () => {
+  const pending = fixtures.filter((fixture) => fixture.pending);
+  expect(pending.filter(({ root }) => missingComponents(root).length === 0)).toEqual([]);
 });

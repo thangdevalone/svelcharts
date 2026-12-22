@@ -8,5 +8,5 @@
       "svelcharts/core/*": ["../svelcharts/src/lib/core/*"]
     }
   },
-  "include": ["src", "tests", "*.ts"]
+  "include": ["src", "tests", "bench", "*.ts"]
 }

@@ -71,6 +71,19 @@ const readMarkup = () => {
   return [...document.querySelectorAll('svg, .mini-chart')].map(markup).join('\n');
 };
 
+/**
+ * The same markup, except that numbers may differ by a few pixels: the server estimates the width of text, the browser
+ * measures it, and a label at the edge moves a little.
+ */
+function isSameDrawing(a, b) {
+  const number = /-?\d+(?:\.\d+)?/g;
+  const [numbersA, numbersB] = [a.match(number) ?? [], b.match(number) ?? []];
+  return (
+    a.replace(number, '#') === b.replace(number, '#') &&
+    numbersA.every((value, i) => Math.abs(Number(value) - Number(numbersB[i])) <= 5)
+  );
+}
+
 async function checkPage(browser, mode, url, interact) {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const withoutScripts = await context.newPage();
@@ -88,7 +101,13 @@ async function checkPage(browser, mode, url, interact) {
   page.on('pageerror', (error) => messages.push(error.message));
   await page.goto(url, { waitUntil: 'networkidle' });
   const hydrated = await page.evaluate(readMarkup);
-  assert(hydrated === serverMarkup, `${mode} ${url}: hydration changed the markup\n${serverMarkup}\n---\n${hydrated}`);
+  let i = 0;
+  while (i < hydrated.length && hydrated[i] === serverMarkup[i]) i++;
+  const around = (markup) => markup.slice(Math.max(0, i - 200), i + 200);
+  assert(
+    isSameDrawing(hydrated, serverMarkup),
+    `${mode} ${url}: hydration changed the markup\n${around(serverMarkup)}\n---\n${around(hydrated)}`,
+  );
   await interact(page);
   assert(messages.length === 0, `${mode} ${url}: console output\n${messages.join('\n')}`);
   await page.close();
@@ -144,6 +163,12 @@ try {
       checkPage(browser, mode, `${url}/`, async (page) => {
         await page.locator('circle').click();
         assert((await page.locator('circle').getAttribute('r')) === '6', `${mode}: the click handler did not run`);
+      }),
+      checkPage(browser, mode, `${url}/chart`, async (page) => {
+        await page.locator('.recharts-wrapper > svg').focus();
+        await page.keyboard.press('ArrowRight');
+        const text = await page.locator('.recharts-default-tooltip').textContent();
+        assert(/Feb.*visits : 300/s.test(text), `${mode}: the tooltip shows "${text}"`);
       }),
       checkPage(browser, mode, `${url}/layers`, async (page) => {
         await page.getByRole('button').click();

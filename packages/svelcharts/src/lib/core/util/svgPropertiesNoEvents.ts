@@ -343,3 +343,8 @@ export function svgPropertiesNoEvents<T extends object>(obj: T | boolean): SVGPr
   }
   return result as SVGPropsNoEvents<T>;
 }
+
+/** Like `svgPropertiesNoEvents`, but `null` for anything that is not a plain object. */
+export function svgPropertiesNoEventsFromUnknown(input: unknown): Record<string, unknown> | null {
+  return typeof input === 'object' && input !== null && !Array.isArray(input) ? svgPropertiesNoEvents(input) : null;
+}

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "test": "vitest run"
+    "test": "vitest run",
+    "bench": "node bench/run.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "catalog:",

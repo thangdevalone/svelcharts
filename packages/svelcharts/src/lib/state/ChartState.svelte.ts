@@ -1,0 +1,211 @@
+import sortBy from 'es-toolkit/compat/sortBy';
+import { createContext } from 'svelte';
+import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
+import { legendDefaults } from '../component/legendDefaults.js';
+import type { AxisId, XAxisSettings, YAxisSettings } from '../core/state/cartesianAxisSlice.js';
+import type { ChartData, ChartDataState } from '../core/state/chartDataSlice.js';
+import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
+import type { LegendSettings } from '../core/state/legendSlice.js';
+import { combineChartOffsetInternal } from '../core/state/selectors/combiners/cartesianLayout.js';
+import type { CSSProperties } from '../core/platform.js';
+import { getBandSizeOfAxis, isCategoricalAxis } from '../core/util/ChartUtils.js';
+import type { CartesianLayout, Margin, Size, StackOffsetType, TooltipEventType } from '../core/util/types.js';
+import { AxisPipeline, axisKey, type CartesianAxisKind } from './AxisPipeline.svelte.js';
+import { own, stable } from './reactivity.svelte.js';
+import { Registry } from './Registry.svelte.js';
+import { TooltipState } from './TooltipState.svelte.js';
+
+/** Chart props after defaults, as far as calculations need them. */
+export interface ResolvedChartProps {
+  data: ChartData | undefined;
+  width: number;
+  height: number;
+  layout: CartesianLayout;
+  margin: Partial<Margin>;
+  barCategoryGap: number | string;
+  barGap: number | string;
+  stackOffset: StackOffsetType;
+  reverseStackOrder: boolean;
+  accessibilityLayer: boolean;
+}
+
+export interface ChartOptions {
+  chartName: string;
+  defaultTooltipEventType: TooltipEventType;
+  validateTooltipEventTypes: ReadonlyArray<TooltipEventType>;
+}
+
+const [getChartOrThrow, setChart] = createContext<ChartState>();
+export { setChart };
+
+/** The chart around this component. Components that only make sense inside a chart call this. */
+export function getChart(component: string): ChartState {
+  const chart = findChart();
+  if (!chart) throw new Error(`<${component}> has to be placed inside a chart, for example <LineChart>.`);
+  return chart;
+}
+
+/** `undefined` outside of a chart. */
+export function findChart(): ChartState | undefined {
+  try {
+    return getChartOrThrow();
+  } catch {
+    return undefined;
+  }
+}
+
+const shallowEqual = <T extends object>(a: T, b: T) => {
+  const keys = Object.keys(a) as (keyof T)[];
+  return keys.length === Object.keys(b).length && keys.every((key) => Object.is(a[key], b[key]));
+};
+
+const noSize: Size = { width: 0, height: 0 };
+
+export class ChartState extends Registry {
+  readonly options: ChartOptions;
+  readonly tooltip: TooltipState;
+  /** The markup came from the server and this is its first render, which has to reproduce it. */
+  readonly isHydrating: boolean;
+
+  /**
+   * False on the server and during the first render, when text sizes are estimated. Turns true once mounted, before the
+   * browser paints: from then on sizes are measured.
+   */
+  live = $state.raw(false);
+  /** Font of the chart as a whole. */
+  font = $state.raw<CSSProperties | undefined>(undefined);
+  legendMeasured = $state.raw<Size | null>(null);
+  /** Sizes of axes with `width="auto"` or `height="auto"`. */
+  axisMeasured = $state.raw<ReadonlyMap<string, number>>(new Map());
+
+  #props: () => ResolvedChartProps;
+  #axes = new Map<string, AxisPipeline>();
+  #stops: (() => void)[] = [];
+
+  constructor(uid: string, options: ChartOptions, props: () => ResolvedChartProps, isHydrating = false) {
+    super(uid);
+    this.options = options;
+    this.#props = props;
+    this.isHydrating = isHydrating;
+    this.tooltip = new TooltipState(this);
+  }
+
+  protected override createEmpty() {
+    return new ChartState(this.uid, this.options, this.#props);
+  }
+
+  get props() {
+    return this.#props();
+  }
+  get chartName() {
+    return this.options.chartName;
+  }
+  get layout() {
+    return this.props.layout;
+  }
+  get width() {
+    return this.props.width;
+  }
+  get height() {
+    return this.props.height;
+  }
+
+  chartData: ChartDataState = $derived.by(() => {
+    const { data } = this.props;
+    return {
+      chartData: data,
+      computedData: undefined,
+      dataStartIndex: 0,
+      dataEndIndex: data?.length ? data.length - 1 : 0,
+    };
+  });
+
+  /** The part of the chart's data that is shown. */
+  displayedData: ChartData = $derived.by(() => {
+    const { chartData, dataStartIndex, dataEndIndex } = this.chartData;
+    return chartData?.slice(dataStartIndex, dataEndIndex + 1) ?? [];
+  });
+
+  itemSettings: readonly GraphicalItemSettings[] = $derived(
+    this.items.map((item) => item.settings as GraphicalItemSettings),
+  );
+  hasBar = $derived(this.items.some((item) => item.kind === 'bar'));
+
+  /** The last axis declared with an id wins. */
+  axisSettings: ReadonlyMap<string, XAxisSettings | YAxisSettings> = $derived.by(() => {
+    const settings = new Map<string, XAxisSettings | YAxisSettings>();
+    for (const axis of this.axes) {
+      const own = axis.settings as XAxisSettings | YAxisSettings;
+      const key = axisKey(axis.kind, own.id);
+      const measured = this.axisMeasured.get(key);
+      const sizeProp = axis.kind === 'xAxis' ? 'height' : 'width';
+      const isAuto = (own as unknown as Record<string, unknown>)[sizeProp] === 'auto';
+      settings.set(key, isAuto && measured !== undefined ? { ...own, [sizeProp]: measured } : own);
+    }
+    return settings;
+  });
+  xAxes = $derived(
+    [...this.axisSettings].filter(([key]) => key.startsWith('xAxis')).map(([, a]) => a as XAxisSettings),
+  );
+  yAxes = $derived(
+    [...this.axisSettings].filter(([key]) => key.startsWith('yAxis')).map(([, a]) => a as YAxisSettings),
+  );
+
+  #legend = $derived(this.extras.findLast((extra) => extra.kind === 'legend'));
+  legendSettings = $derived((this.#legend?.settings ?? legendDefaults) as LegendSettings & LegendLayout);
+
+  legendPayload: readonly LegendPayload[] = $derived.by(() => {
+    const payload = this.items.flatMap((item) => item.legend as readonly LegendPayload[]);
+    const { itemSorter } = this.legendSettings;
+    return itemSorter ? sortBy(payload, [itemSorter]) : payload;
+  });
+
+  offset = $derived.by(
+    stable(shallowEqual, () => {
+      const legend = this.legendSettings;
+      const legendSize = legend.takesSpace ? (this.legendMeasured ?? legend.estimate?.() ?? noSize) : noSize;
+      const { width, height, margin } = this.props;
+      return combineChartOffsetInternal(width, height, margin, 0, this.xAxes, this.yAxes, legend, legendSize);
+    }),
+  );
+
+  plotArea = $derived({
+    x: this.offset.left,
+    y: this.offset.top,
+    width: this.offset.width,
+    height: this.offset.height,
+  });
+
+  axis(kind: CartesianAxisKind, id: AxisId): AxisPipeline {
+    const key = axisKey(kind, id);
+    let pipeline = this.#axes.get(key);
+    if (!pipeline) {
+      const [created, stop] = own(() => new AxisPipeline(this, kind, id));
+      this.#axes.set(key, (pipeline = created));
+      this.#stops.push(stop);
+    }
+    return pipeline;
+  }
+
+  /** The axis along which the tooltip moves. */
+  get tooltipAxis(): AxisPipeline {
+    return this.axis(this.layout === 'horizontal' ? 'xAxis' : 'yAxis', this.tooltip.settings.axisId);
+  }
+
+  bandSize(x: AxisPipeline, y: AxisPipeline, isBar = false): number | undefined {
+    const axis = isCategoricalAxis(this.layout, 'xAxis') ? x : y;
+    return getBandSizeOfAxis(axis.withScale, axis.itemTicks, isBar);
+  }
+
+  destroy() {
+    for (const stop of this.#stops) stop();
+  }
+}
+
+/** What the Legend component adds to the settings that Recharts knows. */
+export interface LegendLayout {
+  /** False for a legend inside the plot or in a portal. */
+  takesSpace?: boolean;
+  /** Size to assume until it can be measured. */
+  estimate?: () => Size;
+}

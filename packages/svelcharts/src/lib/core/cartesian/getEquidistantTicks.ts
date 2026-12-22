@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/getEquidistantTicks.ts
 
-import { isVisible } from '../util/TickUtils.js';
+import { isVisible, type GetTickSize } from '../util/TickUtils.js';
 import { getEveryNth } from '../util/getEveryNth.js';
 import type { CartesianTickItem } from '../util/types.js';
 import type { Sign } from './getTicks.js';
@@ -8,7 +8,7 @@ import type { Sign } from './getTicks.js';
 export function getEquidistantTicks(
   sign: Sign,
   boundaries: { start: number; end: number },
-  getTickSize: (tick: CartesianTickItem, index: number) => number,
+  getTickSize: GetTickSize,
   ticks: ReadonlyArray<CartesianTickItem>,
   minTickGap: number,
 ): ReadonlyArray<CartesianTickItem> {
@@ -85,7 +85,7 @@ export function getEquidistantTicks(
 export function getEquidistantPreserveEndTicks(
   sign: Sign,
   boundaries: { start: number; end: number },
-  getTickSize: (tick: CartesianTickItem, index: number) => number,
+  getTickSize: GetTickSize,
   ticks: ReadonlyArray<CartesianTickItem>,
   minTickGap: number,
 ): ReadonlyArray<CartesianTickItem> {

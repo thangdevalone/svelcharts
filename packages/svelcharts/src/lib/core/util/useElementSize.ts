@@ -87,3 +87,7 @@ export function getElementSize(element: HTMLElement, box: MeasuredBox): Size {
     height: Math.max(0, Math.round(element.clientHeight - verticalPadding)),
   };
 }
+
+export function hasSignificantChange(previous: Size, next: Size, threshold: number): boolean {
+  return Math.abs(previous.width - next.width) > threshold || Math.abs(previous.height - next.height) > threshold;
+}

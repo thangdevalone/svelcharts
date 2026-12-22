@@ -71,6 +71,10 @@ export function extract(svg: SVGSVGElement): Primitive[] {
       // Generated ids differ between the libraries; that both refer to something is what matters.
       paint[property] = style.getPropertyValue(property).replace(/url\([^)]*\)/, 'url(#)');
     }
+    if (paint.stroke === 'none') {
+      // Without a stroke its width and dashes cannot be seen.
+      for (const property of paintProperties) if (property.startsWith('stroke-')) paint[property] = '';
+    }
     primitives.push({ tag, shape, text: tag === 'text' ? (element.textContent ?? '') : '', numbers, paint });
   }
   return primitives;

@@ -71,3 +71,33 @@ export interface LegendPayloadDot {
    */
   stroke?: string;
 }
+
+export function getStrokeDasharray(input: unknown): string | undefined {
+  if (typeof input === 'object' && input !== null && 'strokeDasharray' in input && input.strokeDasharray != null) {
+    return String(input.strokeDasharray);
+  }
+  return undefined;
+}
+
+/**
+ * Colors of a dot symbol in the legend icon.
+ * The icon follows the dots. An inactive item draws the stroke with the inactive color,
+ * and the fill too when it comes from the item: equal to the item color or to the stroke.
+ * Other fills, such as the white fill of the default Line dots, stay.
+ */
+export function getIconDotColors(
+  dot: LegendPayloadDot,
+  data: LegendPayload,
+  inactiveColor: string,
+): { fill: string | undefined; stroke: string | undefined } {
+  const { fill, stroke } = dot;
+  if (!data.inactive) {
+    return { fill, stroke };
+  }
+  const hasColor = (color: string | undefined): color is string => color != null && color !== 'none';
+  const isItemFill = hasColor(fill) && (fill === data.color || fill === stroke);
+  return {
+    fill: isItemFill ? inactiveColor : fill,
+    stroke: hasColor(stroke) ? inactiveColor : stroke,
+  };
+}

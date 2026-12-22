@@ -1,6 +1,5 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/state/selectors/combiners/combineConfiguredScale.ts
 
-import * as d3Scales from 'd3-scale';
 import { upperFirst } from '../../../util/DataUtils.js';
 import type { CustomScaleDefinition } from '../../../util/scale/CustomScaleDefinition.js';
 import type {
@@ -10,13 +9,13 @@ import type {
   NumberDomain,
   RechartsScaleType,
 } from '../../../util/types.js';
+import { scales } from '../../../util/scale/registry.js';
 import type { BaseCartesianAxis } from '../../cartesianAxisSlice.js';
 import type { AxisRange } from '../axisSelectors.js';
 
 function getD3ScaleFromType<Domain extends CategoricalDomainItem = CategoricalDomainItem>(
   realScaleType: D3ScaleType | RechartsScaleType,
 ): CustomScaleDefinition<Domain> | undefined {
-  const scales = d3Scales as Record<string, unknown>;
   if (realScaleType in scales && typeof scales[realScaleType] === 'function') {
     return scales[realScaleType]();
   }

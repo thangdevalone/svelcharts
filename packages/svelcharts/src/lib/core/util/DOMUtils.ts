@@ -61,7 +61,8 @@ const measureTextWithDOM = (text: string | number, style: CSSProperties): Size =
       document.body.appendChild(measurementSpan);
     }
 
-    // Apply styles directly without unnecessary object creation
+    // Recharts leaves the previous style in place, so that text measured after bold text comes out bold as well.
+    measurementSpan.style.cssText = '';
     Object.assign(measurementSpan.style, SPAN_STYLE, style);
     measurementSpan.textContent = `${text}`;
 

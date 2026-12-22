@@ -1,0 +1,137 @@
+<!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/component/Text.tsx. Backgrounds and text paths come later. -->
+<svelte:options namespace="svg" />
+
+<script lang="ts" module>
+  import type { TextAnchor, TextHaloProps, TextVerticalAnchor } from '../core/component/Text.js';
+  import type { SvgProps } from '../types.js';
+
+  export type { TextAnchor, TextVerticalAnchor };
+  export interface TextProps extends Omit<SvgProps<SVGTextElement>, 'children' | 'textAnchor'> {
+    /** What to write. */
+    value?: string | number | boolean | null;
+    x?: number | string;
+    y?: number | string;
+    dx?: number | string;
+    dy?: number | string;
+    /** Rotation in degrees around x and y. */
+    angle?: number;
+    /** Breaks the text into lines that are no wider than this. */
+    width?: number | string;
+    /** Cuts the text off with an ellipsis after so many lines. */
+    maxLines?: number;
+    /** Allows breaks within words. */
+    breakAll?: boolean;
+    scaleToFit?: boolean;
+    lineHeight?: number | string;
+    capHeight?: number | string;
+    textAnchor?: TextAnchor;
+    verticalAnchor?: TextVerticalAnchor;
+    /** An outline in the colour of the background, which keeps text readable on top of lines. */
+    halo?: boolean | TextHaloProps;
+    ref?: SVGTextElement | null;
+  }
+</script>
+
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { getWordsByLines, resolveHaloSettings } from '../core/component/Text.js';
+  import { cssStylesToSvgStyles } from '../core/theme/cssStylesToSvgStyles.js';
+  import { isNumber } from '../core/util/DataUtils.js';
+  import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
+  import { reduceCSSCalc } from '../core/util/ReduceCSSCalc.js';
+  import { toStyleString, type StyleObject } from '../core/util/style.js';
+  import { toSvgAttributes } from '../core/util/svgAttributes.js';
+  import { findChart } from '../state/ChartState.svelte.js';
+
+  let {
+    value,
+    x: xProp = 0,
+    y: yProp = 0,
+    dx,
+    dy,
+    angle = 0,
+    width,
+    maxLines,
+    breakAll = false,
+    scaleToFit = false,
+    lineHeight = '1em',
+    capHeight = '0.71em',
+    textAnchor = 'start',
+    verticalAnchor = 'end',
+    halo,
+    fill = '#808080',
+    style,
+    class: className,
+    ref = $bindable(null),
+    ...others
+  }: TextProps = $props();
+
+  // Text cannot be measured on the server. The first render in the browser has to match it, so it does not break lines
+  // either.
+  const chart = findChart();
+  let isMounted = $state(false);
+  onMount(() => {
+    isMounted = true;
+  });
+  const canMeasure = $derived(chart ? chart.live : isMounted);
+
+  const x = $derived(Number(xProp) + (isNumber(dx) ? dx : 0));
+  const y = $derived(Number(yProp) + (isNumber(dy) ? dy : 0));
+
+  const svgStyle: StyleObject = $derived(
+    cssStylesToSvgStyles({ fill, ...(typeof style === 'object' ? style : undefined) }) as StyleObject,
+  );
+  const lines = $derived.by(() => {
+    const breaks = canMeasure ? { width, maxLines, scaleToFit } : {};
+    return getWordsByLines({ breakAll, children: value, style: svgStyle, ...breaks });
+  });
+
+  const startDy = $derived.by(() => {
+    if (verticalAnchor === 'start') return reduceCSSCalc(`calc(${capHeight})`);
+    if (verticalAnchor === 'middle') {
+      return reduceCSSCalc(`calc(${(lines.length - 1) / 2} * -${lineHeight} + (${capHeight} / 2))`);
+    }
+    return reduceCSSCalc(`calc(${lines.length - 1} * -${lineHeight})`);
+  });
+
+  const transform = $derived.by(() => {
+    const parts: string[] = [];
+    const lineWidth = lines[0]?.width;
+    if (scaleToFit && lines[0]) parts.push(`scale(${isNumber(width) && isNumber(lineWidth) ? width / lineWidth : 1})`);
+    if (angle) parts.push(`rotate(${angle}, ${x}, ${y})`);
+    return parts.join(' ') || undefined;
+  });
+
+  const haloAttributes = $derived.by(() => {
+    const settings = resolveHaloSettings(halo);
+    return (
+      settings && {
+        stroke: settings.stroke ?? '#fff',
+        'stroke-width': settings.strokeWidth ?? 3,
+        'stroke-linejoin': settings.strokeLinejoin ?? 'round',
+        'stroke-opacity': settings.strokeOpacity,
+        'paint-order': 'stroke fill',
+      }
+    );
+  });
+
+  const css = $derived((toStyleString(svgStyle) ?? '') + (typeof style === 'string' ? style : ''));
+</script>
+
+{#if isWellBehavedNumber(x) && isWellBehavedNumber(y) && lines.length > 0}
+  <text
+    bind:this={ref}
+    {transform}
+    {...toSvgAttributes(others)}
+    {...haloAttributes}
+    style={css}
+    {x}
+    {y}
+    class={['recharts-text', className]}
+    text-anchor={textAnchor}
+  >
+    {#each lines as line, i (i)}
+      <tspan {x} dy={i === 0 ? startDy : lineHeight}>{line.words.join(breakAll ? '' : ' ')}</tspan>
+    {/each}
+  </text>
+{/if}

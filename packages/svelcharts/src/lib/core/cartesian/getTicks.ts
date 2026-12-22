@@ -4,16 +4,26 @@ import type { CartesianAxisSettings, XAxisOrientation, YAxisOrientation } from '
 import { getStringSize } from '../util/DOMUtils.js';
 import { isNumber, mathSign } from '../util/DataUtils.js';
 import { Global } from '../util/Global.js';
-import { getAngledTickWidth, getNumberIntervalTicks, getTickBoundaries, isVisible } from '../util/TickUtils.js';
+import {
+  getAngledTickWidth,
+  getNumberIntervalTicks,
+  getTickBoundaries,
+  isVisible,
+  type GetTickSize,
+} from '../util/TickUtils.js';
+import type { TextMeasurer } from '../util/textMeasurer.js';
 import type { CartesianTickItem, CartesianViewBoxRequired, Size } from '../util/types.js';
 import { getEquidistantPreserveEndTicks, getEquidistantTicks } from './getEquidistantTicks.js';
 
 export type Sign = 0 | 1 | -1;
 
+const lowerBounds = (getTickSize: GetTickSize, tick: CartesianTickItem, index: number) =>
+  getTickSize.atLeast?.map((getMinSize) => () => getMinSize(tick, index));
+
 function getTicksEnd(
   sign: Sign,
   boundaries: { start: number; end: number },
-  getTickSize: (tick: CartesianTickItem, index: number) => number,
+  getTickSize: GetTickSize,
   ticks: ReadonlyArray<CartesianTickItem>,
   minTickGap: number,
 ): ReadonlyArray<CartesianTickItem> {
@@ -49,7 +59,7 @@ function getTicksEnd(
     }
 
     if (entry.tickCoord != null) {
-      const isShow = isVisible(sign, entry.tickCoord, getSize, start, end);
+      const isShow = isVisible(sign, entry.tickCoord, getSize, start, end, lowerBounds(getTickSize, initialEntry, i));
 
       if (isShow) {
         end = entry.tickCoord - sign * (getSize() / 2 + minTickGap);
@@ -64,7 +74,7 @@ function getTicksEnd(
 function getTicksStart(
   sign: Sign,
   boundaries: { start: number; end: number },
-  getTickSize: (tick: CartesianTickItem, index: number) => number,
+  getTickSize: GetTickSize,
   ticks: ReadonlyArray<CartesianTickItem>,
   minTickGap: number,
   preserveEnd?: boolean,
@@ -124,7 +134,7 @@ function getTicksStart(
     }
 
     if (entry.tickCoord != null) {
-      const isShow = isVisible(sign, entry.tickCoord, getSize, start, end);
+      const isShow = isVisible(sign, entry.tickCoord, getSize, start, end, lowerBounds(getTickSize, initialEntry, i));
 
       if (isShow) {
         start = entry.tickCoord + sign * (getSize() / 2 + minTickGap);
@@ -152,6 +162,8 @@ export function getTicks(
   props: GetTicksInput,
   fontSize?: string,
   letterSpacing?: string,
+  /** Without one, text is measured as Recharts does it, and not at all on the server. */
+  measurer?: TextMeasurer,
 ): ReadonlyArray<CartesianTickItem> {
   const { tick, ticks, viewBox, minTickGap, orientation, interval, tickFormatter, unit, angle } = props;
 
@@ -159,23 +171,32 @@ export function getTicks(
     return [];
   }
 
-  if (isNumber(interval) || Global.isSsr) {
+  if (isNumber(interval) || (Global.isSsr && !measurer)) {
     return getNumberIntervalTicks(ticks, isNumber(interval) ? interval : 0) ?? [];
   }
 
   let candidates: ReadonlyArray<CartesianTickItem> = [];
 
   const sizeKey = orientation === 'top' || orientation === 'bottom' ? 'width' : 'height';
-  const unitSize: Size =
-    unit && sizeKey === 'width' ? getStringSize(unit, { fontSize, letterSpacing }) : { width: 0, height: 0 };
+  const measure = (text: any): Size =>
+    measurer ? measurer.size(String(text ?? '')) : getStringSize(text, { fontSize, letterSpacing });
+  const unitSize: Size = unit && sizeKey === 'width' ? measure(unit) : { width: 0, height: 0 };
 
-  const getTickSize = (content: CartesianTickItem, index: number) => {
-    const value = typeof tickFormatter === 'function' ? tickFormatter(content.value, index) : content.value;
+  const getText = (content: CartesianTickItem, index: number) =>
+    typeof tickFormatter === 'function' ? tickFormatter(content.value, index) : content.value;
+
+  const getTickSize: GetTickSize = (content, index) => {
+    const value = getText(content, index);
     // Recharts only supports angles when sizeKey === 'width'
-    return sizeKey === 'width'
-      ? getAngledTickWidth(getStringSize(value, { fontSize, letterSpacing }), unitSize, angle)
-      : getStringSize(value, { fontSize, letterSpacing })[sizeKey];
+    return sizeKey === 'width' ? getAngledTickWidth(measure(value), unitSize, angle) : measure(value)[sizeKey];
   };
+
+  if (measurer && sizeKey === 'width') {
+    getTickSize.atLeast = [measurer.roughMinWidth, measurer.closeMinWidth].map((getMinWidth) => (content, index) => {
+      const text = String(getText(content, index) ?? '');
+      return getAngledTickWidth({ width: getMinWidth(text), height: measurer.lineHeight() }, unitSize, angle);
+    });
+  }
 
   const tick0 = ticks[0];
   const tick1 = ticks[1];

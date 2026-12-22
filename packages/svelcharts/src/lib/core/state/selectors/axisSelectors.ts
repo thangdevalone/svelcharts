@@ -8,7 +8,7 @@ import {
   getValueByDataKey,
   isCategoricalAxis,
 } from '../../util/ChartUtils.js';
-import { DEFAULT_Y_AXIS_WIDTH } from '../../util/Constants.js';
+import { DEFAULT_X_AXIS_HEIGHT, DEFAULT_Y_AXIS_WIDTH } from '../../util/Constants.js';
 import { hasDuplicate, isNotNil, isNumOrStr, mathSign } from '../../util/DataUtils.js';
 import { isWellFormedNumberDomain, parseNumericalUserDomain } from '../../util/isDomainSpecifiedByUser.js';
 import { isWellBehavedNumber } from '../../util/isWellBehavedNumber.js';
@@ -21,13 +21,24 @@ import type {
   AxisTick,
   CategoricalDomain,
   CategoricalDomainItem,
+  ChartOffsetInternal,
   LayoutType,
   NumberDomain,
   RechartsScaleType,
+  Size,
   StackOffsetType,
   TickItem,
 } from '../../util/types.js';
-import type { AxisId, BaseCartesianAxis, XAxisSettings, YAxisSettings, ZAxisSettings } from '../cartesianAxisSlice.js';
+import type {
+  AxisId,
+  BaseCartesianAxis,
+  CartesianAxisSettings,
+  XAxisOrientation,
+  XAxisSettings,
+  YAxisOrientation,
+  YAxisSettings,
+  ZAxisSettings,
+} from '../cartesianAxisSlice.js';
 import { type AppliedChartData, type ChartData, type ChartDataState, getBrushSliceIndexes } from '../chartDataSlice.js';
 import type { ErrorBarsSettings, ErrorBarsState } from '../errorBarSlice.js';
 import type {
@@ -291,7 +302,7 @@ function makeDomain(val: unknown): NumberDomain | undefined {
   return [n, n];
 }
 
-function onlyAllowNumbers(data: ReadonlyArray<unknown>): ReadonlyArray<number> {
+export function onlyAllowNumbers(data: ReadonlyArray<unknown>): ReadonlyArray<number> {
   return data.map(makeNumber).filter(isNotNil);
 }
 
@@ -905,6 +916,62 @@ export const combineCategoricalDomain = (
     return appliedValues.map((d) => d.value);
   }
   return undefined;
+};
+
+export function compareIds(a: CartesianAxisSettings, b: CartesianAxisSettings) {
+  if (a.id < b.id) {
+    return -1;
+  }
+  if (a.id > b.id) {
+    return 1;
+  }
+  return 0;
+}
+
+export const getXAxisSize = (offset: ChartOffsetInternal, axisSettings: XAxisSettings): Size => {
+  const height = typeof axisSettings.height === 'number' ? axisSettings.height : DEFAULT_X_AXIS_HEIGHT;
+  return {
+    width: offset.width,
+    height,
+  };
+};
+
+export const getYAxisSize = (offset: ChartOffsetInternal, axisSettings: YAxisSettings): Size => {
+  const width = typeof axisSettings.width === 'number' ? axisSettings.width : DEFAULT_Y_AXIS_WIDTH;
+  return {
+    width,
+    height: offset.height,
+  };
+};
+
+export const combineXAxisPositionStartingPoint = (
+  offset: ChartOffsetInternal,
+  orientation: XAxisOrientation,
+  chartHeight: number,
+) => {
+  switch (orientation) {
+    case 'top':
+      return offset.top;
+    case 'bottom':
+      return chartHeight - offset.bottom;
+    default:
+      return 0;
+  }
+};
+
+export const combineYAxisPositionStartingPoint = (
+  offset: ChartOffsetInternal,
+  orientation: YAxisOrientation,
+  chartWidth: number,
+) => {
+  switch (orientation) {
+    case 'left':
+      return offset.left;
+    case 'right':
+      return chartWidth - offset.right;
+    default:
+      return 0;
+  }
 };
 
 export const combineDuplicateDomain = (

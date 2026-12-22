@@ -294,6 +294,16 @@ export interface CartesianTickItem extends TickItem {
 }
 
 /**
+ * @public
+ */
+export interface Margin {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/**
  * @inline
  * @public
  */
@@ -393,6 +403,11 @@ export interface SankeyLink {
 }
 
 export type Size = { width: number; height: number };
+
+export type ActiveDotType = DotType;
+
+/** `dot` prop: a boolean, a symbol name, or attributes. Components also accept a snippet. */
+export type DotType = boolean | SymbolType | ({ symbol?: SymbolType } & Record<string, any>) | undefined;
 
 export type RangeObj = PolarViewBoxRequired & {
   angle: number;

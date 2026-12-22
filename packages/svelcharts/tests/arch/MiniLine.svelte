@@ -17,7 +17,7 @@
 
   // Views painted on the server come from the collect pass, whose chart is not this one: read the context, not a prop.
   const chart = getMiniChart();
-  const item = useItem<LineSettings>('line', () => ({ dataKey, hide }));
+  const item = useItem<LineSettings>('line', { settings: () => ({ dataKey, hide }) });
   useView(item.id, () => 400, line);
   useView(item.id, () => 1200, activeDot);
 

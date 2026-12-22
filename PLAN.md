@@ -43,7 +43,7 @@ Ngày lập: 2026-12-22. Bản gốc để đối chiếu: **Recharts 3.11.3** (
 | 3 | Trên server chạy thêm một lượt thu thập trước khi vẽ | Lưới nằm trước trục trong DOM nhưng cần thông tin của trục | HTML trước và sau hydrate giống hệt |
 | 4 | Thứ tự series theo vị trí trong tài liệu, kể cả khi `{#if}` bật/tắt | Stack, cột và legend không bị xáo trộn | Prototype, đã chạy lại |
 | 5 | Hàm toán giữ nguyên tên, chữ ký, đường dẫn của Recharts, đặt trong `core/` không có rune | Dùng lại được test gốc | Đếm trên 388 file test |
-| 6 | Animation: một vòng `requestAnimationFrame` chung ghi thẳng attribute; template luôn là hình cuối | Ngắt giữa chừng liền mạch; SSR không cần JS. Không phải vì tốc độ: với line hai cách bằng nhau, chỉ lợi khoảng 20% khi có hơn 1.000 cột trên máy yếu | Prototype trên Chrome |
+| 6 | Animation: một vòng `requestAnimationFrame` chung, mỗi frame cập nhật một state; hết animation thì state rỗng và template vẽ thẳng hình cuối | Ngắt giữa chừng liền mạch; SSR không cần JS. Không phải vì tốc độ: với line hai cách bằng nhau, chỉ lợi khoảng 20% khi có hơn 1.000 cột trên máy yếu | Prototype trên Chrome |
 | 7 | Phần tử active (dot, cột, cursor) là lớp phủ riêng | Phần JS của hover không tăng theo số điểm (hàng nghìn dot vẫn tốn thời gian trình duyệt vẽ) | 1000 lần di chuột: 0 lần tính lại scale/điểm |
 | 8 | Prop nhận hàm vẽ (`shape`, `dot`, `label`, `content`...) chỉ nhận **snippet** | Svelte không phân biệt được snippet với hàm thường lúc chạy | Đọc mã biên dịch |
 | 9 | Giao diện mặc định là bộ màu Recharts hiện khi chưa cấu hình theme; theme sáng/tối bật qua provider | Đúng yêu cầu "giao diện tương tự" và so ảnh trực tiếp được | Đọc source |
@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 và 1, tiếp theo là giai đoạn 2.**
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, 1, 2. Tiếp theo: trang giới thiệu, tài liệu và bản npm 0.0.1, rồi giai đoạn 3.**
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,17 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 2 (2026-12-22): qua cổng**
+
+- **Khớp Recharts:** 52 cấu hình, gồm 46 của `LineChart`, khớp hình học trong 0,01px.
+- **SSR:** chart đầy đủ trên server, hydrate không cảnh báo, không chạy lại hiệu ứng vào.
+- **Tốc độ** (production, Chrome, thời gian main thread, so với Recharts chạy cùng lúc): mount 10.000 điểm 46 so với 491 ms, mount 1.000 điểm 17 so với 45 ms, hover 2,4 so với 4,2 ms. Chạy lại bằng `pnpm --filter @svelcharts/parity bench`.
+- **Dung lượng gzip:** 51,9 KB so với 95,2 KB (tối thiểu), 66,5 KB so với 117,7 KB (thường gặp). **Chưa đạt** mục tiêu 45 và 60 KB; phần còn lại chủ yếu nằm ở `es-toolkit` và `decimal.js-light`, xử lý trước beta.
+- **Đo chữ:** tối đa 200 lần cho 10.000 nhãn thay vì khoảng 17.000, kết quả chọn nhãn giống hệt. Cận dưới bằng canvas chỉ dùng cho chữ Latin.
+- **Animation đổi cách làm:** cập nhật qua state thay vì ghi thẳng attribute, vì với đường hai cách nhanh như nhau mà cách này không thể để lại hình sai khi bị ngắt.
+- **Khác Recharts có chủ ý:** đổi kích thước khung thì đường bám theo ngay, không chạy animation; `scale="time"` cần `registerScale`; `horizontal`/`vertical` của lưới nhận object thuộc tính (Recharts bỏ qua object này).
+- **Chưa có:** nhãn trục (prop `label`), nền và `textPath` của `Text`, các hook, touch. Làm ở giai đoạn 3 và 4.
 
 **Ghi nhận từ giai đoạn 1 (2026-12-22)**
 

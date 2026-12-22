@@ -1,9 +1,11 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/Line.tsx (the parts that need no React)
 
+import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
+import type { AnimationItem } from '../animation/matchBy.js';
 import type { ChartData } from '../state/chartDataSlice.js';
 import type { BaseAxisWithScale } from '../state/selectors/axisSelectors.js';
 import { getCateCoordinateOfLine, getValueByDataKey } from '../util/ChartUtils.js';
-import { isNullish } from '../util/DataUtils.js';
+import { interpolate, isNullish } from '../util/DataUtils.js';
 import type { CartesianLayout, DataKey, TickItem } from '../util/types.js';
 
 /**
@@ -19,6 +21,72 @@ export interface LinePointItem {
   x: number | null;
   y: number | null;
 }
+
+/**
+ * Compute the average x-shift between matched pairs (prev → next).
+ * This tells us the overall direction and magnitude of the data movement.
+ */
+function averageShift(items: ReadonlyArray<AnimationItem<LinePointItem>>): number {
+  let total = 0;
+  let count = 0;
+  for (const item of items) {
+    if (item.status === 'matched' && item.prev.x != null && item.next.x != null) {
+      total += item.next.x - item.prev.x;
+      count++;
+    }
+  }
+  return count > 0 ? total / count : 0;
+}
+
+export const defaultLineAnimateItems: AnimationInterpolateFn<LinePointItem, CartesianLayout> = (
+  items,
+  animationElapsedTime,
+) => {
+  if (items == null) {
+    // First render: return empty, stroke-dasharray handles the reveal
+    return [];
+  }
+  // At animationElapsedTime=1 return only the non-removed items
+  if (animationElapsedTime === 1) return items.flatMap((item) => (item.status === 'removed' ? [] : [item.next]));
+
+  const shift = averageShift(items);
+
+  const result: LinePointItem[] = [];
+
+  for (const item of items) {
+    if (item.status === 'matched') {
+      result.push({
+        ...item.next,
+        x: interpolate(item.prev.x, item.next.x, animationElapsedTime),
+        y: interpolate(item.prev.y, item.next.y, animationElapsedTime),
+      });
+    } else if (item.status === 'added') {
+      if (item.next.x != null) {
+        // Extrapolate entry position: the point starts where it "would have been"
+        const entryX = item.next.x - shift;
+        result.push({
+          ...item.next,
+          x: interpolate(entryX, item.next.x, animationElapsedTime),
+          y: item.next.y,
+        });
+      } else {
+        result.push(item.next);
+      }
+    } else if (item.status === 'removed') {
+      if (item.prev.x != null) {
+        const exitX = item.prev.x + shift;
+        result.push({
+          ...item.prev,
+          x: interpolate(item.prev.x, exitX, animationElapsedTime),
+          y: item.prev.y,
+        });
+      }
+      // else: removed items are simply dropped
+    }
+  }
+
+  return result;
+};
 
 export interface Props {
   dataKey?: DataKey<any>;

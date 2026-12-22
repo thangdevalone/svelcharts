@@ -12,6 +12,9 @@ const alias = [
   { find: /^svelcharts$/, replacement: library('index.ts') },
 ];
 
+/** Dependencies have to be known before the first test: one that Vite discovers later reloads the page under it. */
+const compat = ['get', 'last', 'maxBy', 'omit', 'range', 'sortBy', 'sumBy', 'uniqBy'];
+
 export default defineConfig({
   test: {
     projects: [
@@ -27,7 +30,22 @@ export default defineConfig({
       {
         plugins: [svelte()],
         resolve: { alias, dedupe: ['svelte'] },
-        optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'react-dom/server', 'recharts'] },
+        optimizeDeps: {
+          include: [
+            'react',
+            'react-dom',
+            'react-dom/client',
+            'react-dom/server',
+            'recharts',
+            ...[
+              'd3-scale',
+              'd3-shape',
+              'decimal.js-light',
+              'esm-env',
+              ...compat.map((name) => `es-toolkit/compat/${name}`),
+            ].map((name) => `svelcharts > ${name}`),
+          ],
+        },
         test: {
           name: 'browser',
           include: ['tests/browser/**/*.spec.ts'],

@@ -20,6 +20,24 @@ export class Entry<Settings = unknown> implements Registration {
   }
 }
 
+/** What a series announces besides its settings. Kept apart, so that a new colour does not touch the geometry. */
+export interface ItemReader<Settings> {
+  settings: (id: string) => Settings;
+  legend?: (id: string) => readonly unknown[];
+  tooltip?: (id: string) => unknown;
+}
+
+export class ItemEntry<Settings = unknown> extends Entry<Settings> {
+  #reader: ItemReader<Settings>;
+  legend: readonly unknown[] = $derived.by(() => this.#reader.legend?.(this.id) ?? []);
+  tooltip: unknown = $derived.by(() => this.#reader.tooltip?.(this.id));
+
+  constructor(kind: string, id: string, reader: ItemReader<Settings>) {
+    super(kind, id, () => reader.settings(id));
+    this.#reader = reader;
+  }
+}
+
 /** Something to paint: a snippet, and the layer it belongs to. */
 export interface View extends Registration {
   readonly owner: string;
@@ -36,7 +54,7 @@ export interface Layer {
   readonly views: readonly View[];
 }
 
-type ListName = 'axes' | 'items' | 'views';
+type ListName = 'axes' | 'items' | 'views' | 'extras';
 
 /**
  * Everything the children of one chart have announced. Children never paint in place: they register here while they
@@ -46,7 +64,9 @@ export class Registry {
   readonly uid: string;
 
   axes = $state.raw<readonly Entry[]>([]);
-  items = $state.raw<readonly Entry[]>([]);
+  items = $state.raw<readonly ItemEntry[]>([]);
+  /** Settings of the parts that a chart has one of: legend and tooltip. */
+  extras = $state.raw<readonly Entry[]>([]);
   views = $state.raw<readonly View[]>([]);
 
   /** Set when the server could not collect registrations up front; layers below the children are then left out. */
@@ -84,8 +104,12 @@ export class Registry {
     return this.#claim(kind, (id) => this.#push('axes', new Entry(kind, id, read)));
   }
 
-  addItem<S>(kind: string, read: () => S): Entry<S> {
-    return this.#claim(kind, (id) => this.#push('items', new Entry(kind, id, read)));
+  addItem<S>(kind: string, reader: ItemReader<S>): ItemEntry<S> {
+    return this.#claim(kind, (id) => this.#push('items', new ItemEntry(kind, id, reader)));
+  }
+
+  addExtra<S>(kind: string, read: () => S): Entry<S> {
+    return this.#claim(kind, (id) => this.#push('extras', new Entry(kind, id, read)));
   }
 
   addView(view: Omit<View, 'id' | 'kind'>): View {
@@ -123,6 +147,7 @@ export class Registry {
     this.axes = collected.axes;
     this.items = collected.items;
     this.views = collected.views;
+    this.extras = collected.extras;
   }
 
   /**

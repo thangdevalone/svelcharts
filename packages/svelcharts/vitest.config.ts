@@ -10,6 +10,9 @@ const dir = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 /** Ported specs that touch real elements. */
 const needsBrowser = ['tests/recharts/util/getElementSize.spec.ts'];
 
+/** Dependencies have to be known before the first test: one that Vite discovers later reloads the page under it. */
+const compat = ['get', 'last', 'maxBy', 'omit', 'range', 'sortBy', 'sumBy', 'uniqBy'];
+
 export default defineConfig({
   test: {
     projects: [
@@ -40,7 +43,15 @@ export default defineConfig({
       },
       {
         plugins: [svelte()],
-        optimizeDeps: { include: ['svelte', 'svelte/internal/client', 'svelte/internal/disclose-version', 'esm-env'] },
+        optimizeDeps: {
+          include: [
+            'svelte',
+            'svelte/internal/client',
+            'svelte/internal/disclose-version',
+            'esm-env',
+            ...['d3-scale', 'd3-shape', 'decimal.js-light', ...compat.map((name) => `es-toolkit/compat/${name}`)],
+          ],
+        },
         test: {
           name: 'browser',
           include: ['tests/browser/**/*.spec.ts', ...needsBrowser],

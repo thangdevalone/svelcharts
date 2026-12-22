@@ -1,0 +1,104 @@
+// Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/LineDrawShape.tsx (the parts that need no React)
+
+/**
+ * Generates a simple stroke-dasharray string for animating a line draw effect.
+ *
+ * Uses `totalLength` as the gap (instead of `totalLength - length`) to prevent a floating-point
+ * precision artifact: when fractional dash and gap values are serialized to a string attribute
+ * and reparsed by the SVG renderer, their sum can differ from the actual path length by a ULP,
+ * causing the dasharray pattern to repeat and render a phantom dot at the path endpoint
+ * with round or square strokeLinecap.
+ *
+ * @param totalLength The total length of the SVG path
+ * @param length The currently visible portion of the path
+ * @returns A stroke-dasharray string like "50px 200px"
+ */
+function generateSimpleStrokeDasharray(totalLength: number, length: number): string {
+  return `${length}px ${totalLength}px`;
+}
+
+/**
+ * Normalizes a dash pattern to the even-length sequence used by SVG renderers.
+ * Odd-length stroke-dasharray values repeat once, so "5" behaves like "5 5".
+ *
+ * @param lines Array of dash/gap lengths to repeat
+ * @returns An even-length dash pattern
+ */
+function normalizeDashPattern(lines: number[]): number[] {
+  return lines.length % 2 !== 0 ? [...lines, ...lines] : lines;
+}
+
+/**
+ * Repeats a dash pattern array a given number of times.
+ *
+ * @param lines Array of dash/gap lengths to repeat
+ * @param count Number of times to repeat the pattern
+ * @returns A new array with the pattern repeated `count` times
+ */
+function repeat(lines: number[], count: number): number[] {
+  const result: number[] = [];
+  for (let i = 0; i < count; ++i) {
+    result.push(...lines);
+  }
+  return result;
+}
+
+/**
+ * Computes a stroke-dasharray string for animating a custom-dashed line draw effect.
+ *
+ * Given a user-specified dash pattern (e.g. `"7,3"`), this function builds a dasharray
+ * that reveals exactly `length` pixels of that pattern, followed by a gap of `totalLength`
+ * to hide the remainder of the path.
+ *
+ * Like {@link generateSimpleStrokeDasharray}, the trailing gap uses `totalLength` rather than
+ * `totalLength - length` to avoid floating-point precision artifacts with round/square strokeLinecap.
+ *
+ * @param length The currently visible portion of the path
+ * @param totalLength The total length of the SVG path
+ * @param lines The user-specified dash pattern as an array of numbers (e.g. [7, 3])
+ * @returns A stroke-dasharray string incorporating the custom dash pattern
+ */
+export function getStrokeDasharray(length: number, totalLength: number, lines: number[]): string {
+  const normalizedLines = normalizeDashPattern(lines);
+  const lineLength = normalizedLines.reduce((pre, next) => pre + next, 0);
+
+  // if lineLength is 0 return the default when no strokeDasharray is provided
+  if (!lineLength) {
+    return generateSimpleStrokeDasharray(totalLength, length);
+  }
+
+  const count = Math.floor(length / lineLength);
+  const remainLength = length % lineLength;
+  let remainLines: number[] = [];
+  for (let i = 0, sum = 0; i < normalizedLines.length; sum += normalizedLines[i] ?? 0, ++i) {
+    const lineValue = normalizedLines[i];
+    if (lineValue != null && sum + lineValue > remainLength) {
+      remainLines = [...normalizedLines.slice(0, i), remainLength - sum];
+      break;
+    }
+  }
+
+  const emptyLines = remainLines.length % 2 === 0 ? [0, totalLength] : [totalLength];
+
+  return [...repeat(normalizedLines, count), ...remainLines, ...emptyLines].map((line) => `${line}px`).join(', ');
+}
+
+/**
+ * Computes the animated stroke-dasharray for a line's entrance animation.
+ *
+ * @param userStrokeDasharray The user-specified stroke-dasharray (e.g. "5,3"), if any
+ * @param totalLength Total SVG path length
+ * @param visibleLength How much of the path should be visible
+ * @returns A stroke-dasharray string for the current animation frame
+ */
+export function computeAnimatedStrokeDasharray(
+  userStrokeDasharray: string | number | undefined,
+  totalLength: number,
+  visibleLength: number,
+): string {
+  if (userStrokeDasharray) {
+    const lines = `${userStrokeDasharray}`.split(/[,\s]+/gim).map((num) => parseFloat(num));
+    return getStrokeDasharray(visibleLength, totalLength, lines);
+  }
+  return generateSimpleStrokeDasharray(totalLength, visibleLength);
+}

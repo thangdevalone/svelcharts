@@ -25,12 +25,23 @@ export function getTickBoundaries(viewBox: CartesianViewBoxRequired, sign: numbe
   };
 }
 
+/**
+ * Measures a tick label. `atLeast` is an addition to Recharts: cheap sizes that the label is certain to reach, the
+ * cheapest first. A label that does not fit even then needs no measuring, which saves thousands of layout reads on an
+ * axis with many ticks and cannot change the result.
+ */
+export interface GetTickSize {
+  (tick: CartesianTickItem, index: number): number;
+  atLeast?: ReadonlyArray<(tick: CartesianTickItem, index: number) => number>;
+}
+
 export function isVisible(
   sign: number,
   tickPosition: number,
   getSize: () => number,
   start: number,
   end: number,
+  atLeast?: Iterable<() => number>,
 ): boolean {
   /* Since getSize() is expensive (it reads the ticks' size from the DOM), we do this check first to avoid calculating
    * the tick's size. */
@@ -38,9 +49,15 @@ export function isVisible(
     return false;
   }
 
-  const size = getSize();
+  const fits = (size: number) =>
+    sign * (tickPosition - (sign * size) / 2 - start) >= 0 && sign * (tickPosition + (sign * size) / 2 - end) <= 0;
 
-  return sign * (tickPosition - (sign * size) / 2 - start) >= 0 && sign * (tickPosition + (sign * size) / 2 - end) <= 0;
+  if (atLeast) {
+    for (const getMinSize of atLeast) {
+      if (!fits(getMinSize())) return false;
+    }
+  }
+  return fits(getSize());
 }
 
 export function getNumberIntervalTicks(

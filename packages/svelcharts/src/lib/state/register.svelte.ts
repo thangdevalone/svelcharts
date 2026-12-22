@@ -1,5 +1,5 @@
 import { createContext, getAllContexts, getContext, setContext, type Snippet } from 'svelte';
-import type { Entry, Registry } from './Registry.svelte.js';
+import type { Entry, ItemEntry, ItemReader, Registry } from './Registry.svelte.js';
 
 export const [getRegistry, setRegistry] = createContext<Registry>();
 
@@ -18,9 +18,16 @@ export function useAxis<S>(kind: string, read: () => S): Entry<S> {
   return axis;
 }
 
-export function useItem<S>(kind: string, read: () => S): Entry<S> {
+export function useExtra<S>(kind: string, read: () => S): Entry<S> {
   const registry = getRegistry();
-  const item = registry.addItem(kind, read);
+  const extra = registry.addExtra(kind, read);
+  $effect(() => () => registry.remove('extras', extra));
+  return extra;
+}
+
+export function useItem<S>(kind: string, reader: ItemReader<S>): ItemEntry<S> {
+  const registry = getRegistry();
+  const item = registry.addItem(kind, reader);
   $effect(() => () => registry.remove('items', item));
   return item;
 }

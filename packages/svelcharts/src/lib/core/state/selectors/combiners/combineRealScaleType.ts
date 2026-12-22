@@ -1,16 +1,11 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/state/selectors/combiners/combineRealScaleType.ts
 
-import * as d3Scales from 'd3-scale';
-import { upperFirst } from '../../../util/DataUtils.js';
-import type { D3ScaleType, RechartsScaleType } from '../../../util/types.js';
+import { isRegisteredScale } from '../../../util/scale/registry.js';
+import type { RechartsScaleType } from '../../../util/types.js';
 import type { BaseCartesianAxis } from '../../cartesianAxisSlice.js';
 
-function getD3ScaleName(name: string): D3ScaleType {
-  return `scale${upperFirst(name)}` as D3ScaleType;
-}
-
 function isSupportedScaleName(name: string): name is RechartsScaleType {
-  return getD3ScaleName(name) in d3Scales;
+  return isRegisteredScale(name);
 }
 
 export const combineRealScaleType = (
