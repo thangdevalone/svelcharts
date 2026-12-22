@@ -74,7 +74,7 @@
       <li>
         <div>
           <h3>Install the package</h3>
-          <p>It needs Svelte 5.</p>
+          <p>It needs Svelte 5.63 or later.</p>
         </div>
         <Install commands={data.install} />
       </li>

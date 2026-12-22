@@ -83,40 +83,37 @@
   <div class="left">
     <div class="chart">
       <ResponsiveContainer width="100%" height={300} initialDimension={{ width: 580, height: 300 }}>
-        <!-- A new chart for each: bars that are swapped for a BarStack inside of a running chart do not show up. -->
-        {#key isStacked}
-          {#if kind === 'bar'}
-            <BarChart {data} maxBarSize={44} title="Orders per month">
-              {@render frame()}
-              {#if isStacked}
-                <BarStack radius={[radius, radius, 0, 0]}>
-                  <Bar dataKey="online" fill={main} />
-                  <Bar dataKey="shops" fill={light} />
-                </BarStack>
-              {:else}
-                <Bar dataKey="online" fill={main} radius={[radius, radius, 0, 0]} />
-                <Bar dataKey="shops" fill={light} radius={[radius, radius, 0, 0]} />
-              {/if}
-            </BarChart>
-          {:else if kind === 'line'}
-            <LineChart {data} title="Orders per month">
-              {@render frame()}
-              <Line type={curve} dataKey="online" stroke={main} strokeWidth={2} />
-              <Line type={curve} dataKey="shops" stroke={light} strokeWidth={2} />
-            </LineChart>
-          {:else}
-            <AreaChart {data} title="Orders per month">
-              {@render frame()}
-              {#if isStacked}
-                <Area type={curve} stackId="all" dataKey="online" stroke={main} fill={main} />
-                <Area type={curve} stackId="all" dataKey="shops" stroke={light} fill={light} />
-              {:else}
-                <Area type={curve} dataKey="online" stroke={main} fill={main} />
-                <Area type={curve} dataKey="shops" stroke={light} fill={light} />
-              {/if}
-            </AreaChart>
-          {/if}
-        {/key}
+        {#if kind === 'bar'}
+          <BarChart {data} maxBarSize={44} title="Orders per month">
+            {@render frame()}
+            {#if isStacked}
+              <BarStack radius={[radius, radius, 0, 0]}>
+                <Bar dataKey="online" fill={main} />
+                <Bar dataKey="shops" fill={light} />
+              </BarStack>
+            {:else}
+              <Bar dataKey="online" fill={main} radius={[radius, radius, 0, 0]} />
+              <Bar dataKey="shops" fill={light} radius={[radius, radius, 0, 0]} />
+            {/if}
+          </BarChart>
+        {:else if kind === 'line'}
+          <LineChart {data} title="Orders per month">
+            {@render frame()}
+            <Line type={curve} dataKey="online" stroke={main} strokeWidth={2} />
+            <Line type={curve} dataKey="shops" stroke={light} strokeWidth={2} />
+          </LineChart>
+        {:else}
+          <AreaChart {data} title="Orders per month">
+            {@render frame()}
+            {#if isStacked}
+              <Area type={curve} stackId="all" dataKey="online" stroke={main} fill={main} />
+              <Area type={curve} stackId="all" dataKey="shops" stroke={light} fill={light} />
+            {:else}
+              <Area type={curve} dataKey="online" stroke={main} fill={main} />
+              <Area type={curve} dataKey="shops" stroke={light} fill={light} />
+            {/if}
+          </AreaChart>
+        {/if}
       </ResponsiveContainer>
     </div>
 

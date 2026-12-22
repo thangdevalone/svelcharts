@@ -145,6 +145,32 @@ async function use() {
   await page.close();
 }
 
+async function tryPlayground() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(`${origin}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const form = page.getByRole('form', { name: 'Change the chart' });
+  const panel = page
+    .locator('.chart')
+    .filter({ has: page.locator('.recharts-wrapper') })
+    .first();
+  const expectShapes = async (what, selector, count) => {
+    await page.waitForTimeout(150);
+    const found = await panel.locator(selector).count();
+    if (found !== count) problems.push(`/: ${what} shows ${found} of ${count} shapes`);
+  };
+  await expectShapes('the bar chart', '.recharts-bar-rectangle', 12);
+  await form.getByText('Stacked').click();
+  await expectShapes('the stacked bar chart', '.recharts-bar-rectangle', 12);
+  await form.getByText('Area', { exact: true }).click();
+  await expectShapes('the area chart', '.recharts-area-area', 2);
+  await form.getByText('Stacked').click();
+  await expectShapes('the area chart without a stack', '.recharts-area-area', 2);
+  await form.getByText('Bar', { exact: true }).click();
+  await expectShapes('the bar chart, back again', '.recharts-bar-rectangle', 12);
+  await page.close();
+}
+
 const half = Math.ceil(paths.length / 2);
 await Promise.all([
   visit({ width: 375, height: 812 }, paths.slice(0, half)),
@@ -152,6 +178,7 @@ await Promise.all([
   visit({ width: 1280, height: 900 }, paths.slice(0, half)),
   visit({ width: 1280, height: 900 }, paths.slice(half)),
   use(),
+  tryPlayground(),
 ]);
 await browser.close();
 await server.close();

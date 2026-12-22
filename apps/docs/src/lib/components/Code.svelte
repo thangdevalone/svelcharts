@@ -48,4 +48,17 @@
   button:hover {
     color: var(--ink);
   }
+  /* On a phone the lines are long and the button would cover them. */
+  @media (max-width: 600px) {
+    .code {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    button {
+      position: static;
+      grid-area: 1 / 2;
+      align-self: start;
+      margin: 0.6rem 0.5rem 0 0;
+    }
+  }
 </style>
