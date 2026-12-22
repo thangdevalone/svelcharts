@@ -1,0 +1,32 @@
+{
+  "name": "svelcharts-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24.22"
+  },
+  "scripts": {
+    "build": "pnpm --filter svelcharts build",
+    "check": "pnpm -r --parallel run check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r --parallel run test",
+    "test:consumer": "node scripts/test-consumer.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.2.0",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "17.15.1",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-svelte": "4.2.0",
+    "svelte": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "8.77.0"
+  }
+}

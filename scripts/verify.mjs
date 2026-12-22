@@ -1,0 +1,31 @@
+// Runs every check at the same time and prints the output of those that fail.
+import { exec } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const checks = {
+  format: 'pnpm run format:check',
+  lint: 'pnpm run lint',
+  'types: library': 'pnpm --filter svelcharts run check',
+  'types: parity': 'pnpm --filter @svelcharts/parity run check',
+  'tests: library': 'pnpm --filter svelcharts run test',
+  'tests: parity': 'pnpm --filter @svelcharts/parity run test',
+  'consumer app': 'pnpm run test:consumer',
+};
+
+const cwd = fileURLToPath(new URL('..', import.meta.url));
+
+const run = ([name, command]) =>
+  new Promise((resolve) => {
+    const start = performance.now();
+    exec(command, { cwd, maxBuffer: 5e7 }, (error, stdout, stderr) => {
+      const seconds = ((performance.now() - start) / 1000).toFixed(1);
+      console.log(`${error ? 'FAIL' : 'ok  '}  ${name} (${seconds}s)`);
+      resolve(error ? `\n===== ${name} =====\n${stdout}${stderr}` : '');
+    });
+  });
+
+const failures = (await Promise.all(Object.entries(checks).map(run))).filter(Boolean);
+if (failures.length > 0) {
+  console.error(failures.join('\n'));
+  process.exitCode = 1;
+}

@@ -1,0 +1,54 @@
+name: CI
+
+# Pushes to main run these checks through release.yml.
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: format and lint, os: ubuntu-latest, run: 'pnpm run format:check && pnpm run lint' }
+          - { name: types, os: ubuntu-latest, run: pnpm run check }
+          - { name: library tests, os: ubuntu-latest, run: pnpm --filter svelcharts run test, browser: true }
+          - { name: library tests (Windows), os: windows-latest, run: pnpm --filter svelcharts run test, browser: true }
+          - {
+              name: parity with Recharts,
+              os: ubuntu-latest,
+              run: pnpm --filter @svelcharts/parity run test,
+              browser: true,
+            }
+          - { name: package in SvelteKit, os: ubuntu-latest, run: pnpm run test:consumer, browser: true }
+          - { name: package builds (Windows), os: windows-latest, run: pnpm run build }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.browser
+        run: pnpm exec playwright install --with-deps chromium
+      - run: ${{ matrix.run }}
+
+  ci-ok:
+    if: always()
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.check.result }}" = success

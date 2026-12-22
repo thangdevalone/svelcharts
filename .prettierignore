@@ -1,0 +1,8 @@
+node_modules
+dist
+.svelte-kit
+.tmp
+pnpm-lock.yaml
+research
+docs/plan
+PLAN.md

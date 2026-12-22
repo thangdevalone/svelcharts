@@ -1,0 +1,10 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": false,
+    "types": ["$app/types", "node"],
+    "paths": { "svelcharts-src/*": ["./node_modules/svelcharts/dist/*"] }
+  },
+  "include": ["src", "*"]
+}

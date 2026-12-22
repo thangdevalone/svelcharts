@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  # Publishes nothing. Decides whether there is something to publish and keeps the tarball that passed the tests.
+  package:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          version=$(node -p "require('./packages/svelcharts/package.json').version")
+          publish=true
+          if [ "$version" = "0.0.0" ] || npm view "svelcharts@$version" version > /dev/null 2>&1; then publish=false; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "svelcharts $version, publish: $publish" >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.version.outputs.publish == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.version.outputs.publish == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: steps.version.outputs.publish == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          mkdir -p "$TARBALL_DIR"
+          pnpm run test:consumer
+        env:
+          TARBALL_DIR: ${{ runner.temp }}/tarball
+      - if: steps.version.outputs.publish == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/tarball
+          if-no-files-found: error
+
+  # The only job allowed to publish. It installs nothing, so no third-party code runs with that permission.
+  publish:
+    needs: package
+    if: needs.package.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: write # tag and GitHub release
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: tarball
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          case "$VERSION" in
+            *-*) npm_tag=next prerelease=--prerelease ;;
+            *) npm_tag=latest prerelease= ;;
+          esac
+          npm publish "./svelcharts-$VERSION.tgz" --access public --tag "$npm_tag"
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes $prerelease

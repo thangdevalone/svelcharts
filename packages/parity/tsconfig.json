@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "svelte"],
+    "paths": {
+      "#collect": ["../svelcharts/src/lib/state/collect.browser.ts"],
+      "svelcharts": ["../svelcharts/src/lib/index.ts"],
+      "svelcharts/core/*": ["../svelcharts/src/lib/core/*"]
+    }
+  },
+  "include": ["src", "tests", "*.ts"]
+}

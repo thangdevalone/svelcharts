@@ -1,0 +1,71 @@
+{
+  "name": "svelcharts",
+  "version": "0.0.0",
+  "description": "Composable SVG charts for Svelte 5 with a Recharts-compatible API.",
+  "keywords": [
+    "svelte",
+    "chart",
+    "charts",
+    "svg",
+    "visualization"
+  ],
+  "license": "MIT",
+  "author": "thangdevalone",
+  "homepage": "https://github.com/thangdevalone/svelcharts#readme",
+  "bugs": "https://github.com/thangdevalone/svelcharts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thangdevalone/svelcharts.git",
+    "directory": "packages/svelcharts"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#collect": {
+      "worker": "./dist/state/collect.server.js",
+      "browser": "./dist/state/collect.browser.js",
+      "default": {
+        "default": "./dist/state/collect.server.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "svelte-package --input src/lib --output dist && publint --strict",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "svelte": "^5.63.0"
+  },
+  "dependencies": {
+    "esm-env": "^1.2.2"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "3.0.3",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
+    "publint": "0.3.25",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
