@@ -1,11 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node", "svelte"],
+    "types": ["node", "svelte", "vitest/globals"],
     "paths": {
       "#collect": ["./src/lib/state/collect.server.ts"],
       "svelcharts-src/*": ["./src/lib/*"]
     }
   },
-  "include": ["src", "tests", "*.ts"]
+  "include": ["src", "tests", "*.ts"],
+  "exclude": ["tests/recharts", "node_modules", "dist"]
 }

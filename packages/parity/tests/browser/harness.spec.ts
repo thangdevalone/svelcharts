@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { compare } from '../src/compare.js';
-import { draw } from '../src/drawing.js';
-import { node } from '../src/fixture.js';
-import { fixtures } from '../src/fixtures.js';
-import { parsePath } from '../src/path.js';
-import { renderRecharts } from '../src/renderRecharts.js';
+import { compare } from '../../src/compare.js';
+import { draw } from '../../src/drawing.js';
+import { node } from '../../src/fixture.js';
+import { fixtures } from '../../src/fixtures.js';
+import { parsePath } from '../../src/path.js';
+import { renderRecharts } from '../../src/renderRecharts.js';
 
 describe('parsePath', () => {
   it.each([

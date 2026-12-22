@@ -1,0 +1,1495 @@
+{
+  "test/animation/AnimationController.typed.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/AnimationControllerImpl.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/CSSTransitionAnimate.timing.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/JavascriptAnimate.progress.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/JavascriptAnimate.timing.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/RechartsAnimation.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/easing.named.spec.ts": {
+    "status": "ported"
+  },
+  "test/animation/easing.spec.ts": {
+    "status": "ported"
+  },
+  "test/animation/legacyAnimationLengthChange.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/matchBy.spec.ts": {
+    "status": "ported"
+  },
+  "test/animation/timeoutController.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/useAnimationStartSnapshot.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/animation/util.spec.ts": {
+    "status": "ported"
+  },
+  "test/cartesian/Area.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Area.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Area.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Area/Area.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Area/Area.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Bar.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar.sparseEvents.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar.truncateByDomain.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar.zeroDimensionFiltering.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar/Bar.csstransition.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar/Bar.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Bar/Bar.labelIndex.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar/Bar.rerenderStability.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar/Bar.singleBand.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar/Bar.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar/Bar.stackedSingleDatum.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Bar/Bar.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Bar/Bar.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/BarStack.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Brush.preview.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/cartesian/Brush.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/cartesian/Brush.stacked.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/cartesian/Brush.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/cartesian/CartesianAxis.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/CartesianGrid/CartesianGrid.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/CartesianGrid/CartesianGrid.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/CartesianGrid/CartesianGrid.tickFontSize.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/ErrorBar.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/ErrorBar.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Funnel.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/cartesian/Funnel.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Funnel.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/cartesian/Funnel.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Funnel/Funnel.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/GraphicalItemClipPath.scale-behavior.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/GraphicalItemClipPath.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Line.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Line.sparseAnimationPath.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Line.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Line.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Line.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Reference.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/ReferenceArea.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/ReferenceArea.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/ReferenceDot.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/ReferenceDot.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/ReferenceLine/ReferenceLine.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/ReferenceLine/ReferenceLine.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/ReferenceLine/getEndPoints.spec.tsx": {
+    "status": "ported"
+  },
+  "test/cartesian/Scatter.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Scatter.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/Scatter.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/Scatter.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/Scatter/Scatter.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/XAxis.tickFormatter.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.autoHeight.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.barSize.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/XAxis/XAxis.brush.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/cartesian/XAxis/XAxis.categorydomain.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.dataKey.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.datatypes.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.hide.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.multiaxis.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.numberdomain.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.padding.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.padding_clip.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.state.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/cartesian/XAxis/XAxis.tick.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.timescale.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.type.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/XAxis/XAxis.vertical.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.7362.derivedDomain.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.7362.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.categoryWithItemDataKey.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.interval-zero.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.label.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/YAxis/YAxis.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.tick.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.tickFormatter.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.ticks.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.type.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/YAxis/YAxis.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/ZAxis.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/cartesian/ZAxis.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/cartesian/cartesianPositionToCSSTranslate.spec.ts": {
+    "status": "ported"
+  },
+  "test/cartesian/getCartesianPosition.spec.ts": {
+    "status": "ported"
+  },
+  "test/cartesian/getEquidistantTicks.spec.ts": {
+    "status": "ported"
+  },
+  "test/cartesian/getTicks.spec.ts": {
+    "status": "ported"
+  },
+  "test/cartesian/useAnimatedLineLength.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/AccessibilityLayer.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/chart/AccessibilityScans.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/AreaChart.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/chart/AreaChart.stacked.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/chart/AreaChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/BarChart.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/chart/BarChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/CategoricalChart.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/ComposedChart.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/chart/ComposedChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/FunnelChart.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/chart/FunnelChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/LineChart.multiseries.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/LineChart.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/LineChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/PieChart.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/PieChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/RadarChart.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/RadarChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/RadialBarChart.5966.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/RadialBarChart.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/RadialBarChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/RechartsWrapper.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/RechartsWrapper.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/Sankey.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/chart/Sankey.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/Sankey.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/ScatterChart.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/chart/ScatterChart.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/SunburstChart.labels.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/chart/SunburstChart.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/chart/SunburstChart.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/Treemap.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/chart/Treemap.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/chart/Treemap.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/chartEvents.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/chart/responsive.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/ActivePoints.allowDataOverflow.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/ActivePoints.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Cell.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/component/Cursor.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Cursor.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/component/Customized.spec.tsx": {
+    "status": "dropped",
+    "reason": "Deprecated component that is not ported"
+  },
+  "test/component/DefaultTooltipContent.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Dots.symbols.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Label.background.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/component/Label.halo.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/component/Label.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/component/Label.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/component/Label.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/LabelList.halo.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/component/LabelList.lazy.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/component/LabelList.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/component/Legend/Legend.dotSymbol.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Legend/Legend.itemSorter.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Legend/Legend.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Legend/Legend.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/component/Legend/Legend.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/ResponsiveContainer.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/ResponsiveContainerDataTest.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Text.background.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Text.grapheme.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Text.halo.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Text.searchBound.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Text.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Text.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/component/Text.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/ActiveDot.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.content.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.dataPointColors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.formatter.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.interactionPriority.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.multipleDataArrays.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.offset.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.payload.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.resize.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.state.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.sync.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/Tooltip.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/component/Tooltip/Tooltip.visibility.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/defaultIndex.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/graphicalItem.formatter.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/itemSorter.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/Tooltip/tooltipEventType.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/TooltipBoundingBox.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/component/responsiveContainerUtils.spec.ts": {
+    "status": "ported"
+  },
+  "test/container/ClipPath.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/container/chartDimensions.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/context/chartLayoutContext.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/fill/hierarchy.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/fill/interactive.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/fill/referenceAndGrid.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/fill/shapes.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/fill/symbolPath.spec.ts": {
+    "status": "ported"
+  },
+  "test/gallery/InspectionTools.spec.tsx": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/gallery/links.spec.ts": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/helper/a11y/color.spec.ts": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/helper/consoleWarningToError.spec.ts": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/helper/trim.spec.ts": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/hooks/useActiveTooltipDataPoints.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/hooks/useAxisDomain.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/hooks/useAxisInverseBandScale.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/hooks/useAxisScale.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/hooks/useAxisTicks.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/hooks/useOffset.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/polar/Pie/Pie-TwoLevelPieChart.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Pie/Pie.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Pie/Pie.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Pie/Pie.id-regression.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Pie/Pie.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Pie/Pie.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Pie/Pie.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/polar/Pie/PiePaddingAngleAnimation.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Pie/PieWithLegend.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/PolarAngleAxis/PolarAngleAxis.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/PolarAngleAxis/PolarAngleAxis.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/PolarAngleAxis/PolarAngleAxis.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/polar/PolarGrid.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/PolarGrid.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/PolarRadiusAxis.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/PolarRadiusAxis.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/PolarRadiusAxis.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/polar/Radar.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Radar.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Radar.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/polar/Radar/Radar.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/Radar/Radar.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/RadialBar/RadialBar.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/RadialBar/RadialBar.fill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/RadialBar/RadialBar.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/RadialBar/RadialBar.stackedDomain.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/RadialBar/RadialBar.theme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/polar/RadialBar/RadialBar.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/scripts/check-playwright-versions.spec.ts": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/scripts/no-clone-element.spec.ts": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/scripts/sync-playwright-versions.spec.ts": {
+    "status": "dropped",
+    "reason": "Tests the Recharts repository itself"
+  },
+  "test/shape/ActiveShape.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Cross.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Cross.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Curve.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Curve.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Dot.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Dot.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Polygon.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Polygon.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Rectangle.animation.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Rectangle.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Rectangle.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Sector.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Sector.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Symbols.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Symbols.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Trapezoid.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/shape/Trapezoid.typed.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/chartDataSlice.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/externalEventsMiddleware.spec.ts": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/state/graphicalItemsSlice.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/hooks.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/state/legendSlice.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/mouseEventsMiddleware.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/optionsSlice.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/redux-nesting.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/reduxDevtoolsJsonStringifyReplacer.spec.ts": {
+    "status": "dropped",
+    "reason": "React or Redux plumbing without a counterpart"
+  },
+  "test/state/referenceElementsSlice.spec.ts": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/state/selectors/areaSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/state/selectors/axisSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/barStackSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/state/selectors/brushSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/state/selectors/cartesianAxisSlice.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/combineNiceTicks.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/selectors/combiners/combineActiveTooltipIndex.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/selectors/combiners/combineAllBarPositions.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/selectors/combiners/combineConfiguredScale.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/selectors/combiners/combineCoordinateForDefaultIndex.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/selectors/combiners/combineDisplayedStackedData.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/selectors/combiners/combineRealScaleType.spec.ts": {
+    "status": "ported"
+  },
+  "test/state/selectors/containerSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/dataSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/effectiveDataKeySelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/legendSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/lineSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/pieSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/state/selectors/radarSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/state/selectors/radialBarSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/state/selectors/rootPropsSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/scatterSelectors.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/state/selectors/selectActiveTooltipIndex.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectAllAxes.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectAxisDomain.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectAxisDomainIncludingNiceTicks.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectAxisRangeWithReverse.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectAxisScale.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectBarRectangles.stackOffset.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/state/selectors/selectBaseAxis.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectCartesianItemsSettings.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectChartOffset.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectDisplayedData.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectIsTooltipActive.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectNumericalDomain.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectRealScaleType.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectStackGroups.spec.tsx": {
+    "status": "planned",
+    "phase": 3
+  },
+  "test/state/selectors/selectXAxisPosition.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectYAxisPosition.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/selectors.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/selectors/tooltipSelectors.zoom.spec.tsx": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/state/selectors/zoomSelectors.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/state/throttling.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/state/zoomSettingsSlice.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/state/zoomSlice.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/synchronisation/eventCenter.spec.ts": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/synchronisation/useChartSynchronisation.spec.tsx": {
+    "status": "planned",
+    "phase": 4
+  },
+  "test/theme/activeStyles.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/theme/autoTheme.spec.ts": {
+    "status": "ported"
+  },
+  "test/theme/automaticLabelColors.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/theme/cssStylesToSvgStyles.spec.ts": {
+    "status": "ported"
+  },
+  "test/theme/dataEntryStyles.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/theme/graphicalItemIdentity.spec.ts": {
+    "status": "ported"
+  },
+  "test/theme/graphicalItemOwnStyles.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/theme/labelTheme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/theme/pageBackground.spec.ts": {
+    "status": "ported"
+  },
+  "test/theme/themeAccessibility.spec.ts": {
+    "status": "ported"
+  },
+  "test/theme/themeFill.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/theme/useBackwardsCompatibleTheme.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/theme/useGraphicalItemIdentity.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/util/BarUtils.spec.tsx": {
+    "status": "ported"
+  },
+  "test/util/CartesianUtils/CartesianUtils.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/CartesianUtils/rectWithPoints.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/ChartUtils.spec.tsx": {
+    "status": "ported"
+  },
+  "test/util/ChartUtils/appendOffsetOfLegend.spec.tsx": {
+    "status": "ported"
+  },
+  "test/util/ChartUtils/getCateCoordinateOfLine.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/ChartUtils/getStackedData.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/ChartUtils/truncateByDomain.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/DataUtils.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/DomUtils.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/FunnelUtils.spec.tsx": {
+    "status": "planned",
+    "phase": 6
+  },
+  "test/util/Global.spec.ts": {
+    "status": "dropped",
+    "reason": "Replaced by esm-env and $props.id()"
+  },
+  "test/util/LRUCache.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/LogUtils.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/PolarUtils.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/ReactUtils.spec.tsx": {
+    "status": "dropped",
+    "reason": "React or Redux plumbing without a counterpart"
+  },
+  "test/util/ReduceCssCalcPrototype.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/ShallowEqual.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/TickUtils.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/axisPropsAreEqual.spec.ts": {
+    "status": "dropped",
+    "reason": "React or Redux plumbing without a counterpart"
+  },
+  "test/util/clsx.classnames.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/clsx.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/createChartHelpers.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/cursor/getCursorPoints.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/cursor/getCursorRectangle.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/cursor/getRadialCursorPoints.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/errorValue.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/getElementSize.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/getRelativeCoordinate.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/getSliced.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/isDomainSpecifiedByUser.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/isWellBehavedNumber.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/noUndefinedInDom.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/payload/getUniqPayload.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/propsAreEqual.spec.ts": {
+    "status": "dropped",
+    "reason": "React or Redux plumbing without a counterpart"
+  },
+  "test/util/resolveDefaultProps.spec.tsx": {
+    "status": "ported"
+  },
+  "test/util/round.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/scale/arithmetic.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/scale/createCategoricalInverse.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/scale/getNiceTickValues.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/scale/getTickValuesFixedDomain.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/svgPropertiesAndEvents.spec.ts": {
+    "status": "rewritten",
+    "where": "packages/svelcharts/tests/unit/svgAttributes.spec.ts and packages/parity/tests/browser/attributes.spec.ts"
+  },
+  "test/util/svgPropertiesNoEvents.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/tooltip/translate.spec.ts": {
+    "status": "ported"
+  },
+  "test/util/useAnimationId.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/useCells.spec.tsx": {
+    "status": "planned",
+    "phase": 5
+  },
+  "test/util/useElementSize.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/usePrefersReducedMotion.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/util/useUniqueId.spec.ts": {
+    "status": "dropped",
+    "reason": "Replaced by esm-env and $props.id()"
+  },
+  "test/util/zoom/ZoomOptions.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/util/zoom/transform.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/util/zoom/viewport.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/util/zoom/viewportWindow.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/util/zoom/zoomActions.spec.ts": {
+    "status": "dropped",
+    "reason": "Zoom is unexported and unreachable in Recharts 3.11.3"
+  },
+  "test/zIndex/AllZIndexPortals.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/zIndex/DefaultZIndexes.spec.ts": {
+    "status": "ported"
+  },
+  "test/zIndex/DynamicZIndex.spec.tsx": {
+    "status": "planned",
+    "phase": 2
+  },
+  "test/zIndex/getZIndexFromUnknown.spec.ts": {
+    "status": "ported"
+  },
+  "test/zIndex/zIndexSelectors.spec.ts": {
+    "status": "planned",
+    "phase": 2
+  }
+}

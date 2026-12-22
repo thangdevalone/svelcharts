@@ -7,12 +7,26 @@ import { aliases } from './tests/aliases.ts';
 
 const dir = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
+/** Ported specs that touch real elements. */
+const needsBrowser = ['tests/recharts/util/getElementSize.spec.ts'];
+
 export default defineConfig({
   test: {
     projects: [
       {
         test: { name: 'unit', include: ['tests/unit/**/*.spec.ts'], environment: 'node' },
         resolve: { alias: aliases('server') },
+      },
+      {
+        // Specs ported from Recharts, which rely on global test functions.
+        test: {
+          name: 'recharts',
+          include: ['tests/recharts/**/*.spec.ts'],
+          exclude: needsBrowser,
+          environment: 'node',
+          globals: true,
+          setupFiles: [dir('tests/recharts/setup.ts')],
+        },
       },
       {
         plugins: [svelte()],
@@ -29,7 +43,7 @@ export default defineConfig({
         optimizeDeps: { include: ['svelte', 'svelte/internal/client', 'svelte/internal/disclose-version', 'esm-env'] },
         test: {
           name: 'browser',
-          include: ['tests/browser/**/*.spec.ts'],
+          include: ['tests/browser/**/*.spec.ts', ...needsBrowser],
           setupFiles: [dir('tests/failOnConsole.ts')],
           browser: {
             enabled: true,

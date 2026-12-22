@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0, tiếp theo là giai đoạn 1.**
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 và 1, tiếp theo là giai đoạn 2.**
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,15 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 1 (2026-12-22)**
+
+- `core/` có khoảng 13.000 dòng, trích theo từng khai báo từ mã Recharts nên giữ nguyên tên, chữ ký và đường dẫn. React chỉ xuất hiện ở kiểu dữ liệu, đã thay bằng kiểu trung tính trong `core/platform.ts`.
+- 59 file test gốc chạy ở đây. Hai case dựa vào việc jsdom không có layout được thay bằng test trên phần tử thật.
+- Các hàm `compute*` không có test riêng trong Recharts, nên được so với mã Recharts đã phát hành trên 400 bộ dữ liệu ngẫu nhiên mỗi hàm.
+- `packages/parity/port-map.json` ghi trạng thái của đủ 388 file test. CI báo lỗi nếu bảng lệch với thực tế.
+- Khác bản gốc: `Math.min(...mảng)` thay bằng vòng lặp để không tràn bộ nhớ với data lớn; không dùng `process.env`.
+- Chưa có: `computeNode` của Treemap và layout Sunburst chưa được so ngẫu nhiên, làm ở giai đoạn 6. Các thân selector vô danh (offset, vị trí trục...) tách ra ở giai đoạn 2.
 
 **Ghi nhận từ giai đoạn 0 (2026-12-22)**
 

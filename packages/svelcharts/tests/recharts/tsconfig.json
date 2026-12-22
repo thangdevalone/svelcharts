@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // The specs keep Recharts' own, looser settings, so that they stay as close to the original as possible.
+    "noUncheckedIndexedAccess": false,
+    "paths": {}
+  },
+  "include": ["."],
+  "exclude": []
+}
