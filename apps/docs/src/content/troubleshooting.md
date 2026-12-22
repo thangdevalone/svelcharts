@@ -24,7 +24,7 @@ If the data is in `$state.raw`, assign a new array instead of changing the old o
 
 ## "There is no scale called time"
 
-Pass the scale as an object or register it first. See [dates](/docs/axes/#dates).
+Pass the scale as an object, or register it first. See [other scales](/docs/axes/#other-scales).
 
 ## A hydration warning in the console
 

@@ -1,19 +1,26 @@
 # svelcharts
 
-Charts for Svelte 5 with the API of Recharts. SVG, rendered on the server, with keyboard control built in.
+**Charts for Svelte 5, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
+the server and works with mouse, touch and keyboard.
 
-[Website and examples](https://svelcharts.vercel.app/) ·
-[API](https://svelcharts.vercel.app/docs/api/) ·
-[Migrate from Recharts](https://svelcharts.vercel.app/docs/migrate/) ·
-[Changelog](https://svelcharts.vercel.app/docs/changelog/)
+[Documentation](https://svelcharts.vercel.app/docs/) · [Examples](https://svelcharts.vercel.app/examples/) · [API](https://svelcharts.vercel.app/docs/api/) ·
+[Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
+
+![Bars, stacked areas, bars with a line, and bubbles, drawn by svelcharts](docs/images/charts.png)
+
+## Install
 
 ```bash
 npm install svelcharts
 ```
 
+You need Svelte 5.63 or later. There is nothing to configure and no stylesheet to import.
+
+## Your first chart
+
 ```svelte
 <script>
-  import { Line, LineChart, Tooltip, XAxis, YAxis } from 'svelcharts';
+  import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'svelcharts';
 
   const data = [
     { day: 'Mon', orders: 12 },
@@ -22,56 +29,67 @@ npm install svelcharts
   ];
 </script>
 
-<LineChart {data} width={560} height={260}>
-  <XAxis dataKey="day" />
-  <YAxis />
-  <Tooltip />
-  <Line dataKey="orders" stroke="#1f63d0" />
-</LineChart>
+<ResponsiveContainer width="100%" height={300}>
+  <BarChart {data} title="Orders per day">
+    <XAxis dataKey="day" />
+    <YAxis />
+    <Tooltip />
+    <Bar dataKey="orders" fill="#1f63d0" radius={[6, 6, 0, 0]} />
+  </BarChart>
+</ResponsiveContainer>
 ```
 
-**Early release.** Line, bar, area, scatter and composed charts are ready. Pie, radar and others follow; see the [roadmap](https://svelcharts.vercel.app/docs/roadmap/).
+`dataKey` names the field to show. Leave a part out, and it is gone. For lines, use `LineChart` and `Line` instead.
 
-svelcharts is not affiliated with or endorsed by the Recharts project. It ports code from Recharts under the MIT
-license; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## What you can build
 
-## Development
+|                 |                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------- |
+| **Charts**      | `LineChart`, `BarChart`, `AreaChart`, `ScatterChart`, and `ComposedChart` for mixtures |
+| **Series**      | `Line`, `Bar`, `BarStack`, `Area`, `Scatter`                                           |
+| **Parts**       | `XAxis`, `YAxis`, `ZAxis`, `CartesianGrid`, `Tooltip`, `Legend`, `Brush`, `ErrorBar`   |
+| **Notes**       | `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea`, `ReferenceDot`                 |
+| **In progress** | Pie, radar, radial bar, funnel, treemap, sankey and sunburst charts, themes            |
 
-Needs Node 24.22 or later, pnpm 12, and an installed Google Chrome (tests drive it headless).
+## Make it yours
 
-| Command              | What it does                                                                   |
-| -------------------- | ------------------------------------------------------------------------------ |
-| `pnpm install`       | Install everything                                                             |
-| `pnpm verify`        | Run every check in parallel: format, lint, types, tests, package, consumer app |
-| `pnpm test`          | Unit, SSR, browser and Recharts parity tests                                   |
-| `pnpm test:consumer` | Pack the library, install it in a real SvelteKit app, check SSR and hydration  |
+**Attributes.** Colours, widths and dashes are props. Corners are rounded with `radius`.
 
-## Releasing
+```svelte
+<Bar dataKey="orders" fill="#1f63d0" radius={[6, 6, 0, 0]} />
+<Line dataKey="visits" type="monotone" stroke="var(--brand)" strokeWidth={3} strokeLinecap="round" dot={false} />
+```
 
-Every pull request that changes the library adds a changeset (`pnpm changeset`). To release, run
-`pnpm changeset version`, commit the result and push it to `main`. The release workflow then runs all checks and, when
-the version is not on npm yet, publishes the tarball it tested, tags the commit and creates a GitHub release. Versions
-such as `0.1.0-alpha.0` go to the `next` dist-tag. Version `0.0.0` is never published.
+**Snippets.** Replace a part with your own markup: a tooltip, a dot, a bar, a label.
 
-It uses [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token in this repository.
-npm only offers that setting for packages that exist, which makes the very first publish a manual one:
+```svelte
+<Tooltip>
+  {#snippet content({ label, payload })}
+    <div class="card">{label}: {payload[0]?.value}</div>
+  {/snippet}
+</Tooltip>
+```
 
-1. Run `npm login`, then `pnpm build`, then `pnpm publish --access public` in `packages/svelcharts`.
-2. On npmjs.com, open the package settings and add a trusted publisher: GitHub Actions, repository
-   `thangdevalone/svelcharts`, workflow `release.yml`, environment `npm`, with `npm publish` allowed.
-3. In the settings of the GitHub repository, add the Actions variable `NPM_PUBLISH` with the value `true`.
+**Components.** Draw anything inside a chart, with its scales: see [your own parts](https://svelcharts.vercel.app/docs/hooks/).
 
-## Website
+## Why this one
 
-`apps/docs` is built from `main` by Vercel, with the settings in `vercel.json`. `pnpm run docs` starts it locally. The guides
-are Markdown files in `apps/docs/src/content`; `[example Name]` shows a component from `src/lib/examples` with its code.
+- **Familiar.** Names, props and defaults are those of Recharts 3. More than 170 drawings are compared with Recharts on
+  every change and agree to 0.01 pixels.
+- **Server rendering.** With SvelteKit the finished chart is in the HTML, and it does not flicker when the page starts.
+- **Fast.** 10,000 points appear in 44 ms, compared with 503 ms in Recharts, and the bundle of a typical line chart is
+  40% smaller. [How this was measured](https://svelcharts.vercel.app/docs/performance/)
+- **Accessible.** Arrow keys move from point to point, screen readers hear the values, reduced motion is respected.
 
-## Layout
+## Status
 
-| Folder                | Contents                                                           |
-| --------------------- | ------------------------------------------------------------------ |
-| `packages/svelcharts` | The library, the only published package                            |
-| `apps/docs`           | The website. Its API reference is read from the sources            |
-| `packages/parity`     | Renders the same fixture in Recharts and svelcharts, compares them |
-| `fixtures/consumers`  | Apps that install the packed library                               |
-| `research`            | Prototypes and benchmarks behind the plan                          |
+This is an early release. Until version 1.0, an update may change how something works; the
+[changelog](https://svelcharts.vercel.app/docs/changelog/) says so. Automated tests run in Chrome. Firefox, Safari and phones have not been
+tested systematically yet.
+
+To report a bug or to help, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). Contains code ported from [Recharts](https://github.com/recharts/recharts), also MIT; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with or endorsed by the Recharts project.

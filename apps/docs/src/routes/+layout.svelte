@@ -24,13 +24,26 @@
 <a class="skip" href="#content">Skip to content</a>
 <header>
   <div class="container">
-    <a class="logo" href="/">svelcharts</a>
+    <a class="logo" href="/">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#14213d" />
+        <path
+          d="M6 22l6-8 5 4 9-11"
+          fill="none"
+          stroke="#5aa9ff"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      svelcharts
+    </a>
     <nav aria-label="Main">
       {#each links as { title, href, isCurrent } (href)}
         <a {href} aria-current={isCurrent ? 'page' : undefined}>{title}</a>
       {/each}
-      <a href={github}>GitHub</a>
-      <a href={npm}>npm</a>
+      <a class="outside" href={github}>GitHub</a>
+      <a class="outside" href={npm}>npm</a>
     </nav>
   </div>
 </header>
@@ -82,6 +95,9 @@
     padding-block: 0.8rem;
   }
   .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     font-weight: 700;
     font-size: 1.15rem;
     letter-spacing: -0.02em;
@@ -106,10 +122,27 @@
     min-height: 70vh;
   }
   footer {
-    margin-top: 5rem;
+    margin-top: 3rem;
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.9rem;
-    padding-block: 1.25rem;
+    padding-block: 2rem;
+  }
+  footer .container {
+    display: grid;
+    gap: 0.75rem;
+  }
+  footer p {
+    margin: 0;
+    max-width: 46rem;
+  }
+  @media (max-width: 640px) {
+    header nav {
+      gap: 0.25rem 1rem;
+    }
+    /* They are in the footer too. */
+    .outside {
+      display: none;
+    }
   }
 </style>

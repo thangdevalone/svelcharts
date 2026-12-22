@@ -23,4 +23,4 @@ Automated tests run in Chrome. Firefox, Safari and phones have not been tested s
 
 ## Help out
 
-Bug reports are welcome on [GitHub](https://github.com/thangdevalone/svelcharts/issues). To work on the code, see [development](https://github.com/thangdevalone/svelcharts#development).
+Bug reports are welcome on [GitHub](https://github.com/thangdevalone/svelcharts/issues). To work on the code, see [the guide for contributors](https://github.com/thangdevalone/svelcharts/blob/main/CONTRIBUTING.md).

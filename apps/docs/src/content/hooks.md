@@ -32,9 +32,11 @@ The marker is this component:
 {/if}
 ```
 
+The first line tells Svelte that this component contains SVG, not HTML.
+
 Call these functions while the component initialises, as with context in Svelte. They return an object, and `current` is always up to date. Read it in the markup, in a `$derived` or in an `$effect`.
 
-## What there is
+## The functions
 
 | Function                                                       | `current`                                                 |
 | -------------------------------------------------------------- | --------------------------------------------------------- |

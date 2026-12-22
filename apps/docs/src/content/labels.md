@@ -25,11 +25,15 @@ group: Guides
 </Bar>
 ```
 
+[example BarLabels]
+
 Labels appear when the animation has finished.
 
 ## Limits and marked areas
 
 `ReferenceLine`, `ReferenceArea` and `ReferenceDot` take values of the axes, not pixels.
+
+This chart has a line for a limit:
 
 [example Composed]
 
@@ -37,6 +41,10 @@ Labels appear when the animation has finished.
 <ReferenceArea x1="Mar" x2="May" label="Sale" />
 <ReferenceDot x="Apr" y={148} r={6} fill="red" />
 ```
+
+And this one an area for a period, and a dot with a note:
+
+[example Annotation]
 
 What lies outside of the axes is not drawn. `ifOverflow="extendDomain"` makes the axis longer instead.
 
