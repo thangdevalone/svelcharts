@@ -14,7 +14,7 @@
 <ResponsiveContainer width="100%" height={160}>
   <LineChart {data} syncId="server" title="Load">
     <XAxis dataKey="hour" />
-    <YAxis unit="%" />
+    <YAxis unit="%" tickCount={3} />
     <Tooltip />
     <Line type="monotone" dataKey="load" unit="%" stroke="#1f63d0" strokeWidth={2} />
   </LineChart>
@@ -22,7 +22,7 @@
 <ResponsiveContainer width="100%" height={160}>
   <AreaChart {data} syncId="server" title="Memory">
     <XAxis dataKey="hour" />
-    <YAxis unit=" GB" />
+    <YAxis unit=" GB" tickCount={3} />
     <Tooltip />
     <Area type="monotone" dataKey="memory" unit=" GB" stroke="#0f766e" fill="#0f766e" />
   </AreaChart>

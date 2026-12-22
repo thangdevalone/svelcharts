@@ -16,10 +16,10 @@ In a `ScatterChart`, the axes say which fields to use, and both are number axes.
 
 `shape` is `circle`, `cross`, `diamond`, `square`, `star`, `triangle` or `wye`, or a snippet that draws the point. `activeShape` is for the point under the pointer.
 
+`fill` in a data entry colours a single point.
+
 ## A line through the points
 
 `line` connects them in the order of the data. With `lineType="fitting"` it is the straight line that fits them best.
 
-```svelte
-<Scatter data={points} fill="#1f63d0" line lineType="fitting" />
-```
+[example TrendLine]

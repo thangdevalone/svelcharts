@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { Component } from 'svelte';
 
-  const components = import.meta.glob('../examples/*.svelte', { import: 'default', eager: true }) as Record<
+  export const components = import.meta.glob('../examples/*.svelte', { import: 'default', eager: true }) as Record<
     string,
     Component
   >;

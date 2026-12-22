@@ -17,4 +17,12 @@ Handlers on the chart receive the active point first, and the DOM event second.
 
 Charts take `onclick`, `ondblclick`, `oncontextmenu`, `onmousedown`, `onmouseup`, `onmousemove`, `onmouseenter`, `onmouseleave`, `ontouchstart`, `ontouchmove` and `ontouchend`.
 
+## Handlers on a series
+
+Handlers on a `Bar` or a `Scatter` receive the bar or the point first, then its index and the DOM event. The data entry is its `payload`.
+
+```svelte
+<Bar dataKey="value" onclick={(bar, index, event) => select(bar.payload)} />
+```
+
 Handlers on a `Line` are those of its SVG path, and receive the DOM event alone. A thin line is hard to hit, so prefer the chart, or a dot that you draw with a snippet.
