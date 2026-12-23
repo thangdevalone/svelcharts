@@ -8,10 +8,12 @@
 
   const path = $derived(page.url.pathname);
   const isApi = $derived(path.startsWith('/docs/api'));
+  const isChangelog = $derived(path.startsWith('/docs/changelog'));
   const links = $derived([
-    { title: 'Docs', href: '/docs/', isCurrent: path.startsWith('/docs') && !isApi },
+    { title: 'Docs', href: '/docs/', isCurrent: path.startsWith('/docs') && !isApi && !isChangelog },
     { title: 'API', href: '/docs/api/', isCurrent: isApi },
     { title: 'Examples', href: '/examples/', isCurrent: path.startsWith('/examples') },
+    { title: 'Changelog', href: '/docs/changelog/', isCurrent: isChangelog },
   ]);
 </script>
 
@@ -25,7 +27,7 @@
 </svelte:head>
 
 <a class="skip" href="#content">Skip to content</a>
-<header>
+<header class={{ home: path === '/' }}>
   <div class="container">
     <a class="logo" href="/">
       <Logo />
@@ -33,7 +35,7 @@
     </a>
     <nav aria-label="Main">
       {#each links as { title, href, isCurrent } (href)}
-        <a {href} aria-current={isCurrent ? 'page' : undefined}>{title}</a>
+        <a {href} class={{ outside: title === 'Changelog' }} aria-current={isCurrent ? 'page' : undefined}>{title}</a>
       {/each}
       <a class="outside" href={github}>GitHub</a>
       <a class="outside" href={npm}>npm</a>
@@ -83,6 +85,19 @@
     z-index: 10;
     background: #fff;
     border-bottom: 1px solid var(--line);
+  }
+  .home {
+    border-color: #ffffff1f;
+    background: #0f1117;
+  }
+  .home :is(.logo, nav a) {
+    color: #fff;
+  }
+  .home .container {
+    width: min(1240px, 100% - 2.5rem);
+  }
+  .home nav a:hover {
+    color: #ff9b78;
   }
   header .container {
     display: flex;

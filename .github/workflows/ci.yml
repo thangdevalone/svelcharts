@@ -38,6 +38,13 @@ jobs:
               browser: chromium,
             }
           - { name: package in SvelteKit, os: ubuntu-latest, run: pnpm run test:consumer, browser: chromium }
+          - { name: Svelte 3 and 4, os: ubuntu-latest, run: pnpm run test:legacy, browser: chromium }
+          - {
+              name: oldest Svelte 5,
+              os: ubuntu-latest,
+              run: 'node scripts/use-svelte.mjs 5.58.1 && pnpm install --no-frozen-lockfile && pnpm --filter svelcharts run test',
+              browser: chromium,
+            }
           - {
               name: website,
               os: ubuntu-latest,

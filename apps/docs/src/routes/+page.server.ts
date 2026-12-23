@@ -114,10 +114,13 @@ async function templates(): Promise<Templates> {
   return { bar, stackedBar, line, area, stackedArea, pie: await pie() };
 }
 
+const first = orders.replace(/ initialDimension=\{\{.*?\}\}/, '');
+
 export const load = async () => ({
   install: await installCommands(),
   templates: await templates(),
-  orders: await highlight(orders.replace(/ initialDimension=\{\{.*?\}\}/, '')),
+  orders: await highlight(first),
+  ordersOld: await highlight(first.replace("'svelcharts'", "'svelcharts/legacy'").replace(' lang="ts"', '')),
   recharts: await highlight(
     `<LineChart width={480} height={260} data={data}>
   <XAxis dataKey="day" />

@@ -6,7 +6,7 @@
 
   const data = $derived([
     { library: 'svelcharts', value: svelcharts, fill: '#ff3e00' },
-    { library: 'Recharts', value: recharts, fill: '#cdd2de' },
+    { library: 'Recharts', value: recharts, fill: '#4a4f5e' },
   ]);
 </script>
 
@@ -19,7 +19,7 @@
       width={100}
       axisLine={false}
       tickLine={false}
-      tick={{ fill: '#14161f', fontSize: 15 }}
+      tick={{ fill: '#d5d8e0', fontSize: 15 }}
     />
     <Tooltip cursor={false} />
     <Bar
@@ -31,7 +31,7 @@
       label={{
         position: 'right',
         formatter: (value) => `${value} ${unit}`,
-        fill: '#14161f',
+        fill: '#fff',
         fontSize: 15,
         fontWeight: 600,
       }}

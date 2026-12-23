@@ -1,8 +1,11 @@
 <script lang="ts">
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
+  import Builder from '#lib/landing/Builder.svelte';
   import Compare from '#lib/landing/Compare.svelte';
   import Gallery from '#lib/landing/Gallery.svelte';
+  import InView from '#lib/landing/InView.svelte';
+  import Live from '#lib/landing/Live.svelte';
   import Orders from '#lib/landing/Orders.svelte';
   import OwnShape from '#lib/landing/OwnShape.svelte';
   import OwnTheme from '#lib/landing/OwnTheme.svelte';
@@ -11,50 +14,74 @@
   import { github } from '#lib/links.js';
 
   let { data } = $props();
+
+  let isOld = $state(false);
+  let isCopied = $state(false);
+  async function copyInstall() {
+    await navigator.clipboard.writeText('npm install svelcharts');
+    isCopied = true;
+    setTimeout(() => (isCopied = false), 1500);
+  }
 </script>
 
 <svelte:head>
-  <title>svelcharts: charts for Svelte 5 with the Recharts API</title>
+  <title>svelcharts: charts for Svelte with the Recharts API</title>
   <meta
     name="description"
-    content="Composable SVG charts for Svelte 5. The components and props of Recharts, rendered on the server, with keyboard control built in."
+    content="Composable SVG charts for Svelte 3, 4 and 5. The components and props of Recharts, rendered on the server, with keyboard control built in."
   />
 </svelte:head>
 
 <div class="landing">
-  <section class="container hero">
-    <div>
-      <h1>Charts for Svelte&nbsp;5</h1>
-      <p class="lead">Build charts from components, with the API you know from Recharts.</p>
-      <p class="actions">
-        <a class="button primary" href="/docs/">Get started</a>
-        <a class="button" href="/examples/">See examples</a>
-      </p>
+  <section class="hero">
+    <div class="container">
+      <div class="start">
+        <h1>Write Svelte.<br />Get a chart.</h1>
+        <div>
+          <p>Every part of a chart is a component: lines, bars, axes, tooltips. The names are those of Recharts.</p>
+          <p class="actions">
+            <a class="button primary" href="/docs/">Get started</a>
+            <button type="button" class="button command" onclick={copyInstall}>
+              <code>npm install svelcharts</code>
+              <span aria-live="polite">{isCopied ? 'Copied' : 'Copy'}</span>
+            </button>
+          </p>
+        </div>
+      </div>
+      <Builder />
     </div>
-    <Install commands={data.install} />
-  </section>
-
-  <section class="container play" aria-label="Try it">
-    <Playground templates={data.templates} />
   </section>
 
   <section class="container">
     <h2>All the charts of Recharts</h2>
-    <p class="lead">Also scatter, funnel, radial bar, sankey and sunburst. <a href="/examples/">See them all</a></p>
+    <p class="lead">Also scatter, sunburst and mixtures of them. <a href="/examples/">See them all</a></p>
     <Gallery />
   </section>
 
   <section class="container">
-    <h2>Your first chart</h2>
+    <h2>Start in a minute</h2>
     <p class="lead">Install the package and paste this into a component. There is no stylesheet and no setup.</p>
     <div class="pair">
-      <Code {...data.orders} label="Source of the chart" />
-      <div class="result"><Orders /></div>
+      <div>
+        <Install commands={data.install} />
+        <div class="versions" role="group" aria-label="Your version of Svelte">
+          <button type="button" aria-pressed={!isOld} onclick={() => (isOld = false)}>Svelte 5</button>
+          <button type="button" aria-pressed={isOld} onclick={() => (isOld = true)}>Svelte 3 and 4</button>
+        </div>
+        <Code {...isOld ? data.ordersOld : data.orders} label="Source of the chart" />
+      </div>
+      <div class="result"><InView><Orders /></InView></div>
     </div>
   </section>
 
   <section class="container">
-    <h2>Change any part of it</h2>
+    <h2>Change it, then copy the code</h2>
+    <p class="lead">Choose the kind of chart, the corners and the colours.</p>
+    <Playground templates={data.templates} />
+  </section>
+
+  <section class="container">
+    <h2>Or draw it your way</h2>
     <p class="lead">
       Replace shapes and tooltips with your own markup, or set colours with CSS.
       <a href="/docs/customising/">Learn how to customise</a>
@@ -75,23 +102,26 @@
     </div>
   </section>
 
-  <section class="container">
-    <h2>Smaller and faster than Recharts</h2>
-    <p class="lead">Ten times faster with a lot of data, and half the download.</p>
-    <div class="sides">
-      <div>
-        <h3>Drawing 10,000 points</h3>
-        <Compare title="Main thread time" unit="ms" svelcharts={47} recharts={502} />
+  <section class="speed">
+    <div class="container">
+      <h2>Fast enough to move</h2>
+      <p class="lead">Ten times faster than Recharts with a lot of data, and half the download.</p>
+      <Live />
+      <div class="sides">
+        <div>
+          <h3>Drawing 10,000 points</h3>
+          <Compare title="Main thread time" unit="ms" svelcharts={47} recharts={502} />
+        </div>
+        <div>
+          <h3>Download size of a line chart</h3>
+          <Compare title="Size with gzip" unit="KB" svelcharts={59.7} recharts={117.7} />
+        </div>
       </div>
-      <div>
-        <h3>Download size of a line chart</h3>
-        <Compare title="Size with gzip" unit="KB" svelcharts={59.7} recharts={117.7} />
-      </div>
+      <p class="note">
+        Recharts 3.11.3 in Chrome 159 on a desktop. Sizes are with gzip, without the framework.
+        <a href="{github}/tree/main/packages/parity/bench">See the benchmark</a>
+      </p>
     </div>
-    <p class="note">
-      Recharts 3.11.3 in Chrome 159 on a desktop. Sizes are with gzip, without the framework.
-      <a href="{github}/tree/main/packages/parity/bench">See the benchmark</a>
-    </p>
   </section>
 
   <section class="container">
@@ -119,13 +149,14 @@
   }
   h1 {
     margin: 0;
-    font-size: clamp(2.5rem, 5.2vw, 3.75rem);
-    line-height: 1.05;
-    letter-spacing: -0.04em;
+    color: #fff;
+    font-size: clamp(3rem, 7.4vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
   }
   h2 {
     margin: 0 0 0.6rem;
-    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-size: clamp(1.9rem, 3.8vw, 2.9rem);
     letter-spacing: -0.03em;
   }
   h3 {
@@ -139,28 +170,107 @@
     font-size: 1.1rem;
   }
 
+  .hero,
+  .speed {
+    color: #b4b8c4;
+    background: #0f1117;
+  }
   .hero {
+    overflow: clip;
+    padding-block: 3.75rem 5.5rem;
+    background: radial-gradient(60rem 34rem at 78% 58%, #ff3e0038, transparent 70%), #0f1117;
+  }
+  .hero .container {
+    width: min(1240px, 100% - 2.5rem);
+  }
+  .start {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
     align-items: end;
-    gap: 2rem 4rem;
-    padding-top: 5rem;
+    gap: 1.5rem 3rem;
+    margin-bottom: 2.75rem;
   }
-  .hero .lead {
-    margin: 1rem 0 1.75rem;
-    font-size: 1.2rem;
+  .start p {
+    margin: 0;
+    font-size: 1.15rem;
   }
-  .hero :global(.code) {
-    margin-bottom: 0;
-  }
-  .actions {
+  .start .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin: 0;
+    margin-top: 1.25rem;
+    font-size: 1rem;
   }
-  .play {
-    padding-top: 3rem;
+  .command {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .command code {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .command span {
+    min-width: 3.4rem;
+    color: #ff9b78;
+    text-align: left;
+  }
+  .hero .button {
+    color: #fff;
+    background: none;
+    border-color: #ffffff40;
+  }
+  .hero .button:hover {
+    background: #ffffff14;
+  }
+  .hero .button.primary {
+    color: #14161f;
+    background: #fff;
+    border-color: #fff;
+  }
+  .hero .button.primary:hover {
+    background: #ffe3d9;
+  }
+  .speed {
+    margin-top: 7rem;
+    padding-block: 5.5rem;
+  }
+  .speed h2,
+  .speed h3 {
+    color: #fff;
+  }
+  .speed .note {
+    color: #a2a7b5;
+  }
+  .speed a {
+    color: #ff9b78;
+  }
+  .versions {
+    display: inline-flex;
+    margin-top: 1rem;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--tint);
+  }
+  .versions button {
+    padding: 0.3rem 0.8rem;
+    border: 0;
+    border-radius: 7px;
+    color: var(--text);
+    background: none;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .versions button[aria-pressed='true'] {
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 0 1px 2px #14213d33;
+  }
+  .versions + :global(.code) {
+    margin-top: 0.5rem;
   }
 
   .pair,
@@ -174,7 +284,6 @@
     gap: 2rem 2.5rem;
     align-items: center;
   }
-  .pair :global(.code),
   .sides :global(.code) {
     margin: 0;
   }
@@ -213,12 +322,13 @@
       padding-top: 5rem;
     }
     .hero {
-      padding-top: 3rem;
+      padding-block: 3rem 3.5rem;
     }
-    .play {
-      padding-top: 2rem;
+    .speed {
+      margin-top: 5rem;
+      padding-block: 4rem;
     }
-    .hero,
+    .start,
     .pair,
     .sides,
     .own {

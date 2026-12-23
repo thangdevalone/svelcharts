@@ -24,8 +24,9 @@ const run = ([name, command]) =>
     });
   });
 
-// The website uses the built library, which the consumer app check has just written.
+// These use the built library, which the consumer app check has just written.
 const afterwards = {
+  'Svelte 3 and 4': 'node -e "process.env.SKIP_BUILD=1;import(\'./scripts/test-legacy.mjs\')"',
   'types: website': 'pnpm --filter @svelcharts/docs run check',
   'website builds and works':
     'pnpm --filter @svelcharts/docs run build && pnpm --filter @svelcharts/docs run test:site',

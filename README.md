@@ -2,7 +2,7 @@
 
 # svelcharts
 
-**Charts for Svelte 5, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
+**Charts for Svelte, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
 the server and works with mouse, touch and keyboard.
 
 [Documentation](https://svelcharts.vercel.app/docs/) · [Examples](https://svelcharts.vercel.app/examples/) · [API](https://svelcharts.vercel.app/docs/api/) ·
@@ -16,7 +16,8 @@ the server and works with mouse, touch and keyboard.
 npm install svelcharts
 ```
 
-You need Svelte 5.63 or later. There is nothing to configure and no stylesheet to import.
+There is nothing to configure and no stylesheet to import. With Svelte 5 (5.58.1 or later) import from `svelcharts`. With
+Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.vercel.app/docs/older-svelte/).
 
 ## Your first chart
 
@@ -36,7 +37,7 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
     <XAxis dataKey="day" />
     <YAxis />
     <Tooltip />
-    <Bar dataKey="orders" fill="#1f63d0" radius={[6, 6, 0, 0]} />
+    <Bar dataKey="orders" fill="#ff3e00" radius={[6, 6, 0, 0]} />
   </BarChart>
 </ResponsiveContainer>
 ```
@@ -58,7 +59,7 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
 **Attributes.** Colours, widths and dashes are props. Corners are rounded with `radius`.
 
 ```svelte
-<Bar dataKey="orders" fill="#1f63d0" radius={[6, 6, 0, 0]} />
+<Bar dataKey="orders" fill="#ff3e00" radius={[6, 6, 0, 0]} />
 <Line dataKey="visits" type="monotone" stroke="var(--brand)" strokeWidth={3} strokeLinecap="round" dot={false} />
 ```
 

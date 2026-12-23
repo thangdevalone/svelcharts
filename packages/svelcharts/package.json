@@ -1,10 +1,11 @@
 {
   "name": "svelcharts",
   "version": "0.2.0",
-  "description": "Composable SVG charts for Svelte 5 with a Recharts-compatible API.",
+  "description": "Composable SVG charts for Svelte 3, 4 and 5 with a Recharts-compatible API.",
   "keywords": [
     "svelte",
     "svelte5",
+    "svelte4",
     "chart",
     "charts",
     "line-chart",
@@ -23,7 +24,8 @@
   },
   "type": "module",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/legacy/*/modules/**"
   ],
   "exports": {
     ".": {
@@ -31,7 +33,26 @@
       "svelte": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./legacy": {
+      "types": "./dist/legacy/index.d.ts",
+      "svelte": "./dist/legacy/index.js",
+      "default": "./dist/legacy/index.js"
+    },
+    "./legacy/engine": {
+      "types": "./dist/index.d.ts",
+      "worker": "./dist/legacy/server/engine.js",
+      "browser": "./dist/legacy/browser/engine.js",
+      "default": "./dist/legacy/server/engine.js"
+    },
     "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "legacy": [
+        "./dist/legacy/index.d.ts"
+      ]
+    }
   },
   "imports": {
     "#collect": {
@@ -48,12 +69,12 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "svelte-package --input src/lib --output dist && publint --strict",
+    "build": "svelte-package --input src/lib --output dist && node scripts/build-legacy.mjs && publint --strict",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p tests/recharts",
     "test": "vitest run"
   },
   "peerDependencies": {
-    "svelte": "^5.63.0"
+    "svelte": "^3.55.0 || ^4.0.0 || ^5.58.1"
   },
   "dependencies": {
     "@types/d3-shape": "^3.2.0",

@@ -14,6 +14,7 @@ Needs Node 24.22 or later, pnpm 12, and an installed Google Chrome (tests drive 
 | `pnpm run docs`      | Start the website locally                                                      |
 | `pnpm test`          | Unit, SSR, browser and Recharts parity tests                                   |
 | `pnpm test:consumer` | Pack the library, install it in a real SvelteKit app, check SSR and hydration  |
+| `pnpm test:legacy`   | Use the packed library in apps with Svelte 3 and Svelte 4                      |
 
 The browser tests, the comparison with Recharts and the test of the website also run in Firefox and WebKit, the engine of
 Safari. CI does that for every pull request. To do it locally, install one with `pnpm exec playwright install firefox` and

@@ -14,6 +14,15 @@ export interface Page {
   body: string;
 }
 
+const changes = Object.values(
+  import.meta.glob('../../../../.changeset/*.md', { query: '?raw', import: 'default', eager: true }) as typeof files,
+);
+const toListItem = (text: string) =>
+  `- ${text
+    .replace(/^---[\s\S]*?---/, '')
+    .trim()
+    .replaceAll('\n', '\n  ')}`;
+
 const pages = new Map<string, Page>();
 for (const [path, text] of Object.entries(files)) {
   const slug = path.split('/').at(-1)!.replace('.md', '');
@@ -27,16 +36,18 @@ for (const [path, text] of Object.entries(files)) {
     body: body!,
   });
 }
+/** Changes that are finished and wait for the next release. */
+const upcoming = changes.length > 0 ? `## Next release\n\n${changes.map(toListItem).join('\n')}\n` : '';
 pages.set('changelog', {
   slug: 'changelog',
   title: 'Changelog',
   description: 'What changed in each release.',
   group: 'Help',
-  body: changelog.replace(/^# .*$/m, ''),
+  body: `${upcoming}${changelog.replace(/^# .*$/m, '')}`,
 });
 
 const order = [
-  ...['ssr', 'migrate'],
+  ...['ssr', 'older-svelte', 'migrate'],
   ...[
     'lines',
     'bars',
