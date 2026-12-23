@@ -1,5 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/theme/useBackwardsCompatibleTheme.ts, useGraphicalItemIdentity.ts and labelTheme.ts
 import { isOutsidePosition } from '../core/cartesian/getCartesianPosition.js';
+import { resolveLabelBackground, type LabelBackground } from '../core/component/textBackground.js';
 import { getActiveStyleOverrides } from '../core/theme/activeStyles.js';
 import {
   getEntryStyleOverrides,
@@ -10,10 +11,13 @@ import {
 } from '../core/theme/dataEntryStyles.js';
 import { graphicalItemIdentity } from '../core/theme/graphicalItemIdentity.js';
 import { getEffectivePageBackground } from '../core/theme/pageBackground.js';
-import type { LabelTheme, RechartsTheme } from '../core/theme/RechartsTheme.js';
+import type { RechartsFill } from '../core/fill/RechartsFill.js';
+import type { GraphicalItemStyle, LabelTheme, RechartsTheme } from '../core/theme/RechartsTheme.js';
 import { withFillColor, type ColorGraphicalItemStyle, type ColorStyles2D } from '../core/theme/themeFill.js';
 import type { StyleObject } from '../core/util/style.js';
 import type { DataKey } from '../core/util/types.js';
+import { getEntryFill, toFillColor, toFillObject } from '../fill/paints.js';
+import type { TextBackgroundProps } from '../component/Text.svelte';
 import type { ChartState } from '../state/ChartState.svelte.js';
 import type { ChartTheme } from './ChartTheme.js';
 
@@ -49,10 +53,16 @@ export interface SeriesLook {
   /** An entry with a colour of its own takes none from the theme. */
   forEntry: (entry: unknown) => UnthemedColors | undefined;
   label: ColorGraphicalItemStyle['label'];
+  /** The gradient or pattern of a shape. */
+  paint: (entry?: unknown) => RechartsFill | undefined;
 }
 const nothing = () => undefined;
 
-const seriesLook = (own: Own, entry: ColorGraphicalItemStyle | undefined): SeriesLook => {
+const paintWith = (fill: RechartsFill | undefined) => (entry?: unknown) => getEntryFill(entry, fill);
+
+const seriesLook = (props: Own, style: GraphicalItemStyle | undefined): SeriesLook => {
+  const own: Own = { ...props, fill: toFillColor(props.fill) };
+  const entry = withFillColor(style);
   const isColored = hasOwnColors(own);
   const activeStyle = isColored ? withoutColors(entry?.active) : entry?.active;
   const unthemed = { fill: own.fill, stroke: own.stroke } as UnthemedColors;
@@ -61,6 +71,7 @@ const seriesLook = (own: Own, entry: ColorGraphicalItemStyle | undefined): Serie
     active: (option, data) => getActiveStyleOverrides(option, activeStyle, data),
     forEntry: (data) => getEntryStyleOverrides(data, unthemed),
     label: entry?.label,
+    paint: paintWith(toFillObject(props.fill) ?? (isColored ? undefined : toFillObject(style?.fill))),
   };
 };
 
@@ -72,19 +83,27 @@ export function getSeriesLook(
   legacy: Look,
 ): SeriesLook {
   const items = chart.theme?.graphicalItems;
-  if (!items) return { look: pick(own, legacy), active: nothing, forEntry: nothing, label: undefined };
+  if (!items) {
+    const look = pick({ ...own, fill: toFillColor(own.fill) }, legacy);
+    return { look, active: nothing, forEntry: nothing, label: undefined, paint: paintWith(toFillObject(own.fill)) };
+  }
   const entry = dataKey == null ? undefined : items[graphicalItemIdentity({ dataKey }, chart.dataKeys, items.length)];
-  return seriesLook(own, withFillColor(entry));
+  return seriesLook(own, entry);
 }
 
 /** For series whose shapes take one entry of the theme each, in turn. `undefined` without a theme. */
 export function getIndexedLooks(theme: ChartTheme | undefined, own: Own) {
   const items = theme?.graphicalItems;
   if (!items?.length) return undefined;
-  const looks = items.map((item) => seriesLook(own, withFillColor(item)));
+  const looks = items.map((item) => seriesLook(own, item));
   return (index: number, entry?: unknown) => {
-    const { look, active, forEntry, label } = looks[index % looks.length]!;
-    return { look: { ...look, ...forEntry(entry), ...getOwnStyles(entry as Look) }, active, label };
+    const { look, active, forEntry, label, paint } = looks[index % looks.length]!;
+    return {
+      look: { ...look, ...forEntry(entry), ...getOwnStyles(entry as Look) },
+      active,
+      label,
+      paint: paint(entry),
+    };
   };
 }
 
@@ -111,10 +130,17 @@ export function getLabelFill(
 }
 
 /** Colour and style that a theme gives a label. What the label says itself wins. */
-export function getLabelLook(theme: LabelTheme | undefined, own: { fill?: unknown; style?: unknown }) {
-  if (!theme?.style || typeof own.style === 'string') return undefined;
+export function getLabelLook(
+  theme: LabelTheme | undefined,
+  own: { fill?: unknown; style?: unknown; background?: unknown },
+) {
+  if (!theme) return undefined;
+  const background = resolveLabelBackground(own.background as LabelBackground, theme.background) as
+    boolean | TextBackgroundProps | undefined;
+  if (!theme.style || typeof own.style === 'string') return { background };
   const { fill, color, ...style } = theme.style;
   return {
+    background,
     fill: (own.fill ?? fill ?? color) as string | undefined,
     style: { ...style, ...(own.style as StyleObject | undefined) } as StyleObject,
   };

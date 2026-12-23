@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
   import type { LabelListProps } from '../component/LabelList.svelte';
@@ -49,7 +50,10 @@
     extends
       AnimationProps,
       ItemEventProps<PieSectorDataItem>,
-      Omit<SvgProps<SVGPathElement>, 'name' | 'values' | 'cx' | 'cy' | 'shape' | keyof ItemEventProps<unknown>> {
+      Omit<
+        SvgProps<SVGPathElement>,
+        'fill' | 'name' | 'values' | 'cx' | 'cy' | 'shape' | keyof ItemEventProps<unknown>
+      > {
     /** Which value of a data entry gives the size of its sector. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     nameKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -57,7 +61,7 @@
     data?: ReadonlyArray<unknown>;
     name?: string | number;
     /** Colour of the sectors whose data entry has no `fill`. */
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     /** Center, in pixels or as a percentage of the plot area. */
     cx?: number | string;
@@ -124,6 +128,8 @@
   import { getIndexedLooks } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
   import Sector from '../shape/Sector.svelte';
+  import PaintDefs from '../fill/PaintDefs.svelte';
+  import { getEntryFill, getPaints, toFillColor, toFillObject } from '../fill/paints.js';
   import { MARKER } from '../state/documentOrder.js';
   import { bindItemEvents, splitEvents, type ItemTooltip } from '../state/itemEvents.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
@@ -135,7 +141,7 @@
     nameKey = 'name',
     data,
     name,
-    fill: ownFill,
+    fill: ownFillProp,
     stroke: ownStroke,
     strokeWidth,
     cx = '50%',
@@ -172,11 +178,16 @@
     ...others
   }: PieProps = $props();
 
+  const ownFill = $derived(toFillColor(ownFillProp));
   const chart = getPolarChart('Pie');
   const colorOf = ({ fill, stroke }: ColorStyles2D) => (fill && fill !== 'none' ? fill : stroke);
   const events = $derived(splitEvents(others as SectorProps));
   /** With a theme, every sector gets the next of its colours. */
-  const looks = $derived(getIndexedLooks(chart.theme, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth }));
+  const looks = $derived(
+    getIndexedLooks(chart.theme, { ...others, fill: ownFillProp, stroke: ownStroke, strokeWidth }),
+  );
+  const paintOf = (entry: unknown, index: number) =>
+    looks ? looks(index, entry).paint : getEntryFill(entry, toFillObject(ownFillProp));
   const fill = $derived(ownFill ?? (looks ? undefined : '#808080'));
   const stroke = $derived(ownStroke ?? (looks ? undefined : '#fff'));
   /** Attributes that all sectors have in common. */
@@ -228,6 +239,7 @@
         dataKey,
         color: looks ? colorOf(looks(i, entry).look) : (readEntryFill(entry).color ?? fill),
         payload: entry as object,
+        fill: paintOf(entry, i),
         type: legendType,
       })),
     tooltip: (id): TooltipPayloadConfiguration => ({
@@ -358,12 +370,24 @@
     });
   });
 
+  const paints = $derived(
+    getPaints(
+      item.id,
+      (sectors ?? []).map(({ payload }) => payload),
+      paintOf,
+      (_, index) => sectors?.[index]?.fill as string | undefined,
+    ),
+  );
   function lookOf(sector: PieSectorDataItem, index: number, isActive: boolean, option: PieShape | undefined) {
     const { look, active } = looks!(index, sector.payload);
     const changes = isActive
       ? active(option === undefined || option === shape ? true : option, sector.payload)
       : undefined;
-    return { fill: look.fill, stroke: look.stroke, ...changes };
+    return {
+      ...changes,
+      stroke: changes?.stroke ?? look.stroke,
+      fill: changes?.fill ?? paints?.of(sector.payload, index)?.fill ?? look.fill,
+    };
   }
 
   setLabelBox(() => {
@@ -420,17 +444,25 @@
       id={userId as string | undefined}
       {...{ tabindex: rootTabIndex }}
     >
+      <PaintDefs {paints} />
       {#each shown as { sector, index } (index)}
         {const isActive = $derived(index === activeIndex)}
         {const option = $derived(isActive && activeShape && activeShape !== true ? activeShape : shape)}
         <g class="recharts-layer recharts-pie-sector" {...bindItemEvents(events.handlers, itemTooltip, sector, index)}>
           {#if typeof option === 'function'}
-            {@render option({ ...sector, index, isActive, isAnimating: animation.isAnimating } as PieSectorShapeProps)}
+            {@render option({
+              ...sector,
+              ...paints?.of(sector.payload, index),
+              index,
+              isActive,
+              isAnimating: animation.isAnimating,
+            } as PieSectorShapeProps)}
           {:else}
             <Sector
               {...shared}
               {...looks?.(index).look}
               {...getEntryAttributes(sector.payload)}
+              {...paints?.of(sector.payload, index)}
               {...looks && lookOf(sector, index, isActive, option)}
               {style}
               cx={sector.cx}

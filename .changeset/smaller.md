@@ -1,5 +1,5 @@
 ---
-'svelcharts': patch
+'svelcharts': minor
 ---
 
-A quarter less code in the browser: a line chart is 45 KB with gzip, one with axes, tooltip and legend 58 KB. Axes use scales of their own now, with the same results as those of d3-scale. Scales of d3-scale can still be passed; install the package for that.
+A fifth less code in the browser: a line chart is 46 KB with gzip, one with axes, tooltip and legend 60 KB. The scales `linear`, `band`, `point`, `log`, `pow`, `sqrt` and `symlog` are now part of svelcharts, with the same results as those of d3-scale. **If you import from `d3-scale`, for example `scaleTime`, install it yourself:** it no longer comes along.

@@ -30,7 +30,7 @@ For figures that people need exactly, put a table next to the chart.
 
 ## Colour
 
-Do not rely on colour alone. Tell lines apart with `strokeDasharray` or `dot="square"` as well, and check the contrast with your background: the default grey of the grid is light on purpose.
+Do not rely on colour alone. Tell lines apart with `strokeDasharray` or `dot="square"` as well, and bars with a [pattern](/docs/customising/), and check the contrast with your background: the default grey of the grid is light on purpose.
 
 ## What has been tested
 

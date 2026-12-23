@@ -38,6 +38,19 @@ const textProperties = ['font-family', 'font-size', 'font-weight', 'text-anchor'
 
 const notPainted = 'defs, clipPath, mask, marker, pattern, symbol, title, desc, metadata';
 
+/** Generated ids differ between the libraries, so what they refer to is compared. */
+function describePaint(url: string): string {
+  const id = /#([^"')]+)/.exec(url)?.[1];
+  const definition = id && document.getElementById(id);
+  if (!definition) return 'url(nothing)';
+  const describe = (element: Element): string => {
+    const attributes = Array.from(element.attributes, ({ name, value }) => `${name}=${value}`);
+    const own = attributes.filter((text) => !/^(id|class|data-.*)=/.test(text)).sort();
+    return `<${element.localName} ${own.join(' ')}>${Array.from(element.children, describe).join('')}`;
+  };
+  return describe(definition);
+}
+
 /**
  * Lists what an svg paints, in paint order. The element tree itself is not compared: svelcharts layers its elements
  * differently on purpose, and only the picture has to be the same.
@@ -68,8 +81,7 @@ export function extract(svg: SVGSVGElement): Primitive[] {
 
     const paint: Record<string, string> = {};
     for (const property of tag === 'text' ? [...paintProperties, ...textProperties] : paintProperties) {
-      // Generated ids differ between the libraries; that both refer to something is what matters.
-      paint[property] = style.getPropertyValue(property).replace(/url\([^)]*\)/, 'url(#)');
+      paint[property] = style.getPropertyValue(property).replace(/url\([^)]*\)/, describePaint);
     }
     if (paint.stroke === 'none') {
       // Without a stroke its width and dashes cannot be seen.

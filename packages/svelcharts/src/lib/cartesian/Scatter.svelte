@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelListProp } from '../component/LabelList.svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
@@ -33,13 +34,13 @@
     extends
       AnimationProps,
       ItemEventProps<ScatterPointItem>,
-      Omit<SvgProps<SVGPathElement>, 'name' | 'values' | keyof ItemEventProps<unknown>> {
+      Omit<SvgProps<SVGPathElement>, 'fill' | 'name' | 'values' | keyof ItemEventProps<unknown>> {
     /** Usually left out: the axes say which values to use. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Data of these points alone. Defaults to the data of the chart. */
     data?: ReadonlyArray<unknown>;
     name?: string;
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     shape?: ScatterShape;
     /** How the point under the pointer looks. */
@@ -87,19 +88,21 @@
   import { getSeriesLook } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
   import Symbols from '../shape/Symbols.svelte';
+  import PaintDefs from '../fill/PaintDefs.svelte';
+  import { getPaints, toFillColor } from '../fill/paints.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { getItemClip } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
   import { bindItemEvents, splitEvents, type ItemTooltip } from '../state/itemEvents.js';
   import { useItem, useView } from '../state/register.svelte.js';
-  import { getEntryAttributes } from './entryAttributes.js';
+  import { getEntryAttributes, getEntryColor } from './entryAttributes.js';
 
   let {
     id: userId,
     dataKey,
     data,
     name,
-    fill: ownFill,
+    fill: ownFillProp,
     stroke: ownStroke,
     strokeWidth: ownStrokeWidth,
     strokeOpacity,
@@ -132,6 +135,7 @@
     ...others
   }: ScatterProps = $props();
 
+  const ownFill = $derived(toFillColor(ownFillProp));
   const chart = getChart('Scatter');
   const x = $derived(chart.axis('xAxis', xAxisId));
   const y = $derived(chart.axis('yAxis', yAxisId));
@@ -142,7 +146,14 @@
     getSeriesLook(
       chart,
       themeKey,
-      { fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth, strokeOpacity, strokeDasharray, fillOpacity },
+      {
+        fill: ownFillProp,
+        stroke: ownStroke,
+        strokeWidth: ownStrokeWidth,
+        strokeOpacity,
+        strokeDasharray,
+        fillOpacity,
+      },
       {},
     ),
   );
@@ -189,6 +200,7 @@
         color: fill,
         value: getTooltipNameProp(name, dataKey),
         payload: { fill, stroke, strokeWidth, dataKey, name, legendType } as never,
+        fill: theme.paint(),
       },
     ],
     tooltip: (id): TooltipPayloadConfiguration => ({
@@ -277,6 +289,14 @@
 
   const clipId = $derived(`${item.id}-clip`);
   const clip = $derived(getItemClip(chart, x, y));
+  const paints = $derived(
+    getPaints(
+      item.id,
+      (points ?? []).map(({ payload }) => payload),
+      theme.paint,
+      (entry) => getEntryColor(entry, (theme.forEntry(entry) ?? theme.look).fill, undefined),
+    ),
+  );
   setSeries({
     name: 'Scatter',
     get theme() {
@@ -322,6 +342,7 @@
       {...shared}
       {...theme.forEntry(point.payload)}
       {...getEntryAttributes(point.payload)}
+      {...paints?.of(point.payload, index)}
       {...isActive ? theme.active(option === shape ? true : option, point.payload) : undefined}
       cx={point.cx}
       cy={point.cy}
@@ -341,6 +362,7 @@
       {#if clip}<defs>
           <clipPath id={clipId}><rect x={clip.x} y={clip.y} width={clip.width} height={clip.height} /></clipPath>
         </defs>{/if}
+      <PaintDefs {paints} />
       {#if line}
         <g class="recharts-layer recharts-scatter-line">
           {#if typeof line === 'function'}

@@ -26,6 +26,8 @@ export const getRadialLabelPath = (
   position: RadialLabelPosition,
   offset: number,
   { cx, cy, innerRadius, outerRadius, startAngle, endAngle, clockWise }: PolarViewBoxRequired,
+  /** Length by which the path starts earlier, so that a background has room in front of the text. */
+  padding = 0,
 ): string => {
   const radius = (innerRadius + outerRadius) / 2;
   const deltaAngle = getDeltaAngle(startAngle, endAngle);
@@ -49,8 +51,11 @@ export const getRadialLabelPath = (
 
   direction = deltaAngle <= 0 ? direction : !direction;
 
-  const startPoint = polarToCartesian(cx, cy, radius, labelAngle);
-  const endPoint = polarToCartesian(cx, cy, radius, labelAngle + (direction ? 1 : -1) * 359);
+  const directionSign = direction ? 1 : -1;
+  const paddingAngle = radius > 0 ? (padding / radius) * (180 / Math.PI) : 0;
+  const pathStartAngle = labelAngle - directionSign * paddingAngle;
+  const startPoint = polarToCartesian(cx, cy, radius, pathStartAngle);
+  const endPoint = polarToCartesian(cx, cy, radius, pathStartAngle + directionSign * 359);
   return `M${startPoint.x},${startPoint.y}
     A${radius},${radius},0,1,${direction ? 0 : 1},
     ${endPoint.x},${endPoint.y}`;

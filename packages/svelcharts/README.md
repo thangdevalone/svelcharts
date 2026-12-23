@@ -80,11 +80,11 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
 
 ## Why this one
 
-- **Familiar.** Names, props and defaults are those of Recharts 3. More than 700 drawings are compared with Recharts on
+- **Familiar.** Names, props and defaults are those of Recharts 3. More than 750 drawings are compared with Recharts on
   every change and agree to 0.01 pixels.
 - **Server rendering.** With SvelteKit the finished chart is in the HTML, and it does not flicker when the page starts.
-- **Fast.** 10,000 points appear in 48 ms, compared with 507 ms in Recharts, and the bundle of a typical line chart is
-  38% smaller. [How this was measured](https://svelcharts.vercel.app/docs/performance/)
+- **Fast.** 10,000 points appear in 47 ms, compared with 502 ms in Recharts, and the bundle of a typical line chart is
+  half as large. [How this was measured](https://svelcharts.vercel.app/docs/performance/)
 - **Accessible.** Arrow keys move from point to point, screen readers hear the values, reduced motion is respected.
 
 ## Status

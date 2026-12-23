@@ -1,4 +1,4 @@
-<!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/component/Text.tsx. Backgrounds and text paths come later. -->
+<!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/component/Text.tsx. Text along a path is not a part of it. -->
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
@@ -6,6 +6,16 @@
   import type { SvgProps } from '../types.js';
 
   export type { TextAnchor, TextVerticalAnchor };
+  /** What is behind a text: attributes of a `<rect>`, which gets its place and size from the text. */
+  export interface TextBackgroundProps extends Omit<
+    SvgProps<SVGRectElement>,
+    'x' | 'y' | 'width' | 'height' | 'ref' | 'children' | 'transform'
+  > {
+    /** Space around the text in pixels. Defaults to 4 at the sides, and 2 above and below. */
+    padding?: number | { x?: number; y?: number };
+    /** Layer of the background of a label. Defaults to 100 below the label. */
+    zIndex?: number;
+  }
   export interface TextProps extends Omit<SvgProps<SVGTextElement>, 'children' | 'textAnchor'> {
     /** What to write. */
     value?: string | number | boolean | null;
@@ -28,6 +38,8 @@
     verticalAnchor?: TextVerticalAnchor;
     /** An outline in the colour of the background, which keeps text readable on top of lines. */
     halo?: boolean | TextHaloProps;
+    /** A box behind the text, `true` for one in the colour of the page. It appears once the browser has drawn the text. */
+    background?: boolean | TextBackgroundProps;
     ref?: SVGTextElement | null;
   }
 </script>
@@ -43,6 +55,7 @@
   import { toStyleString, type StyleObject } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { findChart } from '../state/ChartState.svelte.js';
+  import TextBackground from './TextBackground.svelte';
 
   let {
     value,
@@ -60,6 +73,7 @@
     textAnchor = 'start',
     verticalAnchor = 'end',
     halo,
+    background,
     fill,
     style,
     class: className,
@@ -121,14 +135,23 @@
     );
   });
 
+  const attributes = $derived(toSvgAttributes(others));
   const css = $derived((toStyleString(svgStyle) ?? '') + (typeof style === 'string' ? style : ''));
 </script>
 
 {#if isWellBehavedNumber(x) && isWellBehavedNumber(y) && lines.length > 0}
+  {#if background}
+    <TextBackground
+      settings={background === true ? {} : background}
+      text={ref}
+      content={[lines, css, x, y, startDy, lineHeight, textAnchor, attributes]}
+      {transform}
+    />
+  {/if}
   <text
     bind:this={ref}
     {transform}
-    {...toSvgAttributes(others)}
+    {...attributes}
     {...haloAttributes}
     style={css}
     {x}

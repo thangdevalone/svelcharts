@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
   import type { LabelListProp } from '../component/LabelList.svelte';
@@ -29,7 +30,7 @@
     extends
       AnimationProps,
       ItemEventProps<FunnelTrapezoidItem>,
-      Omit<SvgProps<SVGPathElement>, 'name' | 'values' | 'width' | keyof ItemEventProps<unknown>> {
+      Omit<SvgProps<SVGPathElement>, 'fill' | 'name' | 'values' | 'width' | keyof ItemEventProps<unknown>> {
     /** Which value of a data entry gives the width of its step. */
     dataKey: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     nameKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -37,7 +38,7 @@
     data?: ReadonlyArray<unknown>;
     name?: string;
     /** Colour of the steps whose data entry has no `fill`. */
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     /** Width of the largest step, in pixels or as a percentage of the plot area. */
     width?: number | string;
@@ -79,6 +80,8 @@
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getIndexedLooks } from '../theme/looks.js';
   import Trapezoid from '../shape/Trapezoid.svelte';
+  import PaintDefs from '../fill/PaintDefs.svelte';
+  import { getEntryFill, getPaints, toFillColor, toFillObject } from '../fill/paints.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
   import { bindItemEvents, splitEvents, type ItemTooltip } from '../state/itemEvents.js';
@@ -91,7 +94,7 @@
     nameKey = 'name',
     data,
     name,
-    fill: ownFill,
+    fill: ownFillProp,
     stroke: ownStroke,
     strokeWidth,
     width,
@@ -119,9 +122,14 @@
     ...others
   }: FunnelProps = $props();
 
+  const ownFill = $derived(toFillColor(ownFillProp));
   const chart = getChart('Funnel');
   /** With a theme, every step gets the next of its colours. */
-  const looks = $derived(getIndexedLooks(chart.theme, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth }));
+  const looks = $derived(
+    getIndexedLooks(chart.theme, { ...others, fill: ownFillProp, stroke: ownStroke, strokeWidth }),
+  );
+  const paintOf = (entry: unknown, index: number) =>
+    looks ? looks(index, entry).paint : getEntryFill(entry, toFillObject(ownFillProp));
   const fill = $derived(ownFill ?? (looks ? undefined : '#808080'));
   const stroke = $derived(ownStroke ?? (looks ? undefined : '#fff'));
   const colorOf = (entry: unknown, index: number) => {
@@ -163,6 +171,7 @@
             dataKey,
             color: colorOf(entry, i),
             payload: entry as object,
+            fill: paintOf(entry, i),
             type: legendType,
           })),
     tooltip: (id): TooltipPayloadConfiguration => ({
@@ -244,13 +253,25 @@
     return Number(index);
   });
 
+  const paints = $derived(
+    getPaints(
+      item.id,
+      (steps ?? []).map(({ payload }) => payload),
+      paintOf,
+      (_, index) => steps?.[index]?.fill,
+    ),
+  );
   function lookOf(step: FunnelTrapezoidItem, index: number, isActive: boolean, option: FunnelShape | undefined) {
     const { look, active } = looks!(index, step.payload);
     const changes =
       isActive && activeShape
         ? active(option === undefined || option === shape ? true : option, step.payload)
         : undefined;
-    return { fill: look.fill, stroke: look.stroke, ...changes };
+    return {
+      ...changes,
+      stroke: changes?.stroke ?? look.stroke,
+      fill: changes?.fill ?? paints?.of(step.payload, index)?.fill ?? look.fill,
+    };
   }
 
   setSeries({
@@ -285,6 +306,7 @@
 {#snippet funnel()}
   {#if !hide && steps?.length}
     <g class={['recharts-layer recharts-trapezoids', className]} id={userId as string | undefined}>
+      <PaintDefs {paints} />
       {#each animation.shown as step, index (index)}
         {const isActive = $derived(index === activeIndex)}
         {const option = $derived(isActive && activeShape && activeShape !== true ? activeShape : shape)}
@@ -296,6 +318,7 @@
             {@render option({
               ...(shared as object),
               ...step,
+              ...paints?.of(step.payload, index),
               index,
               isActive,
               isAnimating: animation.isAnimating,
@@ -305,6 +328,7 @@
               {...shared}
               {...looks?.(index).look}
               {...getEntryAttributes(step.payload)}
+              {...paints?.of(step.payload, index)}
               {...looks && lookOf(step, index, isActive, option)}
               {style}
               x={step.x}

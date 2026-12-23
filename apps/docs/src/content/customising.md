@@ -21,7 +21,11 @@ Leave a part out, or set it to `false`, and it is gone. A quiet chart often look
 <YAxis hide />
 ```
 
-SVG has gradients and patterns, too. Define them inside the chart, and use their id as the `fill`.
+The `fill` of a series can be a gradient or a pattern. The legend shows it as well, and the tooltip uses the plain `color`.
+
+[example Patterns]
+
+There are `gradients` that fade in four directions, and `patterns` with stripes, grids, dots and symbols. An object of your own works too: `pattern({ width: 6, height: 6, path: 'M0 3H6', strokeWidth: 1 })`. For everything else, define it in SVG inside the chart and use its id:
 
 [example GradientArea]
 
@@ -41,7 +45,7 @@ In a stack, `radius` would round every single bar. Put the bars into a `BarStack
 
 ## 3. Colours in the data
 
-`fill` in a data entry wins over the `fill` of the series. It works for bars and for the points of a `Scatter`.
+`fill` in a data entry wins over the `fill` of the series, and can be a gradient or a pattern as well.
 
 [example BarColors]
 

@@ -184,15 +184,15 @@
 
   <section class="container">
     <h2>Measured against Recharts</h2>
-    <p class="lead">709 drawings match Recharts 3.11.3 to 0.01 px.</p>
+    <p class="lead">758 drawings match Recharts 3.11.3 to 0.01 px.</p>
     <div class="sides">
       <div class="panel">
         <h3>Main thread time for 10,000 points</h3>
-        <Compare title="Main thread time" unit="ms" svelcharts={48} recharts={507} />
+        <Compare title="Main thread time" unit="ms" svelcharts={47} recharts={502} />
       </div>
       <div class="panel">
         <h3>Size of a typical line chart</h3>
-        <Compare title="Size with gzip" unit="KB" svelcharts={73.4} recharts={117.7} />
+        <Compare title="Size with gzip" unit="KB" svelcharts={59.7} recharts={117.7} />
       </div>
     </div>
     <p class="note">

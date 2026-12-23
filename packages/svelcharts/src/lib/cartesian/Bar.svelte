@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelListProp } from '../component/LabelList.svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
@@ -33,14 +34,14 @@
     extends
       AnimationProps,
       ItemEventProps<BarRectangleItem>,
-      Omit<SvgProps<SVGPathElement>, 'name' | 'values' | 'radius' | keyof ItemEventProps<unknown>> {
+      Omit<SvgProps<SVGPathElement>, 'fill' | 'name' | 'values' | 'radius' | keyof ItemEventProps<unknown>> {
     /** Which value of a data entry to draw. A value of `[from, to]` makes a floating bar. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Data of these bars alone. Defaults to the data of the chart. */
     data?: ReadonlyArray<unknown>;
     name?: string | number;
     unit?: string | number;
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     /** Bars with the same id are stacked. */
     stackId?: StackId;
@@ -92,6 +93,8 @@
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getLook, getSeriesLook } from '../theme/looks.js';
   import Rectangle from '../shape/Rectangle.svelte';
+  import PaintDefs from '../fill/PaintDefs.svelte';
+  import { getPaints } from '../fill/paints.js';
   import { getBarRectangles, getRoundEnds } from '../state/bars.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { getItemClip } from '../state/clip.js';
@@ -179,6 +182,7 @@
         color: fill,
         value: getTooltipNameProp(name, dataKey),
         payload: { fill, stroke, strokeWidth, dataKey, name, legendType } as never,
+        fill: theme.paint(),
       },
     ],
     tooltip: (id): TooltipPayloadConfiguration => ({
@@ -278,6 +282,7 @@
     ...(shared as object),
     radius: cornersOf(entry),
     ...entry,
+    ...paints?.of(entry.payload, index),
     index,
     isActive,
     dataKey,
@@ -297,6 +302,14 @@
     const own = theme.forEntry(entry) ?? theme.look;
     return { fill: getEntryColor(entry, own.fill, undefined), stroke: own.stroke };
   };
+  const paints = $derived(
+    getPaints(
+      item.id,
+      (rectangles ?? []).map(({ payload }) => payload),
+      theme.paint,
+      (entry) => colorsOf(entry).fill,
+    ),
+  );
   setSeries({
     name: 'Bar',
     isFilled: true,
@@ -355,6 +368,7 @@
       {...shared}
       {...theme.forEntry(entry.payload)}
       {...own}
+      {...paints?.of(entry.payload, index)}
       {...theme.active(option === undefined || option === shape ? true : option, entry.payload)}
       {style}
       radius={cornersOf(entry)}
@@ -368,6 +382,7 @@
     <path
       {...attributes}
       {...own && toSvgAttributes({ ...theme.forEntry(entry.payload), ...own })}
+      {...paints?.of(entry.payload, index)}
       class="recharts-rectangle"
       style={css}
       d={getRectanglePath(entry.x, entry.y, entry.width, entry.height, cornersOf(entry))}
@@ -381,6 +396,7 @@
       {#if clip}<defs>
           <clipPath id={clipId}><rect x={clip.x} y={clip.y} width={clip.width} height={clip.height} /></clipPath>
         </defs>{/if}
+      <PaintDefs {paints} />
       <g class="recharts-layer recharts-bar-rectangles" clip-path={clip && `url(#${clipId})`}>
         {#each animation.shown as entry, i (i)}
           {#if entry.originalDataIndex !== activeIndex}
