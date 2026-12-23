@@ -25,7 +25,7 @@
 </svelte:head>
 
 <a class="skip" href="#content">Skip to content</a>
-<header class={{ home: path === '/' }}>
+<header>
   <div class="container">
     <a class="logo" href="/">
       <Logo />
@@ -44,10 +44,9 @@
 <main id="content">{@render children()}</main>
 
 <footer>
-  <div class="container mascot"><Logo size={72} /></div>
   <div class="container">
     <div class="about">
-      <a class="logo" href="/">svelcharts</a>
+      <a class="logo" href="/"><Logo size={24} />svelcharts</a>
       <p>
         MIT licence. Contains code ported from <a href="https://github.com/recharts/recharts">Recharts</a>, also MIT.
         Not affiliated with or endorsed by the Recharts project.
@@ -85,13 +84,6 @@
     background: #fff;
     border-bottom: 1px solid var(--line);
   }
-  .home {
-    border-bottom: 0;
-    background: #c4ceff;
-  }
-  .home .container {
-    width: min(1320px, 100% - 2.5rem);
-  }
   header .container {
     display: flex;
     align-items: center;
@@ -104,9 +96,8 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font-weight: 800;
-    font-size: 1.4rem;
-    font-stretch: 115%;
+    font-weight: 650;
+    font-size: 1.2rem;
     letter-spacing: -0.03em;
     color: var(--ink);
     text-decoration: none;
@@ -130,21 +121,10 @@
   }
   footer {
     margin-top: 7rem;
-    padding-block: 3.5rem;
-    color: #d4d4dc;
-    background: var(--ink);
+    padding-block: 3rem;
+    border-top: 1px solid var(--line);
   }
-  .mascot {
-    position: relative;
-    height: 0;
-    color: var(--ink);
-  }
-  .mascot :global(svg) {
-    position: absolute;
-    right: 0;
-    bottom: 3.45rem;
-  }
-  footer .container:not(.mascot) {
+  footer .container {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2rem 4rem;
@@ -154,11 +134,8 @@
     max-width: 28rem;
     font-size: 0.93rem;
   }
-  footer :is(a, .logo) {
-    color: #fff;
-  }
-  footer .logo {
-    font-size: 2rem;
+  footer nav a {
+    font-size: 0.93rem;
   }
   footer nav {
     display: grid;
@@ -177,7 +154,7 @@
     header nav {
       gap: 0.25rem 0.8rem;
     }
-    footer .container:not(.mascot) {
+    footer .container {
       grid-template-columns: minmax(0, 1fr);
     }
     /* They are in the footer too. */

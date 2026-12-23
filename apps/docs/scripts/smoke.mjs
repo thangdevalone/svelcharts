@@ -156,23 +156,6 @@ async function tryPlayground() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`${origin}/`, { waitUntil: 'load' });
   await page.waitForTimeout(300);
-  const tail = async () => (await page.locator('.stage text').allTextContents()).map(Number);
-  const stage = await page.locator('.stage').boundingBox();
-  const [x, y] = [stage.x + stage.width * 0.58, stage.y + stage.height * 0.85];
-  await page.waitForTimeout(1000);
-  const before = await tail();
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x, stage.y + stage.height * 0.7, { steps: 4 });
-  await page.mouse.up();
-  await page.waitForTimeout(200);
-  const after = await tail();
-  if (after.length !== 5 || after[3] >= before[3] || after[4] !== before[4])
-    problems.push('/: the tail does not follow');
-  await page.getByRole('button', { name: 'New data' }).click();
-  await page.waitForTimeout(1000);
-  if (String(await tail()) === String(after)) problems.push('/: new data does not work');
-
   const form = page.getByRole('form', { name: 'Change the chart' });
   const panel = page
     .locator('.chart')

@@ -1,19 +1,7 @@
 import { installCommands } from '#lib/install.server.js';
 import type { Templates } from '#lib/landing/Playground.svelte';
+import orders from '#lib/landing/Orders.svelte?raw';
 import { highlight } from '#lib/server.js';
-
-const sources = import.meta.glob<string>('../lib/landing/*.svelte', { query: '?raw', import: 'default', eager: true });
-const source = (name: string) => sources[`../lib/landing/${name}.svelte`]!;
-
-/** The part of a source between two texts, both included, moved to the left edge. */
-function excerpt(name: string, start: string, end: string) {
-  const text = source(name);
-  const from = text.indexOf(start);
-  const to = text.indexOf(end, from);
-  if (from < 0 || to < 0) throw new Error(`${name} does not contain ${start} … ${end}`);
-  const indent = ' '.repeat(from - text.lastIndexOf('\n', from) - 1);
-  return text.slice(from, to + end.length).replaceAll(`\n${indent}`, '\n');
-}
 
 // What the playground draws. The odd values are replaced with the ones of its controls.
 const chart = (name: string, series: string, props = '') =>
@@ -28,8 +16,6 @@ const chart = (name: string, series: string, props = '') =>
 ${series.replace(/^/gm, '    ')}
   </${name}>
 </ResponsiveContainer>`,
-    'svelte',
-    'github-dark',
   );
 
 const pie = () =>
@@ -51,8 +37,6 @@ const pie = () =>
     />
   </PieChart>
 </ResponsiveContainer>`,
-    'svelte',
-    'github-dark',
   );
 
 async function templates(): Promise<Templates> {
@@ -130,20 +114,10 @@ async function templates(): Promise<Templates> {
   return { bar, stackedBar, line, area, stackedArea, pie: await pie() };
 }
 
-const dark = (code: string) => highlight(code, 'svelte', 'github-dark');
-
 export const load = async () => ({
   install: await installCommands(),
   templates: await templates(),
-  orders: await dark(source('Orders')),
-  shape: await dark(excerpt('OwnShape', '<Bar dataKey', '</Bar>')),
-  tooltip: await dark(excerpt('OwnTooltip', '<Tooltip', '</Tooltip>')),
-  theme: await dark(`${excerpt('OwnTheme', '<Area\n', '/>')}
-
-<style>
-  ${excerpt('OwnTheme', '.chart {', '}').replaceAll('\n', '\n  ')}
-  ${excerpt('OwnTheme', '.chart.dark {', '}').replaceAll('\n', '\n  ')}
-</style>`),
+  orders: await highlight(orders.replace(/ initialDimension=\{\{.*?\}\}/, '')),
   recharts: await highlight(
     `<LineChart width={480} height={260} data={data}>
   <XAxis dataKey="day" />
@@ -151,13 +125,13 @@ export const load = async () => ({
   <Tooltip content={<OrderCard />} />
   <Line
     dataKey="orders"
-    stroke="#ff4a1c"
+    stroke="#3454d1"
     onClick={select}
   />
 </LineChart>`,
     'tsx',
   ),
-  svelcharts: await dark(`<LineChart width={480} height={260} {data}>
+  svelcharts: await highlight(`<LineChart width={480} height={260} {data}>
   <XAxis dataKey="day" />
   <YAxis />
   <Tooltip>
@@ -167,7 +141,7 @@ export const load = async () => ({
   </Tooltip>
   <Line
     dataKey="orders"
-    stroke="#ff4a1c"
+    stroke="#3454d1"
     onclick={select}
   />
 </LineChart>`),

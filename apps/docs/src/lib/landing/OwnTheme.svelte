@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'svelcharts';
 
-  const data = [32, 41, 38, 52, 49, 63].map((load, i) => ({ time: `${8 + i * 2}:00`, load }));
+  const data = [32, 41, 38, 52, 49, 63].map((load, i) => ({ time: `${8 + i * 2}h`, load }));
   const tick = { fill: 'var(--chart-text)' };
   const contentStyle = { background: 'var(--chart-back)', borderColor: 'var(--chart-line)', borderRadius: 8 };
 
@@ -10,7 +10,7 @@
 
 <label><input type="checkbox" bind:checked={isDark} /> Dark</label>
 <div class={['chart', { dark: isDark }]}>
-  <ResponsiveContainer width="100%" height={220} initialDimension={{ width: 470, height: 220 }}>
+  <ResponsiveContainer width="100%" height={214} initialDimension={{ width: 470, height: 214 }}>
     <AreaChart {data} title="Load during the day">
       <CartesianGrid vertical={false} stroke="var(--chart-line)" />
       <XAxis dataKey="time" {tick} stroke="var(--chart-line)" tickLine={false} />
@@ -21,7 +21,7 @@
         dataKey="load"
         stroke="var(--chart-1)"
         fill="var(--chart-1)"
-        fillOpacity={0.9}
+        fillOpacity={0.25}
         strokeWidth={2}
       />
     </AreaChart>
@@ -30,16 +30,16 @@
 
 <style>
   .chart {
-    --chart-1: #ff4a1c;
+    --chart-1: #3454d1;
     --chart-text: #3b4660;
     --chart-line: #d5dbe7;
     --chart-back: #ffffff;
   }
   .chart.dark {
-    --chart-1: #ffc01f;
+    --chart-1: #8fa4f5;
     --chart-text: #c3cbdc;
     --chart-line: #38445c;
-    --chart-back: #17171c;
+    --chart-back: #14161f;
   }
   div {
     padding: 1rem 0.75rem 0.5rem;
@@ -52,11 +52,14 @@
     padding: 0;
     border: 0;
   }
+  /* Beside the heading, so that the three charts line up. */
   label {
+    position: absolute;
+    top: 0;
+    right: 0;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    margin-bottom: 0.6rem;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;

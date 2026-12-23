@@ -1,19 +1,19 @@
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/geist';
 @import '@fontsource-variable/jetbrains-mono';
 
 :root {
-  --ink: #17171c;
-  --text: #3a3a42;
-  --muted: #6b6b76;
+  --ink: #14161f;
+  --text: #434857;
+  --muted: #676c7a;
   --line: #e6e7eb;
-  --soft: #f6f6f8;
-  --tint: #ededf1;
-  --accent: #cc3300;
+  --soft: #f7f8fa;
+  --tint: #eceef3;
+  --accent: #3454d1;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
   background: #fff;
   font:
-    16px/1.6 'Archivo Variable',
+    16px/1.6 'Geist Variable',
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -32,8 +32,7 @@ h3 {
   color: var(--ink);
   line-height: 1.2;
   letter-spacing: -0.02em;
-  font-weight: 750;
-  font-stretch: 112%;
+  font-weight: 650;
   text-wrap: balance;
 }
 h1 {
@@ -75,8 +74,8 @@ code {
 .button {
   display: inline-block;
   padding: 0.6rem 1.1rem;
-  border: 2px solid var(--ink);
-  border-radius: 99px;
+  border: 1px solid #cfd3dd;
+  border-radius: 8px;
   color: var(--ink);
   background: #fff;
   font: inherit;
@@ -89,12 +88,12 @@ code {
 }
 .button.primary {
   color: #fff;
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .button.primary:hover {
-  background: #3a3a44;
-  border-color: #3a3a44;
+  background: #2742b0;
+  border-color: #2742b0;
 }
 :focus-visible {
   outline: 2px solid var(--accent);

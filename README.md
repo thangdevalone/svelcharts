@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/logo.svg" alt="" width="112">
+<img src="https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/logo.svg" alt="" width="60">
 
 # svelcharts
 

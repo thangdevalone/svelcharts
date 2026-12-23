@@ -48,10 +48,10 @@
     { value: 'step', title: 'Steps' },
   ] as const;
   const colours = [
-    { title: 'Orange', main: '#ff4a1c', light: '#ffc01f' },
-    { title: 'Teal', main: '#00bfa5', light: '#17171c' },
-    { title: 'Blue', main: '#3454d1', light: '#c4ceff' },
-    { title: 'Ink', main: '#17171c', light: '#ff4a1c' },
+    { title: 'Blue', main: '#3454d1', light: '#a9b8f0' },
+    { title: 'Teal', main: '#0f766e', light: '#8fd3cb' },
+    { title: 'Orange', main: '#d64216', light: '#f5b79f' },
+    { title: 'Ink', main: '#14161f', light: '#b4b9c6' },
   ];
 
   let kind = $state<(typeof kinds)[number]['value']>('bar');
@@ -185,6 +185,7 @@
     display: grid;
     grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
     min-height: 28rem;
+    border: 1px solid var(--line);
     border-radius: 12px;
     background: #fff;
   }
@@ -317,7 +318,8 @@
     display: grid;
     min-width: 0;
     border-radius: 0 11px 11px 0;
-    background: var(--ink);
+    border-left: 1px solid var(--line);
+    background: var(--soft);
   }
   .source :global(.code) {
     margin: 0;
@@ -325,20 +327,12 @@
     min-width: 0;
     background: none;
   }
-  .source :global(button) {
-    color: #c9d0e0;
-    background: none;
-    border-color: #4a5878;
-  }
-  .source :global(button:hover) {
-    color: #fff;
-  }
   .source :global(pre) {
     padding: 1.25rem;
   }
   .source :global(mark) {
     color: inherit;
-    background: #3a4b75;
+    background: #dfe6ff;
     border-radius: 3px;
     padding: 1px 0;
   }
@@ -348,6 +342,8 @@
       min-height: 0;
     }
     .source {
+      border-top: 1px solid var(--line);
+      border-left: 0;
       border-radius: 0 0 11px 11px;
     }
   }
