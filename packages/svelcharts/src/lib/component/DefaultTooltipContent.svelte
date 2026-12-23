@@ -24,10 +24,10 @@
 </script>
 
 <script lang="ts">
-  import { defaultFormatter, lodashLikeSortBy } from '../core/component/DefaultTooltipContent.js';
   import { isNumOrStr } from '../core/util/DataUtils.js';
   import { toStyleString } from '../core/util/style.js';
   import { findChart } from '../state/ChartState.svelte.js';
+  import { getTooltipEntries } from './tooltipEntries.js';
 
   const defaultContentStyle = {
     margin: 0,
@@ -69,16 +69,7 @@
     };
   }) as Readonly<Record<'typography' | 'contentStyle' | 'itemStyle' | 'labelStyle', StyleObject | undefined>>;
 
-  const entries = $derived(
-    lodashLikeSortBy(payload, itemSorter).flatMap((entry, i) => {
-      if (!entry || entry.type === 'none') return [];
-      const format = entry.formatter ?? formatter ?? defaultFormatter;
-      const formatted = (format as Formatter)(entry.value, entry.name, entry, i, payload);
-      if (formatted == null) return [];
-      const [value, name] = Array.isArray(formatted) ? formatted : [formatted, entry.name];
-      return [{ value, name, unit: entry.unit ?? '', color: entry.color }];
-    }),
-  );
+  const entries = $derived(getTooltipEntries(payload, { itemSorter, formatter }));
   const labelText = $derived(label == null ? '' : labelFormatter ? labelFormatter(label, payload) : label);
 </script>
 

@@ -12,6 +12,7 @@
   const links = $derived([
     { title: 'Docs', href: '/docs/', isCurrent: path.startsWith('/docs') && !isApi && !isChangelog },
     { title: 'API', href: '/docs/api/', isCurrent: isApi },
+    { title: 'Charts', href: '/charts/', isCurrent: path.startsWith('/charts') },
     { title: 'Examples', href: '/examples/', isCurrent: path.startsWith('/examples') },
     { title: 'Changelog', href: '/docs/changelog/', isCurrent: isChangelog },
   ]);

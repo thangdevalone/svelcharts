@@ -9,6 +9,7 @@
   import type { AllowInDimension, Coordinate, LayoutType, PolarCoordinate } from '../core/util/types.js';
   import type { SvgProps } from '../types.js';
   import type { DefaultTooltipContentProps } from './DefaultTooltipContent.svelte';
+  import type { TooltipCardProps } from './TooltipCard.svelte';
 
   /** What a `content` snippet receives. */
   export interface TooltipContentProps extends DefaultTooltipContentProps {
@@ -37,7 +38,20 @@
     attributes: SvgProps<SVGPathElement>;
   }
 
-  export interface TooltipProps extends Omit<DefaultTooltipContentProps, 'payload' | 'label' | 'accessibilityLayer'> {
+  export interface TooltipProps
+    extends
+      Pick<TooltipCardProps, 'indicator' | 'hideLabel'>,
+      Omit<DefaultTooltipContentProps, 'payload' | 'label' | 'accessibilityLayer'> {
+    /**
+     * `'card'` is a box with a mark, a name and a value in each row. Its colours can be set with CSS variables, see
+     * TooltipCard. The default looks as in Recharts.
+     */
+    variant?: 'default' | 'card';
+    /**
+     * The cursor glides from one point to the next, and the box fades in where it belongs instead of flying in. On by
+     * default for the card.
+     */
+    smooth?: boolean;
     /** Shows the tooltip always or never, instead of on hover. */
     active?: boolean;
     /** Replaces the box and what is in it. */
@@ -92,11 +106,14 @@
   import type { TooltipSettings } from '../state/TooltipState.svelte.js';
   import DefaultTooltipContent from './DefaultTooltipContent.svelte';
   import { portalTo } from './portal.js';
+  import TooltipCard from './TooltipCard.svelte';
 
   let {
     active: activeProp,
     content,
     cursor = true,
+    variant = 'default',
+    smooth = variant === 'card',
     trigger = 'hover',
     defaultIndex,
     axisId = 0,
@@ -109,8 +126,8 @@
     includeHidden = false,
     payloadUniqBy,
     isAnimationActive = 'auto',
-    animationDuration = 400,
-    animationEasing = 'ease',
+    animationDuration = smooth ? 200 : 400,
+    animationEasing = smooth ? 'cubic-bezier(0.2, 0.8, 0.2, 1)' : 'ease',
     useTranslate3d = false,
     itemSorter = 'name',
     wrapperStyle,
@@ -178,6 +195,41 @@
       viewBox: chart.plotArea,
     }),
   );
+  const isShown = $derived(isActive && !isDismissed && payload.length > 0);
+  const canMove = $derived(
+    smooth && isAnimationActive !== false && !(isAnimationActive === 'auto' && prefersReducedMotion.current),
+  );
+  const motion = $derived(`${animationDuration}ms ${animationEasing}`);
+
+  // What a smooth box shows while it fades out. Not reactive: it is only read when the box has nothing else to show.
+  let last: { payload: TooltipPayload; label: typeof label; translate: typeof translate } | undefined;
+  const shown = $derived.by(() => {
+    if (!canMove) return { payload, label, translate };
+    if (isShown) last = { payload, label, translate };
+    return last ?? { payload, label, translate };
+  });
+  /** True once the box stands at its first place. Before that it may fade, but not move. */
+  let hasSettled = $state(false);
+  $effect(() => {
+    if (!canMove) return;
+    if (!isShown) {
+      hasSettled = false;
+      const timer = setTimeout(() => (last = undefined), animationDuration);
+      return () => clearTimeout(timer);
+    }
+    if (!size) return;
+    let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => (hasSettled = true))));
+    return () => cancelAnimationFrame(frame);
+  });
+  const fade = $derived({
+    opacity: isShown && size ? 1 : 0,
+    transition: [
+      `opacity ${animationDuration * 0.75}ms`,
+      ...(hasSettled ? [`transform ${motion}`] : []),
+      ...(isShown ? [] : [`visibility 0s ${animationDuration * 0.75}ms`]),
+    ].join(', '),
+  });
+
   const css = $derived(
     toStyleString({
       ...(portal
@@ -190,19 +242,26 @@
               animationDuration,
               animationEasing: animationEasing as 'ease',
             }),
-            ...translate.cssProperties,
+            ...shown.translate.cssProperties,
             pointerEvents: 'none',
             position: 'absolute',
             top: 0,
             left: 0,
+            ...(canMove ? fade : undefined),
           }),
-      visibility: isActive && !isDismissed && payload.length > 0 ? 'visible' : 'hidden',
+      visibility: isShown ? 'visible' : 'hidden',
       ...wrapperStyle,
     }),
   );
 
+  /** A quiet shade for the card, that suits a light and a dark page. */
+  const cursorLook = $derived(
+    variant === 'card'
+      ? { stroke: cursorKind === 'rectangle' ? 'none' : '#80808080', fill: '#808080', fillOpacity: 0.12 }
+      : { stroke: '#ccc', fill: '#ccc' },
+  );
   const cursorProps = $derived({
-    ...getLook(chart.theme, 'cursor', typeof cursor === 'object' ? cursor : {}, { stroke: '#ccc', fill: '#ccc' }),
+    ...getLook(chart.theme, 'cursor', typeof cursor === 'object' ? cursor : {}, cursorLook),
     pointerEvents: 'none',
     ...(typeof cursor === 'object' ? (cursor as object) : undefined),
     class: ['recharts-tooltip-cursor', typeof cursor === 'object' && cursor.class],
@@ -225,7 +284,7 @@
 
 {#snippet box()}
   <div
-    class={translate.cssClasses}
+    class={shown.translate.cssClasses}
     tabindex="-1"
     style={css}
     {@attach watchSize}
@@ -236,17 +295,25 @@
         ...contentProps,
         itemSorter,
         active: isActive,
-        payload,
-        label,
+        payload: shown.payload,
+        label: shown.label,
         coordinate: tooltip.coordinate,
         activeIndex: tooltip.index,
       })}
+    {:else if variant === 'card'}
+      <TooltipCard
+        {...contentProps}
+        {itemSorter}
+        payload={shown.payload}
+        label={shown.label}
+        accessibilityLayer={chart.props.accessibilityLayer}
+      />
     {:else}
       <DefaultTooltipContent
         {...contentProps}
         {itemSorter}
-        {payload}
-        {label}
+        payload={shown.payload}
+        label={shown.label}
         accessibilityLayer={chart.props.accessibilityLayer}
       />
     {/if}
@@ -263,6 +330,10 @@
         ...chart.plotArea,
         ...cursorBox,
       })}
+    {:else if cursorKind === 'rectangle' && canMove && cursorBox}
+      <g style="transform:translate({cursorBox.x}px,{cursorBox.y}px);transition:transform {motion}">
+        <Rectangle {...cursorProps} {...cursorBox} x={0} y={0} />
+      </g>
     {:else if cursorKind === 'rectangle'}
       <Rectangle {...cursorProps} {...cursorBox} />
     {:else if cursorKind === 'cross'}
@@ -282,6 +353,11 @@
         points={cursorPoints}
         attributes={cursorProps}
       />
+    {:else if canMove && cursorPoints[0]}
+      {const start = $derived(cursorPoints[0])}
+      <g style="transform:translate({start.x}px,{start.y}px);transition:transform {motion}">
+        <Curve {...cursorProps} points={cursorPoints.map(({ x, y }) => ({ x: x - start.x, y: y - start.y }))} />
+      </g>
     {:else}
       <Curve {...cursorProps} points={cursorPoints} />
     {/if}

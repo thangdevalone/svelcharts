@@ -3,10 +3,10 @@ import { createHighlighter } from 'shiki';
 
 const highlighter = createHighlighter({
   themes: ['github-light'],
-  langs: ['svelte', 'tsx', 'bash', 'ts'],
+  langs: ['svelte', 'tsx', 'bash', 'ts', 'css'],
 });
 
-export type Language = 'svelte' | 'tsx' | 'bash' | 'ts';
+export type Language = 'svelte' | 'tsx' | 'bash' | 'ts' | 'css';
 export interface Snippet {
   code: string;
   html: string;

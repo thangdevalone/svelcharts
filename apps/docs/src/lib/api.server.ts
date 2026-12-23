@@ -199,6 +199,7 @@ export const components: Array<[name: string, summary: string]> = [
   ['PolarGrid', 'Lines behind a round chart.'],
   ['CartesianGrid', 'Lines behind the chart, at the ticks of the axes.'],
   ['Tooltip', 'Shows the values at the pointer, or at the point chosen with the arrow keys.'],
+  ['TooltipCard', 'What Tooltip shows with variant="card". Use it inside your own content snippet too.'],
   ['Legend', 'Names the series.'],
   ['Brush', 'Chooses which part of the data the chart shows.'],
   ['ReferenceLine', 'A line at a fixed value.'],

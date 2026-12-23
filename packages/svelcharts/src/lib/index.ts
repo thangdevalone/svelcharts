@@ -128,6 +128,8 @@ export {
   type TooltipProps,
 } from './component/Tooltip.svelte';
 
+export { default as TooltipCard, type TooltipCardProps } from './component/TooltipCard.svelte';
+
 export { default as Layer, type LayerProps } from './container/Layer.svelte';
 export { default as Surface, type SurfaceProps } from './container/Surface.svelte';
 

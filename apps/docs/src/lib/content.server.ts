@@ -1,4 +1,5 @@
 import changelog from '../../../../packages/svelcharts/CHANGELOG.md?raw';
+import { categories } from './blocks/index.js';
 import { components } from './api.server.js';
 
 const files = import.meta.glob('../content/*.md', { query: '?raw', import: 'default', eager: true }) as Record<
@@ -98,4 +99,10 @@ export const menu: MenuGroup[] = [
   { title: 'Help', links: linksOf('Help') },
 ];
 
-export const allPaths = ['/', '/examples/', ...menu.flatMap((group) => group.links.map((link) => link.href))];
+export const allPaths = [
+  '/',
+  '/examples/',
+  '/charts/',
+  ...categories.map(({ id }) => `/charts/${id}/`),
+  ...menu.flatMap((group) => group.links.map((link) => link.href)),
+];
