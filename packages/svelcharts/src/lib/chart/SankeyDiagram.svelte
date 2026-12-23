@@ -25,6 +25,9 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import type { Coordinate } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import Paint from '../fill/Paint.svelte';
+  import { toFillColor, toFillObject } from '../fill/paints.js';
+  import { readEntryFill } from '../core/fill/fillDefinitions.js';
   import { getIndexedLooks } from '../theme/looks.js';
   import { hasOwnColors } from '../core/theme/dataEntryStyles.js';
   import Rectangle, { type RectangleProps } from '../shape/Rectangle.svelte';
@@ -36,10 +39,12 @@
   import type { SankeyElementType, SankeyLinkProps, SankeyNodeProps, SankeyProps } from './Sankey.svelte';
 
   type Optional = 'node' | 'link' | 'label' | 'onclick' | 'onmouseenter' | 'onmouseleave' | 'children';
-  type Own = 'nameKey' | 'nodeWidth' | 'nodePadding' | 'linkCurvature' | 'iterations' | 'sort' | 'verticalAlign';
+  type Own =
+    'dataKey' | 'nameKey' | 'nodeWidth' | 'nodePadding' | 'linkCurvature' | 'iterations' | 'sort' | 'verticalAlign';
   type Props = Required<Pick<SankeyProps, 'data' | 'align' | Own>> & Pick<SankeyProps, Optional>;
   let {
     data,
+    dataKey,
     nameKey,
     nodeWidth,
     nodePadding,
@@ -98,11 +103,20 @@
   });
 
   const nodeOptions = $derived(typeof node === 'object' ? node : undefined);
+  const nodeFill = $derived(toFillColor(nodeOptions?.fill));
   const linkOptions = $derived(typeof link === 'object' ? link : undefined);
   /** With a theme, every node gets the next of its colours, and links the one of the node they come from. */
   const looks = $derived(getIndexedLooks(chart.theme, { ...nodeOptions }));
   const getNodeLook = (index: number): RectangleProps =>
     looks ? looks(index, entries.nodes[index]).look : { fill: '#0088fe', fillOpacity: '0.8' };
+  const getNodeColor = (index: number) =>
+    readEntryFill(entries.nodes[index]).color ?? nodeFill ?? (getNodeLook(index).fill as string | undefined);
+  /** The gradient or pattern: of the data, of `node`, or of the theme. */
+  function getNodePaint(index: number) {
+    const entry: unknown = entries.nodes[index];
+    const ofAll = looks && !hasOwnColors(entry) ? looks(index).paint : toFillObject(nodeOptions?.fill);
+    return readEntryFill(entry).fillObject ?? ofAll;
+  }
   function getLinkLook({ index, payload }: SankeyLinkShape): SvgProps<SVGPathElement> {
     if (!looks) return { stroke: '#333', strokeOpacity: '0.2' };
     if (hasOwnColors(entries.links[index])) return { strokeOpacity: THEMED_LINK_STROKE_OPACITY };
@@ -132,6 +146,9 @@
   }
 
   const nameOf = (entry: unknown) => String(getValueByDataKey(entry, nameKey, ''));
+  /** For the tooltip only. A node or link without such a field shows what gives it its size. */
+  const valueOf = (entry: { value: unknown }): unknown =>
+    getValueByDataKey(entry as object, dataKey as never, entry.value);
   const tooltipEntries = $derived({
     ...Object.fromEntries(
       nodes.map((shape, i) => [
@@ -139,12 +156,8 @@
         {
           payload: shape.payload,
           name: nameOf(shape.payload),
-          value: shape.payload.value as unknown,
-          color: getEntryColor(
-            entries.nodes[i],
-            (nodeOptions?.fill as string | undefined) ?? (looks && shape.fill),
-            undefined,
-          ),
+          value: valueOf(shape.payload),
+          color: getEntryColor(entries.nodes[i], nodeFill ?? (looks && shape.fill), undefined),
         },
       ]),
     ),
@@ -154,7 +167,7 @@
         {
           payload,
           name: `${nameOf(payload.source)} - ${nameOf(payload.target)}`,
-          value: payload.value,
+          value: valueOf(payload),
           color: (entries.links[index]?.stroke ?? linkOptions?.stroke ?? (looks && stroke)) as string | undefined,
         },
       ]),
@@ -212,7 +225,7 @@
         value: nameOf(payload),
         payload,
         viewBox: { x, y, width, height },
-        fill: fill ?? (nodeOptions?.fill as string | undefined) ?? (looks ? undefined : '#0088fe'),
+        fill: fill ?? nodeFill ?? (looks ? undefined : '#0088fe'),
         index,
       })),
     clip: () => undefined,
@@ -252,16 +265,21 @@
         {#if typeof node === 'function'}
           {@render node(shape)}
         {:else}
-          <Rectangle
-            {...getNodeLook(shape.index)}
-            {...nodeOptions}
-            {...getEntryAttributes(entries.nodes[shape.index])}
-            x={shape.x}
-            y={shape.y}
-            width={shape.width}
-            height={shape.height}
-            class={['recharts-sankey-node', nodeOptions?.class]}
-          />
+          <Paint fill={getNodePaint(shape.index)} color={getNodeColor(shape.index)} bounds={shape}>
+            {#snippet children(paint)}
+              <Rectangle
+                {...getNodeLook(shape.index)}
+                {...nodeOptions}
+                {...getEntryAttributes(entries.nodes[shape.index])}
+                fill={paint}
+                x={shape.x}
+                y={shape.y}
+                width={shape.width}
+                height={shape.height}
+                class={['recharts-sankey-node', nodeOptions?.class]}
+              />
+            {/snippet}
+          </Paint>
         {/if}
       </g>
     {/each}

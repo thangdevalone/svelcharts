@@ -2,17 +2,19 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelProp } from '../component/Label.svelte';
   import type { DotProps } from '../shape/Dot.svelte';
   import type { ReferenceProps } from './reference.js';
 
-  export interface ReferenceDotProps extends ReferenceProps, Omit<DotProps, 'cx' | 'cy' | 'x' | 'y' | 'r'> {
+  export interface ReferenceDotProps extends ReferenceProps, Omit<DotProps, 'fill' | 'cx' | 'cy' | 'x' | 'y' | 'r'> {
     /** Place of the dot, in values of the axes. */
     x?: number | string;
     y?: number | string;
     /** Radius in pixels. */
     r?: number;
+    fill?: Fill;
     label?: LabelProp;
     shape?: Snippet<[DotProps]>;
     children?: Snippet;
@@ -26,6 +28,7 @@
   import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getLook } from '../theme/looks.js';
+  import Paint from '../fill/Paint.svelte';
   import Dot from '../shape/Dot.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -101,7 +104,13 @@
   {#if center}
     <g class={['recharts-layer recharts-reference-dot', className]}>
       {#if clipId}<defs><clipPath id={clipId}><rect {...chart.plotArea} /></clipPath></defs>{/if}
-      {#if shape}{@render shape(attributes)}{:else}<Dot {...attributes} class="recharts-reference-dot-dot" />{/if}
+      <Paint fill={ownFill ?? chart.theme?.reference?.fill} color={look.fill} bounds={{ width: 2 * r, height: 2 * r }}>
+        {#snippet children(fill)}
+          {#if shape}{@render shape({ ...attributes, fill })}{:else}
+            <Dot {...attributes} {fill} class="recharts-reference-dot-dot" />
+          {/if}
+        {/snippet}
+      </Paint>
     </g>
   {/if}
 {/snippet}

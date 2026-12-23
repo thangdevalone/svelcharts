@@ -2,17 +2,20 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelProp } from '../component/Label.svelte';
   import type { RectangleProps } from '../shape/Rectangle.svelte';
   import type { ReferenceProps } from './reference.js';
 
-  export interface ReferenceAreaProps extends ReferenceProps, Omit<RectangleProps, 'x' | 'y' | 'width' | 'height'> {
+  export interface ReferenceAreaProps
+    extends ReferenceProps, Omit<RectangleProps, 'fill' | 'x' | 'y' | 'width' | 'height'> {
     /** Values on the axes. Leave one out, and the area reaches to the end of the axis. */
     x1?: number | string;
     x2?: number | string;
     y1?: number | string;
     y2?: number | string;
+    fill?: Fill;
     label?: LabelProp;
     shape?: Snippet<[RectangleProps]>;
     children?: Snippet;
@@ -28,6 +31,7 @@
   import type { RechartsScale } from '../core/util/scale/RechartsScale.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getLook } from '../theme/looks.js';
+  import Paint from '../fill/Paint.svelte';
   import Rectangle from '../shape/Rectangle.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -110,9 +114,13 @@
   {#if box}
     <g class={['recharts-layer recharts-reference-area', className]}>
       {#if clipId}<defs><clipPath id={clipId}><rect {...chart.plotArea} /></clipPath></defs>{/if}
-      {#if shape}{@render shape(attributes)}{:else}
-        <Rectangle {...attributes} class="recharts-reference-area-rect" />
-      {/if}
+      <Paint fill={ownFill ?? chart.theme?.reference?.fill} color={look.fill} bounds={box}>
+        {#snippet children(fill)}
+          {#if shape}{@render shape({ ...attributes, fill })}{:else}
+            <Rectangle {...attributes} {fill} class="recharts-reference-area-rect" />
+          {/if}
+        {/snippet}
+      </Paint>
     </g>
   {/if}
 {/snippet}

@@ -18,8 +18,14 @@ A series with `hide` stays in the legend, greyed out. Legend entries react to th
 
 [example LegendToggle]
 
+Any handler on a `Legend` receives the entry, its index and the DOM event:
+
+```svelte
+<Legend ondblclick={(entry, index, event) => showOnly(entry.dataKey)} />
+```
+
 ## Your own legend
 
-The `content` snippet receives the entries as `payload`. It is HTML, so the entries can be buttons.
+The `content` snippet receives the entries as `payload`, and `align`, `verticalAlign` and `layout`. It is HTML, so the entries can be buttons.
 
 [example OwnLegend]

@@ -2,11 +2,12 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { AxisId } from '../core/state/cartesianAxisSlice.js';
   import type { Percent } from '../core/util/types.js';
   import type { SvgProps } from '../types.js';
 
-  export interface PolarGridProps extends Omit<SvgProps<SVGElement>, 'children'> {
+  export interface PolarGridProps extends Omit<SvgProps<SVGElement>, 'fill' | 'children'> {
     /** The rings: straight between the angles, or round. */
     gridType?: 'polygon' | 'circle';
     /** Lines from the center outwards. */
@@ -16,7 +17,7 @@
     /** Radii of the rings, in pixels or as a percentage. By default at the ticks of the radius axis. */
     polarRadius?: ReadonlyArray<number | Percent>;
     /** Fills the largest ring. */
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     angleAxisId?: AxisId;
     radiusAxisId?: AxisId;
@@ -31,6 +32,7 @@
   import { toStyleString } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import Paint from '../fill/Paint.svelte';
   import { getLook } from '../theme/looks.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
@@ -64,7 +66,6 @@
       { fill: 'none', stroke: '#ccc', strokeWidth: 1 },
     ),
   );
-  const fill = $derived(look.fill ?? 'none');
   const circle = $derived(chart.polarViewBox);
   const angles = $derived(
     polarAngles ?? chart.polarAxis('angleAxis', angleAxisId).shownTicks.map((tick) => tick.coordinate),
@@ -101,29 +102,33 @@
   {/if}
 {/snippet}
 
+{#snippet lines(fill = 'none')}
+  {#if radii.length > 0 && (gridType === 'circle' || angles.length > 0)}
+    <g class="recharts-polar-grid-concentric">
+      {#if fill !== 'none'}
+        {@render ring(
+          radii.reduce((a, b) => Math.max(a, b)),
+          fill,
+        )}
+      {/if}
+      {#each radii as radius, i (i)}{@render ring(radius, 'none')}{/each}
+    </g>
+  {/if}
+  {#if radialLines && angles.length > 0}
+    <g class="recharts-polar-grid-angle">
+      {#each angles as angle, i (i)}
+        {const start = $derived(polarToCartesian(circle.cx, circle.cy, circle.innerRadius, angle))}
+        {const end = $derived(polarToCartesian(circle.cx, circle.cy, circle.outerRadius, angle))}
+        <line {...attributes} style={css} {fill} x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+      {/each}
+    </g>
+  {/if}
+{/snippet}
+
 {#snippet grid()}
   {#if circle.outerRadius > 0}
     <g class="recharts-polar-grid">
-      {#if radii.length > 0 && (gridType === 'circle' || angles.length > 0)}
-        <g class="recharts-polar-grid-concentric">
-          {#if fill !== 'none'}
-            {@render ring(
-              radii.reduce((a, b) => Math.max(a, b)),
-              fill,
-            )}
-          {/if}
-          {#each radii as radius, i (i)}{@render ring(radius, 'none')}{/each}
-        </g>
-      {/if}
-      {#if radialLines && angles.length > 0}
-        <g class="recharts-polar-grid-angle">
-          {#each angles as angle, i (i)}
-            {const start = $derived(polarToCartesian(circle.cx, circle.cy, circle.innerRadius, angle))}
-            {const end = $derived(polarToCartesian(circle.cx, circle.cy, circle.outerRadius, angle))}
-            <line {...attributes} style={css} {fill} x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
-          {/each}
-        </g>
-      {/if}
+      <Paint fill={ownFill ?? chart.theme?.grid?.fill} color={look.fill} children={lines} />
     </g>
   {/if}
 {/snippet}

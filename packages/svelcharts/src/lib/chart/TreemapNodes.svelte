@@ -12,12 +12,15 @@
   import { hasOwnColors } from '../core/theme/dataEntryStyles.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
+  import { readEntryFill } from '../core/fill/fillDefinitions.js';
   import { interpolate } from '../core/util/DataUtils.js';
   import { getStringSize } from '../core/util/DOMUtils.js';
   import { svgPropertiesNoEvents } from '../core/util/svgPropertiesNoEvents.js';
   import { createTextEstimator } from '../core/util/textMeasurer.js';
   import type { CartesianLayout } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import Paint from '../fill/Paint.svelte';
+  import { getEntryFill, toFillColor, toFillObject } from '../fill/paints.js';
   import { getIndexedLooks, getPageBackground } from '../theme/looks.js';
   import Polygon from '../shape/Polygon.svelte';
   import Rectangle, { type RectangleProps } from '../shape/Rectangle.svelte';
@@ -56,7 +59,7 @@
     nodeInset,
     nodeGap,
     colorPanel,
-    fill,
+    fill: ownFill,
     stroke,
     content,
     label,
@@ -75,23 +78,32 @@
     children,
   }: Props = $props();
 
+  const fill = $derived(toFillColor(ownFill));
   const chart = getChart('Treemap');
 
   /** With a theme, every tile of the first level gets the next of its colours, and those inside of it get the same. */
-  const looks = $derived(getIndexedLooks(chart.theme, { fill, stroke }));
+  const looks = $derived(getIndexedLooks(chart.theme, { fill: ownFill, stroke }));
   const hasColor = (entry: unknown) => hasOwnColors({ fill, stroke }) || hasOwnColors(entry);
+  const branchOf = (node: TreemapNode) => /^children\[(\d+)\]/.exec(node.tooltipIndex ?? '')?.[1];
   function getTileLook(node: TreemapNode): RectangleProps {
     if (!looks) return { fill: getTileFill(node, colorPanel), stroke: '#fff' };
     const own = colorPanel?.length ? getTileFill(node, colorPanel) : undefined;
     if (hasColor(node)) return { fill: own };
-    const branch = /^children\[(\d+)\]/.exec(node.tooltipIndex ?? '')?.[1];
+    const branch = branchOf(node);
     // The tile around all others stays empty, so that gaps show what is behind the chart.
     if (branch === undefined) return { fill: own ?? 'none', stroke: 'none' };
     const { look } = looks(Number(branch));
     return { fill: own ?? look.fill, stroke: getPageBackground(chart.theme) ?? look.stroke };
   }
   const colorOf = (node: TreemapNode) =>
-    (node.fill as string | undefined) ?? fill ?? (getTileLook(node).fill as string | undefined);
+    readEntryFill(node).color ?? fill ?? (getTileLook(node).fill as string | undefined);
+
+  /** The gradient or pattern: of the tile, of the chart, or of its part of the theme. */
+  function getTilePaint(node: TreemapNode) {
+    const branch = branchOf(node);
+    const isThemed = looks && branch !== undefined && !hasColor(node);
+    return getEntryFill(node, isThemed ? looks(Number(branch)).paint : toFillObject(ownFill));
+  }
 
   const item = useItem<GraphicalItemSettings>('treemap', {
     settings: (id) => ({ id, data: undefined, dataKey, hide: false }),
@@ -256,15 +268,20 @@
         {#if content}
           {@render content({ ...own, ...node, root } as unknown as TreemapNode)}
         {:else}
-          <Rectangle
-            {...getTileLook(node)}
-            {...own}
-            {...getEntryAttributes(node)}
-            x={node.x}
-            y={node.y}
-            width={node.width}
-            height={node.height}
-          />
+          <Paint fill={getTilePaint(node)} color={colorOf(node)} bounds={node}>
+            {#snippet children(paint)}
+              <Rectangle
+                {...getTileLook(node)}
+                {...own}
+                {...getEntryAttributes(node)}
+                fill={paint}
+                x={node.x}
+                y={node.y}
+                width={node.width}
+                height={node.height}
+              />
+            {/snippet}
+          </Paint>
           {#if type === 'nest' && node.depth > 0 && node.children && node.width > 10 && node.height > 10}
             {const middle = $derived(node.y + node.height / 2)}
             <Polygon

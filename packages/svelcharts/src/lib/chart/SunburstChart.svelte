@@ -1,5 +1,6 @@
 <!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/SunburstChart.tsx -->
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelListProp } from '../component/LabelList.svelte';
   import type { TextProps } from '../component/Text.svelte';
@@ -10,7 +11,7 @@
   export type { SunburstData, SunburstSector };
   export type SunburstHandler = (node: SunburstData, event: MouseEvent) => void;
 
-  export interface SunburstChartProps extends DiagramProps {
+  export interface SunburstChartProps extends Omit<DiagramProps, 'fill'> {
     /** A tree: `children` within `children`. The root itself is not drawn. */
     data: SunburstData;
     /** Which value gives the angle of a sector. */
@@ -29,7 +30,7 @@
     startAngle?: number;
     endAngle?: number;
     /** Colour of the sectors that have none in the data, and whose ancestors have none either. */
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     cornerRadius?: number | string;
     /** An object sets attributes of all sectors, a snippet draws them. */

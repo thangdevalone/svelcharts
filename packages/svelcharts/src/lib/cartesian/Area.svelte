@@ -74,6 +74,7 @@
   import { matchAnimationItems, matchByIndex, type AnimationMatchBy } from '../core/animation/matchBy.js';
   import {
     computeArea,
+    getRevealWindow,
     defaultAreaAnimateItems,
     interpolateScalarBaseLine,
     type BaseLineType,
@@ -85,7 +86,6 @@
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { getNormalizedStackId, getTooltipNameProp } from '../core/util/ChartUtils.js';
   import { getRadiusAndStrokeWidthFromDot } from '../core/util/getRadiusAndStrokeWidthFromDot.js';
-  import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
   import { isClipDot } from '../core/util/ReactUtils.js';
   import type { DotType, TickItem } from '../core/util/types.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
@@ -288,19 +288,8 @@
   const shownBaseLine = $derived(animation.isAnimating ? baseLineFrame : baseLine);
   const isRange = $derived(computed?.isRange === true && Array.isArray(shownBaseLine));
 
-  /** The entrance: a window that opens from the first point to the last. */
-  const reveal = $derived.by(() => {
-    const { revealed, shown } = animation;
-    if (revealed === 1 || shape) return undefined;
-    const isVertical = chart.layout === 'vertical';
-    const along = shown.map((point) => (isVertical ? point.y : point.x)).filter(isWellBehavedNumber);
-    const [first = 0, last = 0] = [along[0], along.at(-1)];
-    const size = revealed * Math.abs(last - first);
-    const start = first < last ? first : first - size;
-    return isVertical
-      ? { x: 0, y: start, width: chart.width, height: size }
-      : { x: start, y: 0, width: size, height: chart.height };
-  });
+  /** The entrance. Of an area with a shape of its own, that of the line only. */
+  const reveal = $derived(getRevealWindow(animation.shown, chart.layout, animation.revealed, chart));
 
   const clipId = $derived(`${item.id}-clip`);
   const clip = $derived(getItemClip(chart, x, y));
@@ -383,24 +372,7 @@
 {/snippet}
 
 {#snippet curves()}
-  {#if shape}
-    {@render shape({
-      ...theme.look,
-      ...events.attributes,
-      type,
-      layout: chart.layout,
-      connectNulls,
-      fill: paint,
-      fillOpacity,
-      strokeWidth,
-      stroke: 'none',
-      class: 'recharts-area-area',
-      points: animation.shown,
-      baseLine: shownBaseLine,
-      isAnimating: animation.isAnimating,
-      revealed: animation.revealed,
-    })}
-  {:else}
+  {#if !shape}
     <Curve
       {...theme.look}
       {...others}
@@ -436,6 +408,24 @@
       {#if animation.shown.length > 1}
         <g class="recharts-layer" clip-path={areaClipUrl}>
           {#if reveal}<defs><clipPath id="{clipId}-reveal"><rect {...reveal} /></clipPath></defs>{/if}
+          {#if shape}
+            {@render shape({
+              ...theme.look,
+              ...events.attributes,
+              type,
+              layout: chart.layout,
+              connectNulls,
+              fill: paint,
+              fillOpacity,
+              strokeWidth,
+              stroke: 'none',
+              class: 'recharts-area-area',
+              points: animation.shown,
+              baseLine: shownBaseLine,
+              isAnimating: animation.isAnimating,
+              revealed: animation.revealed,
+            })}
+          {/if}
           <g clip-path={reveal && `url(#${clipId}-reveal)`}>{@render curves()}</g>
         </g>
       {/if}

@@ -1,5 +1,6 @@
 <!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/Treemap.tsx -->
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
   import type { LabelListProp } from '../component/LabelList.svelte';
@@ -10,7 +11,7 @@
   export type { TreemapDataType, TreemapNode };
   export type TreemapNodeHandler = (node: TreemapNode, event: MouseEvent) => void;
 
-  export interface TreemapProps extends DiagramProps, AnimationProps {
+  export interface TreemapProps extends Omit<DiagramProps, 'fill'>, AnimationProps {
     /** A tree: entries with `children`. */
     data?: ReadonlyArray<TreemapDataType>;
     /** Which value gives the area of a tile that has no children. */
@@ -27,7 +28,7 @@
     /** Colours of the first level, in turn. */
     colorPanel?: ReadonlyArray<string>;
     /** Colour of all tiles whose data has no `fill`. */
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     /** Draws a tile. */
     content?: Snippet<[TreemapNode]>;

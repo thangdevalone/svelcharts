@@ -34,6 +34,7 @@ A `theme` on a chart replaces the one around it, and `theme={null}` turns it off
 | `darkTheme`  | Colours for a dark page                                              |
 | `autoTheme`  | One of the two, as the visitor's system asks for                     |
 | `rounded`    | Round bars, line ends, sectors and tooltips. Changes no colour       |
+| `emptyTheme` | No look at all, to start from scratch                                |
 
 `rounded` rounds the ends of bars that point away from the axis, and only the outer end of a stack. It leaves treemaps, sankeys and funnels as they are.
 

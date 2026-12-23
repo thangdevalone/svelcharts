@@ -209,6 +209,8 @@ export const components: Array<[name: string, summary: string]> = [
   ['Label', 'Text at a named position of the chart, or of the component around it.'],
   ['LabelList', 'Writes a label next to every shape of a series.'],
   ['Text', 'SVG text with line breaks, rotation and an ellipsis.'],
+  ['LineDrawShape', 'What a Line draws by default. Use it in your own shape snippet to keep the entrance.'],
+  ['AreaRevealShape', 'What an Area draws by default. Use it in your own shape snippet to keep the entrance.'],
   ['Curve', 'A path through a list of points.'],
   ['Rectangle', 'A rectangle, with rounded corners if you like.'],
   ['Symbols', 'Circle, cross, diamond, square, star, triangle and wye.'],

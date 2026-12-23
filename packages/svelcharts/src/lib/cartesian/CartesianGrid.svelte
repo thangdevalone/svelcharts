@@ -4,6 +4,9 @@
 <script lang="ts" module>
   import type { Snippet } from 'svelte';
   import type { AxisId } from '../core/state/cartesianAxisSlice.js';
+  import type { AxisPropsNeededForTicksGenerator } from '../core/util/ChartUtils.js';
+  import type { ChartOffsetInternal } from '../core/util/types.js';
+  import type { Fill } from '../fill/fills.js';
   import type { SvgProps } from '../types.js';
 
   export interface GridLineProps {
@@ -16,7 +19,17 @@
   /** False hides the lines, an object sets their attributes, a snippet draws them. */
   export type GridLineType = boolean | SvgProps<SVGLineElement> | Snippet<[GridLineProps]>;
 
-  export interface CartesianGridProps extends Omit<SvgProps<SVGLineElement>, 'strokeDasharray' | 'children'> {
+  /** Returns the pixel positions of the lines. `syncWithTicks` asks for none at the edges of the plot area. */
+  export type HorizontalCoordinatesGenerator = (
+    props: { yAxis: AxisPropsNeededForTicksGenerator; width: number; height: number; offset: ChartOffsetInternal },
+    syncWithTicks: boolean,
+  ) => number[];
+  export type VerticalCoordinatesGenerator = (
+    props: { xAxis: AxisPropsNeededForTicksGenerator; width: number; height: number; offset: ChartOffsetInternal },
+    syncWithTicks: boolean,
+  ) => number[];
+
+  export interface CartesianGridProps extends Omit<SvgProps<SVGLineElement>, 'fill' | 'strokeDasharray' | 'children'> {
     /** Defaults to the plot area. */
     x?: number;
     y?: number;
@@ -27,12 +40,17 @@
     /** Pixel positions of the lines, instead of those of the ticks. */
     horizontalPoints?: number[];
     verticalPoints?: number[];
+    /** Calculates the positions from the axis and the size of the chart. */
+    horizontalCoordinatesGenerator?: HorizontalCoordinatesGenerator;
+    verticalCoordinatesGenerator?: VerticalCoordinatesGenerator;
     /** Values on the axes to draw lines at, instead of the ticks. */
     horizontalValues?: number[] | string[];
     verticalValues?: number[] | string[];
-    /** Colours of the stripes between the lines, repeated as needed. */
-    horizontalFill?: string[];
-    verticalFill?: string[];
+    /** What is behind the lines. */
+    fill?: Fill;
+    /** Fills of the stripes between the lines, repeated as needed. */
+    horizontalFill?: Fill[];
+    verticalFill?: Fill[];
     /** Draws lines at the ticks only, and none at the edges of the plot area. */
     syncWithTicks?: boolean;
     strokeDasharray?: string | number | ReadonlyArray<number>;
@@ -47,6 +65,8 @@
   import { isPositiveNumber } from '../core/util/isWellBehavedNumber.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import Paint from '../fill/Paint.svelte';
+  import { toFillColor } from '../fill/paints.js';
   import { getLook } from '../theme/looks.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { useView } from '../state/register.svelte.js';
@@ -60,6 +80,8 @@
     vertical = true,
     horizontalPoints,
     verticalPoints,
+    horizontalCoordinatesGenerator,
+    verticalCoordinatesGenerator,
     horizontalValues,
     verticalValues,
     horizontalFill = [],
@@ -95,20 +117,28 @@
     ),
   );
   const { fill, fillOpacity } = $derived(look);
+  const wholeFill = $derived(ownFill ?? chart.theme?.grid?.fill);
   const x = $derived(isNumber(xProp) ? xProp : chart.offset.left);
   const y = $derived(isNumber(yProp) ? yProp : chart.offset.top);
   const width = $derived(isNumber(widthProp) ? widthProp : chart.offset.width);
   const height = $derived(isNumber(heightProp) ? heightProp : chart.offset.height);
 
+  const room = () => ({ width: chart.width, height: chart.height, offset: chart.offset });
   const rows = $derived.by(() => {
     if (horizontalPoints?.length) return horizontalPoints;
     const sync = horizontalValues?.length ? true : syncWithTicks;
-    return chart.axis('yAxis', yAxisId).gridLines(horizontalValues, sync);
+    const axis = chart.axis('yAxis', yAxisId);
+    return horizontalCoordinatesGenerator
+      ? horizontalCoordinatesGenerator({ ...room(), yAxis: axis.gridAxis(horizontalValues) }, sync)
+      : axis.gridLines(horizontalValues, sync);
   });
   const columns = $derived.by(() => {
     if (verticalPoints?.length) return verticalPoints;
     const sync = verticalValues?.length ? true : syncWithTicks;
-    return chart.axis('xAxis', xAxisId).gridLines(verticalValues, sync);
+    const axis = chart.axis('xAxis', xAxisId);
+    return verticalCoordinatesGenerator
+      ? verticalCoordinatesGenerator({ ...room(), xAxis: axis.gridAxis(verticalValues) }, sync)
+      : axis.gridLines(verticalValues, sync);
   });
 
   const lineAttributes = $derived(
@@ -122,7 +152,7 @@
   );
 
   /** Splits a side of the plot area at the lines. The first stripe starts at 0, as in Recharts. */
-  function toStripes(points: readonly number[], start: number, size: number, colors: readonly string[]) {
+  function toStripes(points: readonly number[], start: number, size: number, colors: readonly Fill[]) {
     if (colors.length === 0) return [];
     const edges = points.map((point) => Math.round(point)).sort((a, b) => a - b);
     if (start !== edges[0]) edges.unshift(0);
@@ -151,46 +181,37 @@
   {/each}
 {/snippet}
 
-{#snippet stripe(color: string | undefined, rx: number, ryy: number, w: number, h: number)}
-  <rect
-    x={rx}
-    y={ryy}
-    width={w}
-    height={h}
-    stroke="none"
-    fill={color}
-    fill-opacity={fillOpacity as number}
-    class="recharts-cartesian-grid-bg"
-  />
+{#snippet background(own: Fill | undefined, color: string | undefined, box: Record<string, unknown>)}
+  <Paint fill={own} {color}>
+    {#snippet children(paint)}
+      <rect
+        {...box}
+        stroke="none"
+        fill={paint}
+        fill-opacity={fillOpacity as number}
+        class="recharts-cartesian-grid-bg"
+      />
+    {/snippet}
+  </Paint>
 {/snippet}
 
 {#snippet grid()}
   {#if isPositiveNumber(width) && isPositiveNumber(height)}
     <g class="recharts-cartesian-grid">
-      {#if fill && fill !== 'none'}
-        <rect
-          {x}
-          {y}
-          ry={ry as number}
-          {width}
-          {height}
-          stroke="none"
-          fill={String(fill)}
-          fill-opacity={fillOpacity as number}
-          class="recharts-cartesian-grid-bg"
-        />
+      {#if typeof wholeFill === 'object' || (fill && fill !== 'none')}
+        {@render background(wholeFill, fill, { x, y, ry, width, height })}
       {/if}
       {#if horizontal && horizontalFill.length > 0}
         <g class="recharts-cartesian-gridstripes-horizontal">
           {#each toStripes(rows, y, height, horizontalFill) as { from, size, color }, i (i)}
-            {@render stripe(color, x, from, width, size)}
+            {@render background(color, toFillColor(color), { x, y: from, width, height: size })}
           {/each}
         </g>
       {/if}
       {#if vertical && verticalFill.length > 0}
         <g class="recharts-cartesian-gridstripes-vertical">
           {#each toStripes(columns, x, width, verticalFill) as { from, size, color }, i (i)}
-            {@render stripe(color, from, y, size, height)}
+            {@render background(color, toFillColor(color), { x: from, y, width: size, height })}
           {/each}
         </g>
       {/if}

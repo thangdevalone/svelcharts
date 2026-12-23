@@ -174,7 +174,7 @@
 {#snippet legend()}
   <div class="recharts-legend-wrapper" style={css} {@attach watchSize} {@attach portal ? portalTo(portal) : undefined}>
     {#if content}
-      {@render content({ ...contentProps, iconSize, layout, align, payload })}
+      {@render content({ ...contentProps, iconSize, layout, align, verticalAlign, payload })}
     {:else}
       <DefaultLegendContent {...contentProps} {iconSize} {layout} {align} {payload} />
     {/if}

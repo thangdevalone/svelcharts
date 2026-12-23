@@ -68,6 +68,7 @@ const lineChart = (name: string, props: Record<string, unknown>, ...children: Fi
   root: node('LineChart', { width: 500, height: 300, data, ...props }, ...children),
 });
 
+type GridRoom = { width: number; height: number; offset: { top: number; left: number } };
 const charts: Fixture[] = [
   {
     name: 'LineChart',
@@ -169,6 +170,21 @@ const charts: Fixture[] = [
       fillOpacity: 0.3,
       syncWithTicks: true,
       strokeDasharray: [4, 2],
+    }),
+    xAxis(),
+    yAxis(),
+    line(),
+  ),
+  lineChart(
+    'calculated grid',
+    {},
+    node('CartesianGrid', {
+      horizontalCoordinatesGenerator: (
+        { yAxis, height, offset }: { yAxis?: { scale?: { map: (value: number) => number } } } & GridRoom,
+        syncWithTicks: boolean,
+      ) => [yAxis?.scale?.map(123) ?? 0, height / 2, offset.top + (syncWithTicks ? 0 : 7)],
+      verticalCoordinatesGenerator: ({ width, offset }: GridRoom) => [offset.left + 20, width / 2],
+      verticalFill: ['#eee', '#ddd'],
     }),
     xAxis(),
     yAxis(),
@@ -1535,6 +1551,7 @@ const labelsOfTheme = {
   graphicalItems: lightItems.map((item) => ({ ...item, label: { background: { padding: 3, stroke: 'red' } } })),
 };
 const stripes = { $fill: 'diagonal' };
+const dots = { $fill: 'dots', color: 'teal' };
 const fade = { $fill: 'fadeDown', color: 'crimson' };
 const filledData = data.map((entry, i) =>
   i === 1 ? { ...entry, fill: fade } : i === 2 ? { ...entry, fill: 'gold' } : entry,
@@ -1556,6 +1573,61 @@ const fills: Fixture[] = [
   radialBarChart('fills in the data', { data: filledSubjects }, radialBar({ label: true }), legend),
   funnelChart('fills in the data', { data: filledSteps }, funnel({}), legend),
   funnelChart('pattern', { data: steps }, funnel({ fill: { $fill: 'wye', color: 'teal' } }), legend),
+  lineChart('dots with fills', {}, line({ fill: fade }), line({ dataKey: 'pv', dot: { r: 8, fill: dots } }), legend),
+  lineChart('symbols with fills', {}, line({ dot: { r: 8, symbol: 'diamond', fill: dots } })),
+  lineChart(
+    'active dot with a fill',
+    {},
+    line({ activeDot: { r: 9, fill: dots } }),
+    node('Tooltip', { ...still, defaultIndex: 1 }),
+  ),
+  lineChart(
+    'references with fills',
+    {},
+    xAxis(),
+    yAxis(),
+    line(),
+    node('ReferenceArea', { x1: 'B', x2: 'C', fill: fade }),
+    node('ReferenceArea', { y1: 100, y2: 110, fill: stripes }),
+    node('ReferenceDot', { x: 'D', y: 100, fill: dots }),
+  ),
+  lineChart(
+    'grid with fills',
+    {},
+    node('CartesianGrid', { fill: dots, horizontalFill: [fade, 'gold'], verticalFill: ['none', dots, fade] }),
+    yAxis(),
+    line(),
+  ),
+  lineChart('grid with a fill without a colour', {}, node('CartesianGrid', { fill: stripes }), line()),
+  lineChart('brush with a fill', {}, line(), brush({ fill: dots })),
+  radarChart('grid with a fill', {}, node('PolarGrid', { fill: fade, fillOpacity: 0.3 }), angleAxis(), radar({})),
+  radarChart('round grid with a fill', {}, node('PolarGrid', { fill: dots, gridType: 'circle' }), radar({})),
+  treemap('pattern', { fill: dots }),
+  treemap('pattern without a colour', { fill: stripes }),
+  treemap('fills in the data', {
+    fill: dots,
+    data: [
+      { name: 'a', size: 3, fill: fade },
+      { name: 'b', size: 9, fill: 'gold' },
+      { name: 'c', size: 5 },
+    ],
+  }),
+  sankey('fills in the data', {
+    data: { nodes: flows.nodes.map((entry, i) => ({ ...entry, fill: [fade, 'gold'][i] })), links: flows.links },
+  }),
+  sunburst('pattern', { fill: dots }),
+  sunburst('fills in the data', {
+    fill: { ...stripes, color: 'teal' },
+    data: {
+      name: 'all',
+      value: 17,
+      children: [
+        { name: 'a', value: 3, fill: fade, children: [{ name: 'a1', value: 1 }] },
+        { name: 'b', value: 9, fill: 'gold' },
+        { name: 'c', value: 5 },
+      ],
+    },
+  }),
 ];
 
 const fillsOfTheme = {
@@ -1565,6 +1637,8 @@ const fillsOfTheme = {
   })),
 };
 const inThemes: Fixture[] = [
+  // Not in a theme, where Recharts loses the colour of a `node` with a pattern. Neither does it use one that is named.
+  sankey('pattern', { node: { fill: stripes }, label: true }),
   ...[
     barChart('', { data: filledData }, bar({}), bar({ dataKey: 'pv', fill: 'red' }), node('Legend')),
     areaChart('', {}, area({}), node('Legend')),
@@ -1575,6 +1649,31 @@ const inThemes: Fixture[] = [
     radialBarChart('', {}, radialBar({}), node('Legend')),
     funnelChart('', { data: filledSteps }, funnel({}), node('Legend')),
   ].map(({ root }) => withTheme(`fills: ${root.type}`, fillsOfTheme, root)),
+  ...[
+    treemap('', {}),
+    treemap('', { data: filledSteps, dataKey: 'value' }),
+    sankey('', {}),
+    sankey('', { node: { stroke: 'black' } }),
+    sunburst('', {}),
+    sunburst('', { stroke: 'black' }),
+  ].map(({ root }, i) => withTheme(`fills: ${root.type} ${i}`, fillsOfTheme, root)),
+  withTheme(
+    'fills of the smaller parts',
+    { grid: { fill: stripes, stroke: 'grey' }, reference: { fill: fade }, brush: { fill: dots, stroke: 'navy' } },
+    lineChart(
+      '',
+      {},
+      node('CartesianGrid'),
+      xAxis(),
+      yAxis(),
+      line(),
+      node('ReferenceArea', { x1: 'B', x2: 'C' }),
+      node('ReferenceDot', { x: 'D', y: 100 }),
+      node('ReferenceDot', { x: 'A', y: 100, fill: 'red' }),
+      brush(),
+    ).root,
+  ),
+  withTheme('fill of a round grid', { grid: { fill: fade } }, radarChart('', {}, node('PolarGrid'), radar({})).root),
   withTheme(
     'label backgrounds',
     labelsOfTheme,
