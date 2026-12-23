@@ -1,5 +1,26 @@
 # svelcharts
 
+## 0.3.0
+
+### Minor Changes
+
+- 4735cca: More ways to make a chart your own:
+  
+  - `fill` can be a gradient or a pattern in `ReferenceArea`, `ReferenceDot`, `CartesianGrid` with its stripes, `PolarGrid`, `Brush`, `Treemap`, `SunburstChart`, the nodes of a `Sankey` and the dots of a `Line`. Themes can set them as well.
+  - `LineDrawShape` and `AreaRevealShape` keep the entrance of a line or area with a `shape` of its own.
+  - `useTheme()` tells your own components the theme of the chart.
+  - `registerSymbol` adds a symbol by name. `emptyTheme` and `interpolate` are exported.
+  - `Legend` takes any handler, such as `ondblclick` or `ontouchstart`, and calls it with the entry, its index and the event. Its `content` receives `verticalAlign`.
+  - `CartesianGrid` has `horizontalCoordinatesGenerator` and `verticalCoordinatesGenerator`, and `Sankey` has a `dataKey` for the tooltip.
+  
+  Fixed: all handlers of series and axes have the type of what they receive, the item, its index and the event. Touch handlers used to have the wrong one. The line above an `Area` with a `shape` of its own no longer appears at once, but is uncovered like any other.
+- 2c50521: Charts for Svelte 3 and 4: import from `svelcharts/legacy`. All components are there with the same props, also on the server. `svg` and `html` turn your own components into shapes and tooltips. See [Svelte 3 and 4](https://svelcharts.vercel.app/docs/older-svelte/).
+  
+  With Svelte 5, version 5.58.1 is enough. It used to be 5.63.
+- 86b0bca: A new look for the tooltip: `<Tooltip variant="card" />` has a mark, a name and a value in each row. `indicator` chooses the mark, `hideLabel` leaves out the heading, and CSS variables such as `--tooltip-background` set the colours. `TooltipCard` is the same box for your own `content`.
+  
+  With `smooth`, which the card has by default, the cursor glides from point to point, and the box fades in at its place instead of flying in from the last one.
+
 ## 0.2.0
 
 ### Minor Changes
