@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/util/scale/util/arithmetic.ts (the parts that need no React)
 
-import Decimal from 'decimal.js-light';
+import Decimal from './Decimal.js';
 
 /**
  * Get the digit count of a number.
@@ -17,7 +17,7 @@ function getDigitCount(value: number) {
   if (value === 0) {
     result = 1;
   } else {
-    result = Math.floor(new Decimal(value).abs().log(10).toNumber()) + 1;
+    result = Math.floor(new Decimal(value).abs().log10()) + 1;
   }
 
   return result;

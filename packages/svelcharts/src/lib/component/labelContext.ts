@@ -7,6 +7,7 @@ import type { ItemClipArea } from '../state/clip.js';
 
 const BOX = Symbol('svelcharts.labelBox');
 const SERIES = Symbol('svelcharts.series');
+const LAYER = Symbol('svelcharts.labelLayer');
 
 /** Place and size of what a label belongs to: a rectangle, a trapezoid of a funnel, or a sector of a round chart. */
 export type LabelViewBox = CartesianViewBoxRequired | TrapezoidViewBox | PolarViewBoxRequired;
@@ -69,3 +70,12 @@ export function getSeries(component: string): SeriesContext {
   if (!series) throw new Error(`<${component}> has to be placed inside a series, for example <Bar>.`);
   return series;
 }
+
+/** Where labels are painted. Their backgrounds go to a layer below all of them, so that no label covers another one. */
+export interface LabelLayer {
+  owner: string;
+  zIndex: () => number;
+}
+export const setLabelLayer = (layer: LabelLayer) => setContext(LAYER, layer);
+/** `undefined` for text that is no label. Its background is right behind it. */
+export const getLabelLayer = () => getContext<LabelLayer | undefined>(LAYER);

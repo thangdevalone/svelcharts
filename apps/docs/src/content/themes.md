@@ -50,3 +50,17 @@ export const ourTheme: ChartTheme = {
   shape: { ...rounded.shape, barRadius: 10 },
 };
 ```
+
+`graphicalItems` lists the colours of the series, one after the other. A `fill` there can be a gradient or a pattern, and `label` sets the text and the `background` of their labels:
+
+```ts
+const stripes = pattern(patterns.diagonal);
+
+export const printTheme: ChartTheme = {
+  ...lightTheme,
+  graphicalItems: [
+    { fill: '#1f63d0', stroke: '#1f63d0', label: { background: true } },
+    { fill: { color: '#e08a3c', definition: stripes }, stroke: '#e08a3c' },
+  ],
+};
+```

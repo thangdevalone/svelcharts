@@ -1,4 +1,4 @@
-import sortBy from 'es-toolkit/compat/sortBy';
+import { sortBy } from '../core/util/sortBy.js';
 import { createContext, type Component } from 'svelte';
 import type { BaseValue } from '../core/cartesian/Area.js';
 import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
@@ -311,7 +311,7 @@ export class ChartState extends Registry {
   legendPayload: readonly LegendPayload[] = $derived.by(() => {
     const payload = this.items.flatMap((item) => item.legend as readonly LegendPayload[]);
     const { itemSorter } = this.legendSettings;
-    return itemSorter ? sortBy(payload, [itemSorter]) : payload;
+    return itemSorter ? sortBy(payload, itemSorter) : payload;
   });
 
   offset = $derived.by(

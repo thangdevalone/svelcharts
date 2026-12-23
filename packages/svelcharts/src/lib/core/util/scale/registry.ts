@@ -1,5 +1,5 @@
 import { DEV } from 'esm-env';
-import { scaleBand, scaleLinear, scaleLog, scalePoint, scalePow, scaleSqrt, scaleSymlog } from 'd3-scale';
+import { scaleBand, scaleLinear, scaleLog, scalePoint, scalePow, scaleSqrt, scaleSymlog } from './d3Scales.js';
 import { upperFirst } from '../DataUtils.js';
 
 /**

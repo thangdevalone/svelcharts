@@ -14,6 +14,57 @@ import type { ComponentType } from '../platform.js';
 import { getSymbolPath } from './symbolPath.js';
 
 /**
+ * A stop of a {@link RechartsLinearGradient}.
+ *
+ * @since 3.11
+ * @public
+ */
+export type RechartsGradientStop = {
+  /**
+   * Position of the stop along the gradient, from 0 to 1.
+   */
+  offset: number;
+  /**
+   * Color of the stop. If undefined, the stop uses the base color of the fill.
+   */
+  color?: string;
+  /**
+   * Opacity of the stop, from 0 to 1.
+   * @defaultValue 1
+   */
+  opacity?: number;
+};
+
+/**
+ * A linear gradient, drawn in the bounding box of each shape. Turn it into a fill definition with {@link linearGradient}.
+ *
+ * The coordinates go from 0 to 1 across the bounding box of the shape, the same as in SVG `objectBoundingBox` units.
+ * Because of that, an angled gradient looks skewed on narrow shapes.
+ *
+ * @since 3.11
+ * @public
+ */
+export type RechartsLinearGradient = {
+  /**
+   * @defaultValue 0
+   */
+  x1?: number;
+  /**
+   * @defaultValue 0
+   */
+  y1?: number;
+  /**
+   * @defaultValue 0
+   */
+  x2?: number;
+  /**
+   * @defaultValue 1
+   */
+  y2?: number;
+  stops: ReadonlyArray<RechartsGradientStop>;
+};
+
+/**
  * Props of a {@link RechartsFill} `definition` component.
  *
  * @since 3.11
@@ -181,3 +232,54 @@ export const patterns = {
   triangle: symbolPattern(symbolTriangle),
   wye: symbolPattern(symbolWye),
 } as const satisfies Record<string, RechartsPattern>;
+
+/**
+ * Built-in linear gradients. Each of them fades the base color of the fill, so they work with any color.
+ * Each of them is a plain {@link RechartsLinearGradient} value.
+ * Use them with {@link linearGradient}: `fill={{ definition: linearGradient(gradients.fadeDown) }}`.
+ *
+ * @since 3.11
+ * @public
+ */
+export const gradients = {
+  fadeDown: {
+    x1: 0,
+    y1: 0,
+    x2: 0,
+    y2: 1,
+    stops: [
+      { offset: 0, opacity: 1 },
+      { offset: 1, opacity: 0.2 },
+    ],
+  },
+  fadeUp: {
+    x1: 0,
+    y1: 1,
+    x2: 0,
+    y2: 0,
+    stops: [
+      { offset: 0, opacity: 1 },
+      { offset: 1, opacity: 0.2 },
+    ],
+  },
+  fadeRight: {
+    x1: 0,
+    y1: 0,
+    x2: 1,
+    y2: 0,
+    stops: [
+      { offset: 0, opacity: 1 },
+      { offset: 1, opacity: 0.2 },
+    ],
+  },
+  fadeLeft: {
+    x1: 1,
+    y1: 0,
+    x2: 0,
+    y2: 0,
+    stops: [
+      { offset: 0, opacity: 1 },
+      { offset: 1, opacity: 0.2 },
+    ],
+  },
+} as const satisfies Record<string, RechartsLinearGradient>;

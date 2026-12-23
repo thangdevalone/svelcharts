@@ -68,11 +68,11 @@ Chi tiết: [02-architecture.md](docs/plan/02-architecture.md), [03-rendering-an
 
 svelte 5.63, vite 8.4, vitest 5.1, vite-plugin-svelte 7.4, kit 3.6 (docs), `@sveltejs/package` 3.0.3, TypeScript 6.0.3 (typescript-eslint chưa nhận bản 7). Các bản này khớp yêu cầu phiên bản của nhau, nhưng chưa cài thử cùng nhau.
 
-Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
+Dependency khi phát hành: `d3-shape`, `es-toolkit`, `esm-env`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Giai đoạn 3 đến 6 nằm trên nhánh `more-charts`, chưa phát hành.
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Đã phát hành 0.2.0.
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,20 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 7, phần dung lượng, bộ nhớ, nhãn và màu (2026-12-23)**
+
+- **Dung lượng gzip:** 46,0 KB (tối thiểu, mục tiêu 45) và 59,7 KB (thường gặp, mục tiêu 60), giảm từ 59,9 và 73,4 KB. Bỏ `d3-scale` và `decimal.js-light`, thay bằng `d3Scales.ts` và `Decimal.ts`. Hai file này được so với bản gốc trên hàng chục nghìn số ngẫu nhiên. Xem dung lượng theo từng module: `node packages/parity/bench/modules.mjs LineChart Line`.
+- **Khác bản gốc của d3:** `decimal.js-light` cắt bớt chữ số thừa chứ không làm tròn, dù tài liệu nói làm tròn. `Decimal.ts` làm theo như vậy.
+- **Bộ nhớ:** `memory.spec.ts` gọi bộ dọn rác thật của Chrome. Gỡ chart thì không còn gì ở lại; data mới liên tục thì không tích tụ. Svelte tự giữ một giá trị cuối cùng tính lúc dọn dẹp, cho tới lần dọn sau; test phải tính tới điều này.
+- **Nền nhãn, gradient, pattern:** khớp Recharts ở 758 hình. Phép so nay đọc cả nội dung của gradient và pattern.
+- **Chưa có:** gradient và pattern cho `Treemap`, `Sankey`, `SunburstChart`, lưới và vùng tham chiếu; `textPath` của `Text`.
+
+**Ghi nhận từ giai đoạn 7, phần trình duyệt (2026-12-23)**
+
+- **Firefox và WebKit:** 147 test thư viện, 710 phép so với Recharts và 84 trang web đều qua trên cả hai, không phải sửa gì trong cách vẽ. CI chạy cả hai cho mỗi PR.
+- **Lỗi tìm được khi vuốt như trên điện thoại:** vuốt ngang qua chart làm Chrome trên Android quay lại trang trước. Chart có tooltip giờ đặt `touch-action: pan-y pinch-zoom`, trừ khi nằm trong khung phải cuộn ngang. Tay nắm của `Brush` bắt được khi ngón tay chạm gần đó.
+- **Còn lại của giai đoạn 7:** điện thoại thật và trình đọc màn hình, cần người thử.
 
 **Ghi nhận từ giai đoạn 5 và 6 (2026-12-22)**
 

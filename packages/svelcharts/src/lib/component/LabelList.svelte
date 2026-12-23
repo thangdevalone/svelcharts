@@ -30,13 +30,14 @@
   import { MARKER } from '../state/documentOrder.js';
   import { useView } from '../state/register.svelte.js';
   import { getLabelFill, getLabelLook } from '../theme/looks.js';
-  import { getSeries, type LabelEntry } from './labelContext.js';
+  import { getSeries, setLabelLayer, type LabelEntry } from './labelContext.js';
   import LabelText from './LabelText.svelte';
 
   let { id, dataKey, valueAccessor, fill, zIndex = DefaultZIndexes.label, ...others }: LabelListProps = $props();
 
   const uid = $props.id();
   const series = getSeries('LabelList');
+  setLabelLayer({ owner: uid, zIndex: () => zIndex });
   useView(uid, () => zIndex, list);
   const chart = getChart('LabelList');
   const { labelText: Writer = LabelText } = chart.options;
@@ -47,7 +48,7 @@
   });
 
   function lookOf(entry: LabelEntry) {
-    const own = { fill, style: others.style };
+    const own = { fill, style: others.style, background: others.background };
     const { theme } = chart;
     if (!theme || !chart.isThemed) return { ...own, fill: fill ?? entry.fill };
     const look = getLabelLook(series.themeOf?.(entry.index) ?? series.theme, own);
@@ -57,7 +58,7 @@
       'cx' in entry.viewBox,
       series.isFilled ?? false,
       entry.shape ?? { fill: entry.fill },
-      Boolean(others.halo),
+      Boolean(others.halo || (look?.background ?? others.background)),
     );
     return { ...own, ...look, fill: look?.fill ?? fill ?? color };
   }

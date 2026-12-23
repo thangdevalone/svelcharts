@@ -20,6 +20,7 @@ const groups = [
     title: 'Bars',
     examples: [
       ['Bars', 'Grouped bars', 'Several bars for every category.'],
+      ['Patterns', 'Gradients and patterns', 'Fills that can be told apart without colours.'],
       ['RoundedBars', 'Rounded tops', 'One radius for each corner, and another colour at the pointer.'],
       ['StackedBars', 'Stacked bars', 'Horizontal, with rounded ends of the stack.'],
       ['RoundedStack', 'A stack with a rounded top', 'BarStack rounds the stack as a whole, not every bar in it.'],

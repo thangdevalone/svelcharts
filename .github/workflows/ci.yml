@@ -24,20 +24,37 @@ jobs:
         include:
           - { name: format and lint, os: ubuntu-latest, run: 'pnpm run format:check && pnpm run lint' }
           - { name: types, os: ubuntu-latest, run: pnpm run check }
-          - { name: library tests, os: ubuntu-latest, run: pnpm --filter svelcharts run test, browser: true }
-          - { name: library tests (Windows), os: windows-latest, run: pnpm --filter svelcharts run test, browser: true }
+          - { name: library tests, os: ubuntu-latest, run: pnpm --filter svelcharts run test, browser: chromium }
+          - {
+              name: library tests (Windows),
+              os: windows-latest,
+              run: pnpm --filter svelcharts run test,
+              browser: chromium,
+            }
           - {
               name: parity with Recharts,
               os: ubuntu-latest,
               run: pnpm --filter @svelcharts/parity run test,
-              browser: true,
+              browser: chromium,
             }
-          - { name: package in SvelteKit, os: ubuntu-latest, run: pnpm run test:consumer, browser: true }
+          - { name: package in SvelteKit, os: ubuntu-latest, run: pnpm run test:consumer, browser: chromium }
           - {
               name: website,
               os: ubuntu-latest,
               run: 'pnpm run build && pnpm --filter @svelcharts/docs run build && pnpm --filter @svelcharts/docs run test:site',
-              browser: true,
+              browser: chromium,
+            }
+          - {
+              name: Firefox,
+              os: ubuntu-latest,
+              run: 'pnpm --filter svelcharts run test --project browser && pnpm --filter @svelcharts/parity run test --project browser && pnpm run build && pnpm --filter @svelcharts/docs run build && pnpm --filter @svelcharts/docs run test:site',
+              browser: firefox,
+            }
+          - {
+              name: WebKit,
+              os: ubuntu-latest,
+              run: 'pnpm --filter svelcharts run test --project browser && pnpm --filter @svelcharts/parity run test --project browser && pnpm run build && pnpm --filter @svelcharts/docs run build && pnpm --filter @svelcharts/docs run test:site',
+              browser: webkit,
             }
           - { name: package builds (Windows), os: windows-latest, run: pnpm run build }
     steps:
@@ -49,8 +66,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - if: matrix.browser
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: ${{ matrix.run }}
+        env:
+          BROWSER: ${{ matrix.browser || 'chromium' }}
 
   ci-ok:
     if: always()

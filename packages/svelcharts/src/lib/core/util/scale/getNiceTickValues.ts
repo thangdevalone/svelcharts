@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/util/scale/getNiceTickValues.ts
 
-import Decimal from 'decimal.js-light';
+import Decimal from './util/Decimal.js';
 import type { NiceTicksAlgorithm } from '../../state/cartesianAxisSlice.js';
 import type { NumberDomain } from '../types.js';
 import { getDigitCount, rangeStep } from './util/arithmetic.js';
@@ -74,7 +74,7 @@ export const getSnap125Step: StepFunction = (roughStep: Decimal, allowDecimals: 
   const NICE_STEPS = [1, 2, 2.5, 5];
 
   const roughNum = roughStep.toNumber();
-  const exponent = Math.floor(new Decimal(roughNum).abs().log(10).toNumber());
+  const exponent = Math.floor(new Decimal(roughNum).abs().log10());
   let magnitude = new Decimal(10).pow(exponent);
 
   // normalized is in the range [1, 10)

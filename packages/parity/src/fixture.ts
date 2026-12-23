@@ -26,3 +26,27 @@ export const nameOf = (type: string) => (type === 'RechartsThemeProvider' ? 'The
 export const typesOf = (root: FixtureNode): string[] => [
   ...new Set([root.type, ...(root.children ?? []).flatMap(typesOf)]),
 ];
+
+/** The functions that make gradients and patterns. Both libraries have them, and each needs its own. */
+export interface FillTools {
+  pattern: (value: never) => unknown;
+  linearGradient: (value: never) => unknown;
+  patterns: Record<string, unknown>;
+  gradients: Record<string, unknown>;
+}
+
+/** Writes `{ $fill: 'diagonal', color: 'red' }` as the fill of a library, anywhere in the props. */
+export function withFills(value: unknown, tools: FillTools): unknown {
+  if (Array.isArray(value)) return value.map((item) => withFills(item, tools));
+  if (typeof value !== 'object' || value === null || Object.getPrototypeOf(value) !== Object.prototype) return value;
+  if ('$fill' in value) {
+    const { $fill, ...rest } = value;
+    const name = String($fill);
+    const definition =
+      name in tools.gradients
+        ? tools.linearGradient(tools.gradients[name] as never)
+        : tools.pattern(tools.patterns[name] as never);
+    return { ...rest, definition };
+  }
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withFills(item, tools)]));
+}

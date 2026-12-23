@@ -13,7 +13,10 @@ const alias = [
 ];
 
 /** Dependencies have to be known before the first test: one that Vite discovers later reloads the page under it. */
-const compat = ['get', 'last', 'maxBy', 'omit', 'range', 'sortBy', 'sumBy', 'uniqBy'];
+const compat = ['get', 'last', 'maxBy', 'omit', 'sumBy', 'uniqBy'];
+
+/** `BROWSER=firefox` or `BROWSER=webkit` runs the browser tests there. Both have to be installed with Playwright. */
+const browser = (process.env.BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit';
 
 export default defineConfig({
   test: {
@@ -37,13 +40,9 @@ export default defineConfig({
             'react-dom/client',
             'react-dom/server',
             'recharts',
-            ...[
-              'd3-scale',
-              'd3-shape',
-              'decimal.js-light',
-              'esm-env',
-              ...compat.map((name) => `es-toolkit/compat/${name}`),
-            ].map((name) => `svelcharts > ${name}`),
+            ...['d3-shape', 'esm-env', ...compat.map((name) => `es-toolkit/compat/${name}`)].map(
+              (name) => `svelcharts > ${name}`,
+            ),
           ],
         },
         test: {
@@ -53,8 +52,10 @@ export default defineConfig({
             enabled: true,
             headless: true,
             screenshotFailures: false,
-            provider: playwright(process.env.CI ? {} : { launchOptions: { channel: 'chrome' } }),
-            instances: [{ browser: 'chromium', viewport: { width: 1000, height: 800 } }],
+            provider: playwright(
+              browser === 'chromium' && !process.env.CI ? { launchOptions: { channel: 'chrome' } } : {},
+            ),
+            instances: [{ browser, viewport: { width: 1000, height: 800 } }],
           },
         },
       },

@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
   import type { LabelListProp } from '../component/LabelList.svelte';
@@ -32,11 +33,11 @@
     extends
       AnimationProps,
       ItemEventProps<RadialBarDataItem>,
-      Omit<SvgProps<SVGPathElement>, 'name' | 'values' | 'shape' | keyof ItemEventProps<unknown>> {
+      Omit<SvgProps<SVGPathElement>, 'fill' | 'name' | 'values' | 'shape' | keyof ItemEventProps<unknown>> {
     /** Which value of a data entry gives the length of the bar. By default the one of the value axis. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     name?: string;
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     /** Bars with the same id are stacked. */
     stackId?: StackId;
@@ -91,6 +92,8 @@
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getLook, getSeriesLook } from '../theme/looks.js';
   import Sector from '../shape/Sector.svelte';
+  import PaintDefs from '../fill/PaintDefs.svelte';
+  import { getPaints } from '../fill/paints.js';
   import { MARKER } from '../state/documentOrder.js';
   import { bindItemEvents, splitEvents, type ItemTooltip } from '../state/itemEvents.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
@@ -180,6 +183,7 @@
         value: (entry as { name?: string } | null | undefined)?.name,
         payload: entry as object,
         color: colorOf(entry),
+        fill: theme.paint(entry),
       })),
     tooltip: (id): TooltipPayloadConfiguration => ({
       dataDefinedOnItem: sectors ?? [],
@@ -272,6 +276,14 @@
   const toSnippetProps = (sector: RadialBarDataItem, index: number, isActive: boolean) =>
     ({ ...shared, ...sector, index, isActive, isAnimating: animation.isAnimating }) as RadialBarShapeProps;
 
+  const paints = $derived(
+    getPaints(
+      item.id,
+      (sectors ?? []).map(({ payload }) => payload),
+      theme.paint,
+      (entry) => colorsOf(entry).fill,
+    ),
+  );
   setSeries({
     name: 'RadialBar',
     isFilled: true,
@@ -318,6 +330,7 @@
       {...shared}
       {...theme.forEntry(sector.payload)}
       {...getEntryAttributes(sector.payload)}
+      {...paints?.of(sector.payload, index)}
       {...isActive ? theme.active(option === undefined || option === shape ? true : option, sector.payload) : undefined}
       cx={sector.cx}
       cy={sector.cy}
@@ -335,6 +348,7 @@
 {#snippet bars()}
   {#if !hide && sectors}
     <g class={['recharts-layer recharts-radial-bar', className]} id={userId as string | undefined}>
+      <PaintDefs {paints} />
       <g class="recharts-layer recharts-radial-bar-sectors">
         {#each animation.shown as sector, i (i)}
           {#if i !== activeIndex}

@@ -40,8 +40,10 @@
     border-radius: 6px;
     background: #fff;
     color: var(--muted);
-    font: 600 12px/1 inherit;
     font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
     padding: 0.45rem 0.6rem;
     cursor: pointer;
   }

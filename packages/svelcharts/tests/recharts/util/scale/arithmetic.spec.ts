@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: test/util/scale/arithmetic.spec.ts
 import { describe, expect } from 'vitest';
-import Decimal from 'decimal.js-light';
+import Decimal from '../../../../src/lib/core/util/scale/util/Decimal.js';
 import { getDigitCount, rangeStep } from '../../../../src/lib/core/util/scale/util/arithmetic.js';
 
 describe('arithmetic', () => {

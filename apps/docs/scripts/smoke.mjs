@@ -2,7 +2,7 @@
 // the examples react.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import * as playwright from 'playwright';
 import { preview } from 'vite';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -25,7 +25,9 @@ for (const [path, text] of html) {
 
 const server = await preview({ root, preview: { port: 0 }, logLevel: 'error' });
 const origin = `http://localhost:${server.httpServer.address().port}`;
-const browser = await chromium.launch(process.env.CI ? {} : { channel: 'chrome' });
+// BROWSER=firefox or BROWSER=webkit runs the test there.
+const { BROWSER: engine = 'chromium', CI } = process.env;
+const browser = await playwright[engine].launch(engine === 'chromium' && !CI ? { channel: 'chrome' } : {});
 
 async function visit(size, visited) {
   const page = await browser.newPage({ viewport: size });
@@ -126,11 +128,14 @@ async function use() {
   const fill = await page.locator('#GradientArea .recharts-area-area').getAttribute('fill');
   expect('the gradient', fill === `url(#${gradient})`);
 
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Only Chromium lets a test read the real clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => (window.copied = text) } });
+  });
   await page.locator('#Threshold summary').click();
   await page.locator('#Threshold .code button').last().click();
   await page.waitForTimeout(100);
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const copied = await page.evaluate(() => window.copied);
   expect('copying the code', copied.includes('useCartesianScale'));
 
   // The menu and the code work before any script has run.
@@ -178,6 +183,50 @@ async function tryPlayground() {
   await page.close();
 }
 
+/** Swipes with touches that the browser handles like those of a finger. Only Chromium can make them. */
+async function swipe() {
+  const context = await browser.newContext({ ...playwright.devices['Pixel 7'] });
+  const page = await context.newPage();
+  const session = await context.newCDPSession(page);
+  const send = (type, x, y) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const drag = async (from, to, isReleased = true) => {
+    await send('touchStart', ...from);
+    for (let i = 1; i <= 8; i++) {
+      await send('touchMove', from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8);
+      await page.waitForTimeout(25);
+    }
+    if (isReleased) await send('touchEnd');
+    await page.waitForTimeout(300);
+  };
+  const expect = (what, isTrue) => isTrue || problems.push(`/examples/ on a phone: ${what} does not work`);
+
+  await page.goto(`${origin}/`);
+  await page.goto(`${origin}/examples/`, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  const chart = page.locator('#Simple .recharts-wrapper');
+  await chart.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const { x, y, width } = await chart.boundingBox();
+  await drag([x + 80, y + 100], [x + width - 40, y + 104], false);
+  expect('the tooltip under a finger', (await chart.locator('.recharts-tooltip-label').textContent()) === 'Jun');
+  await send('touchEnd');
+  await page.waitForTimeout(800);
+  expect('staying on the page after a swipe', page.url().endsWith('/examples/'));
+  const before = await page.evaluate(() => scrollY);
+  await drag([x + 150, y + 200], [x + 150, y + 40]);
+  expect('scrolling the page over a chart', (await page.evaluate(() => scrollY)) > before + 50);
+
+  const handle = page.locator('#BrushChart .recharts-brush-traveller').first();
+  await handle.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  const box = await handle.boundingBox();
+  const first = await handle.getAttribute('aria-valuetext');
+  await drag([box.x + 14, box.y + 20], [box.x - 80, box.y + 22]); // beside the narrow handle
+  expect('moving the brush', (await handle.getAttribute('aria-valuetext')) !== first);
+  await context.close();
+}
+
 const half = Math.ceil(paths.length / 2);
 await Promise.all([
   visit({ width: 375, height: 812 }, paths.slice(0, half)),
@@ -186,6 +235,7 @@ await Promise.all([
   visit({ width: 1280, height: 900 }, paths.slice(half)),
   use(),
   tryPlayground(),
+  ...(engine === 'chromium' ? [swipe()] : []),
 ]);
 await browser.close();
 await server.close();

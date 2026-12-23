@@ -154,6 +154,18 @@ export type { ChartEventHandler, MouseHandlerDataParam } from './state/events.js
 export type { TooltipIndex, TooltipPayload, TooltipPayloadEntry } from './core/state/tooltipSlice.js';
 export type { CartesianViewBox, SvgProps } from './types.js';
 
+export {
+  gradients,
+  linearGradient,
+  pattern,
+  patterns,
+  type Fill,
+  type FillDefinitionProps,
+  type FillObject,
+  type GradientStop,
+  type LinearGradient,
+  type Pattern,
+} from './fill/fills.js';
 export { default as ThemeProvider, type ThemeProviderProps } from './theme/ThemeProvider.svelte';
 export {
   rounded,

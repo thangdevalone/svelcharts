@@ -1,6 +1,5 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/util/types.ts (the parts that need no React)
 
-import type * as d3Scales from 'd3-scale';
 import type { TypedDataKey } from './typedDataKey.js';
 
 /**
@@ -157,7 +156,7 @@ export type RechartsScaleType =
   | 'sequential'
   | 'threshold';
 
-export type D3ScaleType = Extract<keyof typeof d3Scales, `scale${string}`>;
+export type D3ScaleType = `scale${Capitalize<RechartsScaleType>}`;
 
 /**
  * String shortcuts for scale types.

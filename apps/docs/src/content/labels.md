@@ -29,6 +29,12 @@ group: Guides
 
 Labels appear when the animation has finished.
 
+## Readable on top of lines
+
+`background` puts a box behind a label: `true` for one in the colour of the page, or an object with attributes and a `padding`. The boxes are below all labels, so they cover no text. `halo` draws an outline around the letters instead.
+
+[example LabelBackgrounds]
+
 ## Limits and marked areas
 
 `ReferenceLine`, `ReferenceArea` and `ReferenceDot` take values of the axes, not pixels.

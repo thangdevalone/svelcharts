@@ -33,7 +33,7 @@ The example formats in UTC. Local time may differ between the server and the bro
 
 ## Other scales
 
-These work by name: `linear`, `band`, `point`, `log`, `pow`, `sqrt`, `symlog`. Pass any other scale of `d3-scale` as an object, or register its name once:
+These work by name: `linear`, `band`, `point`, `log`, `pow`, `sqrt`, `symlog`. For any other scale, install the package with `npm install d3-scale`. Pass its scale as an object, or register its name once:
 
 ```ts
 import { registerScale } from 'svelcharts';

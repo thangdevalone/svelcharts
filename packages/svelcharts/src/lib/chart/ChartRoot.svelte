@@ -27,6 +27,7 @@
   import { createChartEvents } from '../state/events.js';
   import LayerOutlet from '../state/LayerOutlet.svelte';
   import { markCollecting, setRegistry } from '../state/register.svelte.js';
+  import { isInSidewaysScroller, SIDEWAYS_IS_OURS } from '../state/touchAction.js';
   import { joinGroup, sendTooltip } from '../state/sync.js';
   import { findTheme } from '../theme/context.js';
 
@@ -234,11 +235,25 @@
     if (hasSent && syncId !== undefined) sendTooltip(syncId, chart, { ...nothing, source: chart.plotArea });
   });
 
+  const hasTooltip = $derived(chart.extras.some((extra) => extra.kind === 'tooltip'));
+  let touchAction = $state<string | undefined>(undefined);
+  $effect(() => {
+    void width; // a wider chart may need a scrollbar
+    if (!wrapper || !hasTooltip) return;
+    // After the browser has laid out the page, so that asking for sizes costs nothing.
+    const timer = setTimeout(() => (touchAction = isInSidewaysScroller(wrapper!) ? undefined : SIDEWAYS_IS_OURS), 50);
+    return () => {
+      clearTimeout(timer);
+      touchAction = undefined;
+    };
+  });
+
   const htmlViews = $derived(chart.views.filter((view) => view.slot !== undefined));
   const css = $derived(
     toStyleString({
       position: 'relative',
       cursor: 'default',
+      touchAction,
       ...theme?.chart,
       width: outerWidth,
       height: outerHeight,

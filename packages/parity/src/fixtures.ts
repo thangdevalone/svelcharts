@@ -1502,6 +1502,93 @@ const withCells: Fixture[] = [
   radialBarChart('cells', {}, radialBar({}, ...cells)),
 ];
 
+const boxed = { background: true };
+const strong = {
+  background: { fill: 'gold', stroke: 'black', strokeWidth: 2, rx: 0, padding: { x: 8 }, fillOpacity: 0.7 },
+};
+const labelBackgrounds: Fixture[] = [
+  barChart('label backgrounds', {}, xAxis(), bar({ label: { position: 'top', ...boxed } })),
+  barChart(
+    'label backgrounds in a list',
+    {},
+    xAxis({ label: { value: 'axis', position: 'insideBottomRight', ...strong } }),
+    bar({ fill: 'teal' }, node('LabelList', { dataKey: 'name', position: 'inside', ...strong })),
+  ),
+  barChart(
+    'label backgrounds that lean and break',
+    {},
+    bar({ fill: 'teal' }, node('LabelList', { position: 'center', angle: -45, ...boxed })),
+    node('ReferenceLine', { y: 200 }, node('Label', { value: 'two words', width: 30, ...strong })),
+  ),
+  barChart('label backgrounds in a layer', {}, bar({}, node('LabelList', { zIndex: 500, ...strong }))),
+  pieChart('label backgrounds', own, pie({}, node('LabelList', { position: 'outside', ...strong }))),
+  radialBarChart('label backgrounds', {}, radialBar({ label: { position: 'insideStart', ...boxed } })),
+  radialBarChart('label backgrounds in a list', {}, radialBar({}, node('LabelList', { position: 'end', ...strong }))),
+];
+const lightItems = lightTheme.graphicalItems!;
+const withTheme = (name: string, theme: object, root: FixtureNode): Fixture => ({
+  name: `theme with ${name}`,
+  root: node('RechartsThemeProvider', { value: { ...lightTheme, ...theme } }, root),
+});
+const labelsOfTheme = {
+  label: { background: { fill: 'gold' } },
+  graphicalItems: lightItems.map((item) => ({ ...item, label: { background: { padding: 3, stroke: 'red' } } })),
+};
+const stripes = { $fill: 'diagonal' };
+const fade = { $fill: 'fadeDown', color: 'crimson' };
+const filledData = data.map((entry, i) =>
+  i === 1 ? { ...entry, fill: fade } : i === 2 ? { ...entry, fill: 'gold' } : entry,
+);
+const filledSteps = steps.map((entry, i) => (i === 1 ? { ...entry, fill: { $fill: 'star', color: 'navy' } } : entry));
+const filledSubjects = subjects.map((entry, i) => (i === 1 ? { ...entry, fill: fade } : entry));
+const legend = node('Legend');
+const fills: Fixture[] = [
+  barChart('gradient', {}, xAxis(), bar({ fill: fade }), bar({ dataKey: 'pv', fill: stripes }), legend),
+  barChart('fills in the data', { data: filledData }, bar({ fill: 'teal', label: true }), legend),
+  barChart('fills in the data of a striped series', { data: filledData }, bar({ fill: { ...stripes, color: 'teal' } })),
+  areaChart('gradient', {}, area({ fill: fade }), legend),
+  areaChart('pattern with its own icon', {}, area({ fill: stripes, legendType: 'rect' }), legend),
+  scatterChart('pattern', {}, ...numbers, scatter({ fill: { $fill: 'dots', color: 'teal' } }), legend),
+  pieChart('gradient', own, pie({ fill: fade }), legend),
+  pieChart('fills in the data', {}, pie({ data: filledSteps, label: true }), legend),
+  radarChart('pattern', {}, radar({ fill: { $fill: 'crosshatch', color: 'teal' } }), legend),
+  radialBarChart('gradient', {}, radialBar({ fill: fade }), legend),
+  radialBarChart('fills in the data', { data: filledSubjects }, radialBar({ label: true }), legend),
+  funnelChart('fills in the data', { data: filledSteps }, funnel({}), legend),
+  funnelChart('pattern', { data: steps }, funnel({ fill: { $fill: 'wye', color: 'teal' } }), legend),
+];
+
+const fillsOfTheme = {
+  graphicalItems: lightItems.map((item, i) => ({
+    ...item,
+    fill: { $fill: ['diagonal', 'fadeUp', 'triangle'][i % 3], color: item.stroke },
+  })),
+};
+const inThemes: Fixture[] = [
+  ...[
+    barChart('', { data: filledData }, bar({}), bar({ dataKey: 'pv', fill: 'red' }), node('Legend')),
+    areaChart('', {}, area({}), node('Legend')),
+    lineChart('', {}, line({}), node('Legend')),
+    scatterChart('', {}, ...numbers, scatter({}), node('Legend')),
+    pieChart('', {}, pie({ data: filledSteps, label: true }), node('Legend')),
+    radarChart('', {}, radar({}), node('Legend')),
+    radialBarChart('', {}, radialBar({}), node('Legend')),
+    funnelChart('', { data: filledSteps }, funnel({}), node('Legend')),
+  ].map(({ root }) => withTheme(`fills: ${root.type}`, fillsOfTheme, root)),
+  withTheme(
+    'label backgrounds',
+    labelsOfTheme,
+    barChart(
+      '',
+      {},
+      xAxis({ label: 'axis' }),
+      bar({ label: { position: 'inside' } }),
+      bar({ dataKey: 'pv', label: { background: false } }),
+      node('ReferenceLine', { y: 200, label: { value: 'limit', background: { rx: 1 } } }),
+    ).root,
+  ),
+];
+
 const untouched: Fixture[] = [
   ...shapes,
   ...charts,
@@ -1521,6 +1608,8 @@ const untouched: Fixture[] = [
   ...sankeys,
   ...sunbursts,
   ...withCells,
+  ...labelBackgrounds,
+  ...fills,
 ];
 
 /**
@@ -1534,4 +1623,4 @@ const themed = untouched
     root: node('RechartsThemeProvider', { value: lightTheme }, root),
   }));
 
-export const fixtures: Fixture[] = [...untouched, ...themed];
+export const fixtures: Fixture[] = [...untouched, ...themed, ...inThemes];

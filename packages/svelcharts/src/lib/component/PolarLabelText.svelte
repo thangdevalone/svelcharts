@@ -3,6 +3,7 @@
 
 <script lang="ts">
   import { isValidTextAnchor } from '../core/component/Text.js';
+  import { resolveBackgroundPadding } from '../core/component/textBackground.js';
   import {
     getAttrsOfPolarLabel,
     getRadialLabelPath,
@@ -16,6 +17,7 @@
   import { findChart } from '../state/ChartState.svelte.js';
   import LabelText, { type LabelTextProps } from './LabelText.svelte';
   import Text from './Text.svelte';
+  import TextBackground from './TextBackground.svelte';
 
   let { ref = $bindable(null), ...props }: LabelTextProps = $props();
 
@@ -34,13 +36,19 @@
     style,
     fill,
     textAnchor,
+    background,
     ...others
   } = $derived(props);
 
   const box = $derived(isPolarViewBox(viewBox) ? viewBox : undefined);
   const text = $derived(formatter ? formatter(value) : value);
   const anchor = $derived(isValidTextAnchor(textAnchor) ? textAnchor : undefined);
-  const path = $derived(box && isRadialLabelPosition(position) ? getRadialLabelPath(position, offset, box) : undefined);
+  const settings = $derived(background === true ? {} : background || undefined);
+  const padding = $derived(settings ? resolveBackgroundPadding(settings.padding).x : 0);
+  const path = $derived(
+    box && isRadialLabelPosition(position) ? getRadialLabelPath(position, offset, box, padding) : undefined,
+  );
+  let pathElement = $state<SVGPathElement | null>(null);
   const place = $derived(box && !path ? getAttrsOfPolarLabel(box, offset, position) : undefined);
   const chart = findChart();
   const color = $derived(
@@ -73,6 +81,7 @@
     style,
     textAnchor,
     class: className,
+    background,
     value,
     position,
     offset,
@@ -87,6 +96,7 @@
     {...others}
     {fill}
     {style}
+    {background}
     bind:ref
     class={['recharts-label', className]}
     x={place.x}
@@ -97,7 +107,15 @@
     value={text}
   />
 {:else}
-  <defs><path id="{uid}-path" d={path} /></defs>
+  <defs><path bind:this={pathElement} id="{uid}-path" d={path} /></defs>
+  {#if settings}
+    <TextBackground
+      {settings}
+      text={ref}
+      content={[text, css, others]}
+      path={{ element: pathElement, d: path!, textAnchor: anchor ?? 'start', startOffset: padding }}
+    />
+  {/if}
   <text
     bind:this={ref}
     {...toSvgAttributes(others)}
@@ -106,6 +124,6 @@
     text-anchor={anchor ?? 'start'}
     dominant-baseline="central"
   >
-    <textPath href="#{uid}-path">{text}</textPath>
+    <textPath href="#{uid}-path" startOffset={padding || undefined}>{text}</textPath>
   </text>
 {/if}

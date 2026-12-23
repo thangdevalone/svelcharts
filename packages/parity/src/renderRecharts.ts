@@ -1,7 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Recharts from 'recharts';
-import type { FixtureNode } from './fixture.js';
+import { withFills, type FixtureNode } from './fixture.js';
 
 const components = Recharts as unknown as Record<string, ComponentType<Record<string, unknown>> | undefined>;
 
@@ -13,6 +13,6 @@ const toElement = ({ type, props, children = [] }: FixtureNode, key?: number): R
 
 export function renderRecharts(target: Element, root: FixtureNode): () => void {
   const reactRoot = createRoot(target);
-  reactRoot.render(toElement(root));
+  reactRoot.render(toElement(withFills(root, Recharts as never) as FixtureNode));
   return () => reactRoot.unmount();
 }

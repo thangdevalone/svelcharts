@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelListProp } from '../component/LabelList.svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
@@ -26,7 +27,7 @@
     revealed: number;
   };
 
-  export interface AreaProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'name' | 'values'> {
+  export interface AreaProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'fill' | 'name' | 'values'> {
     /** Which value of a data entry to draw. A value of `[from, to]` fills the space in between. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Data of this area alone. Defaults to the data of the chart. */
@@ -36,7 +37,7 @@
     name?: string | number;
     unit?: string | number;
     stroke?: string;
-    fill?: string;
+    fill?: Fill;
     /** Areas with the same id are stacked. */
     stackId?: StackId;
     /** Where the filling ends. By default at zero, or at the end of the axis next to it. */
@@ -90,6 +91,8 @@
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getSeriesLook } from '../theme/looks.js';
   import Curve from '../shape/Curve.svelte';
+  import PaintDefs from '../fill/PaintDefs.svelte';
+  import { getPaints, toFillColor } from '../fill/paints.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { getItemClip } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
@@ -107,7 +110,7 @@
     unit,
     stroke: ownStroke,
     strokeWidth: ownStrokeWidth,
-    fill: ownFill,
+    fill: ownFillProp,
     fillOpacity: ownFillOpacity,
     stackId: ownStackId,
     baseValue,
@@ -136,6 +139,7 @@
     ...others
   }: AreaProps = $props();
 
+  const ownFill = $derived(toFillColor(ownFillProp));
   const chart = getChart('Area');
   const x = $derived(chart.axis('xAxis', xAxisId));
   const y = $derived(chart.axis('yAxis', yAxisId));
@@ -147,7 +151,7 @@
     getSeriesLook(
       chart,
       dataKey,
-      { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth, fillOpacity: ownFillOpacity },
+      { ...others, fill: ownFillProp, stroke: ownStroke, strokeWidth: ownStrokeWidth, fillOpacity: ownFillOpacity },
       { fill: '#3182bd', fillOpacity: 0.6, stroke: '#3182bd', strokeWidth: 1 },
     ),
   );
@@ -185,6 +189,7 @@
         dot: getLegendPayloadDot(dot as DotType, { fill: dotFill, stroke }, chart.isThemed),
         color,
         value: getTooltipNameProp(name, dataKey),
+        fill: theme.paint(),
         payload: { fill, fillOpacity, strokeWidth, stroke, dataKey, name, legendType } as never,
       },
     ],
@@ -324,6 +329,8 @@
     };
     return [...find(points), ...(computed?.isRange ? find(baseLine as readonly AreaPointItem[]) : [])];
   });
+  const paints = $derived(getPaints(item.id, [undefined], theme.paint, () => fill));
+  const paint = $derived(paints?.of(undefined, 0)?.fill ?? fill);
   setSeries({
     name: 'Area',
     get theme() {
@@ -383,7 +390,7 @@
       type,
       layout: chart.layout,
       connectNulls,
-      fill,
+      fill: paint,
       fillOpacity,
       strokeWidth,
       stroke: 'none',
@@ -404,7 +411,7 @@
       {type}
       layout={chart.layout}
       {connectNulls}
-      {fill}
+      fill={paint}
       {fillOpacity}
       {strokeWidth}
       stroke="none"
@@ -419,6 +426,7 @@
 {#snippet area()}
   {#if !hide && points}
     <g class={['recharts-layer recharts-area', className]}>
+      <PaintDefs {paints} />
       {#if clip}
         <defs>
           <clipPath id={clipId}><rect x={clip.x} y={clip.y} width={clip.width} height={clip.height} /></clipPath>

@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
   import type { LineDot } from '../cartesian/Line.svelte';
@@ -20,7 +21,7 @@
     points: readonly RadarPoint[];
     /** The inner edge, when the values are pairs. */
     baseLinePoints: readonly RadarPoint[] | undefined;
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     fillOpacity?: number | string;
     strokeWidth?: number | string;
@@ -76,6 +77,8 @@
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getSeriesLook } from '../theme/looks.js';
   import Polygon from '../shape/Polygon.svelte';
+  import PaintDefs from '../fill/PaintDefs.svelte';
+  import { getPaints, toFillColor } from '../fill/paints.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
   import { useItem, useView } from '../state/register.svelte.js';
@@ -84,7 +87,7 @@
     id: userId,
     dataKey: ownDataKey,
     name,
-    fill: ownFill,
+    fill: ownFillProp,
     stroke: ownStroke,
     strokeWidth: ownStrokeWidth,
     connectNulls,
@@ -111,12 +114,13 @@
     ...others
   }: RadarProps = $props();
 
+  const ownFill = $derived(toFillColor(ownFillProp));
   const chart = getPolarChart('Radar');
   const angle = $derived(chart.polarAxis('angleAxis', angleAxisId));
   const radius = $derived(chart.polarAxis('radiusAxis', radiusAxisId));
   const dataKey = $derived(ownDataKey ?? (chart.polarLayout === 'centric' ? radius : angle).settings.dataKey);
   const theme = $derived(
-    getSeriesLook(chart, dataKey, { ...others, fill: ownFill, stroke: ownStroke, strokeWidth: ownStrokeWidth }, {}),
+    getSeriesLook(chart, dataKey, { ...others, fill: ownFillProp, stroke: ownStroke, strokeWidth: ownStrokeWidth }, {}),
   );
   const { fill, stroke, strokeWidth } = $derived(theme.look);
   const dotFill = $derived(ownFill ?? (!chart.isThemed ? fill : stroke && stroke !== 'none' ? stroke : fill));
@@ -161,6 +165,7 @@
         dot: getLegendPayloadDot(dot as DotType, { fill: dotFill, stroke }, false),
         color,
         value: getTooltipNameProp(name, dataKey),
+        fill: theme.paint(),
         payload: { ...others, fill, stroke, strokeWidth, dataKey, name, legendType } as never,
       },
     ],
@@ -226,6 +231,8 @@
     const point = points.find(({ payload }) => activeDataPoints.includes(payload));
     return point && { ...point, index: Number(index) };
   });
+  const paints = $derived(getPaints(item.id, [undefined], theme.paint, () => fill));
+  const paint = $derived(paints?.of(undefined, 0)?.fill ?? fill);
   setSeries({
     name: 'Radar',
     get theme() {
@@ -257,12 +264,13 @@
 {#snippet polygon()}
   {#if !hide && points}
     <g class={['recharts-layer recharts-radar', className]} id={userId as string | undefined}>
+      <PaintDefs {paints} />
       <g class="recharts-layer recharts-radar-polygon">
         {#if shape}
           {@render shape({
             ...theme.look,
             ...(others as object),
-            fill,
+            fill: paint,
             stroke,
             strokeWidth: strokeWidth as number,
             points: animation.shown,
@@ -274,7 +282,7 @@
             strokeLinejoin={chart.theme?.shape?.lineJoin}
             {...theme.look}
             {...others}
-            {fill}
+            fill={paint}
             {stroke}
             {strokeWidth}
             points={animation.shown}

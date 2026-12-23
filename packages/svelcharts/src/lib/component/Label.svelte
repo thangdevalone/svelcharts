@@ -65,7 +65,7 @@
   import { MARKER } from '../state/documentOrder.js';
   import { useView } from '../state/register.svelte.js';
   import { getLabelLook } from '../theme/looks.js';
-  import { getLabelBox } from './labelContext.js';
+  import { getLabelBox, setLabelLayer } from './labelContext.js';
   import LabelText from './LabelText.svelte';
 
   let { viewBox, zIndex = DefaultZIndexes.label, ref = $bindable(null), ...others }: LabelProps = $props();
@@ -80,6 +80,7 @@
   const { labelText: Writer = LabelText } = chart.options;
   // Labels of data have a theme of their own, see LabelList.
   const look = $derived(getLabelLook(chart.theme?.label, others));
+  setLabelLayer({ owner: uid, zIndex: () => zIndex });
   useView(uid, () => zIndex, label);
 </script>
 
