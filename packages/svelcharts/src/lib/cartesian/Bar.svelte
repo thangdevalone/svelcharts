@@ -102,6 +102,7 @@
   import { bindItemEvents, splitEvents, type ItemTooltip } from '../state/itemEvents.js';
   import { useItem, useView } from '../state/register.svelte.js';
   import { getBarStack } from './barStackContext.js';
+  import { getSpan } from './spanContext.js';
   import { getEntryAttributes, getEntryColor } from './entryAttributes.js';
 
   let {
@@ -145,6 +146,7 @@
 
   const chart = getChart('Bar');
   const stack = getBarStack();
+  const span = getSpan();
   const x = $derived(chart.axis('xAxis', xAxisId));
   const y = $derived(chart.axis('yAxis', yAxisId));
   // Bars without their own dataKey show what the value axis shows.
@@ -189,6 +191,7 @@
       dataDefinedOnItem: undefined,
       getPosition: () => undefined,
       getEntryColor: colorOf,
+      getRows: span?.rows,
       settings: {
         stroke,
         strokeWidth: strokeWidth as number,

@@ -41,6 +41,19 @@ const usage: Record<string, string> = {
   Treemap: `<Treemap data={folders} dataKey="size" width={500} height={280} />`,
   Sankey: `<Sankey data={{ nodes, links }} width={500} height={300} label />`,
   SunburstChart: `<SunburstChart data={regions} width={300} height={300} />`,
+  Heatmap: `<Heatmap {data} xKey="hour" yKey="day" dataKey="visitors" colors="#ff3e00" width={500} height={260} />`,
+  CalendarHeatmap: `<CalendarHeatmap data={[{ date: '2026-03-01', value: 4 }, …]} width={900} height={150} />`,
+  MapChart: `<MapChart width={800} height={400} projection="equalEarth" area="world">
+  <MapRegions data={[{ id: 'VNM', value: 90 }]} />
+  <Tooltip />
+</MapChart>`,
+  MapDots: `<MapDots spacing={7} data={[{ id: 'Vietnam', value: 90 }]} colors="#ff3e00" />`,
+  MapRegions: `<MapRegions data={[{ id: 'VNM', value: 90 }]} colors="#ff3e00" />`,
+  MapMarkers: `<MapMarkers data={[{ name: 'Hanoi', lon: 105.8, lat: 21 }]} pulse />`,
+  MapLines: `<MapLines data={[{ from: [105.8, 21], to: [13.4, 52.5] }]} />`,
+  Candlestick: `<Candlestick upColor="seagreen" downColor="crimson" />`,
+  BoxPlot: `<BoxPlot dataKey="values" fill="#ff3e00" maxBarSize={40} />`,
+  ColorLegend: `<ColorLegend colors="#ff3e00" domain={[0, 100]} />`,
   Pie: `<Pie data={spending} dataKey="value" innerRadius="60%" paddingAngle={2} cornerRadius={6} />`,
   Radar: `<Radar dataKey="points" stroke="#ff3e00" fill="#ff3e00" fillOpacity={0.3} />`,
   RadialBar: `<RadialBar dataKey="share" background cornerRadius={8} />`,
@@ -105,6 +118,16 @@ const usage: Record<string, string> = {
   Surface: `<Surface width={100} height={100}>…</Surface>`,
 };
 const guides: Record<string, string> = {
+  Heatmap: 'heatmaps',
+  CalendarHeatmap: 'heatmaps',
+  ColorLegend: 'heatmaps',
+  MapChart: 'maps',
+  MapDots: 'maps',
+  MapRegions: 'maps',
+  MapMarkers: 'maps',
+  MapLines: 'maps',
+  Candlestick: 'candles',
+  BoxPlot: 'candles',
   BarChart: 'bars',
   Bar: 'bars',
   BarStack: 'bars',

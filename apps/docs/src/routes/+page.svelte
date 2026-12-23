@@ -18,13 +18,15 @@
   const count = all.length;
   const names = [
     'BarInteractive',
-    'SankeyMoney',
+    'MapDotsRoutes',
     'PieDonutText',
     'LineMultiple',
     'TreemapStorage',
-    'RadarDots',
+    'HeatmapWeek',
+    'BoxDefault',
+    'CandleVolume',
+    'SankeyMoney',
     'BarStacked',
-    'AreaInteractive',
   ];
   const featured = names.flatMap((name) => all.find((block) => block.name === name) ?? []);
 </script>
@@ -33,7 +35,7 @@
   <title>svelcharts: charts for Svelte with the Recharts API</title>
   <meta
     name="description"
-    content="Composable SVG charts for Svelte 3, 4 and 5. The components and props of Recharts, rendered on the server, with keyboard control built in."
+    content="Composable SVG charts and maps for Svelte 3, 4 and 5. The components and props of Recharts, rendered on the server, with keyboard control built in."
   />
 </svelte:head>
 
@@ -156,7 +158,7 @@
   .board > :global(#BarInteractive) {
     grid-column: 1 / -1;
   }
-  .board > :global(:is(#SankeyMoney, #AreaInteractive)) {
+  .board > :global(:is(#SankeyMoney, #MapDotsRoutes, #CandleVolume)) {
     grid-column: span 4;
   }
   h2 {
@@ -243,7 +245,7 @@
     .board > :global(*) {
       grid-column: span 3;
     }
-    .board > :global(:is(#SankeyMoney, #AreaInteractive)) {
+    .board > :global(:is(#SankeyMoney, #MapDotsRoutes, #CandleVolume)) {
       grid-column: 1 / -1;
     }
     .pair,

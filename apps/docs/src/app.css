@@ -127,7 +127,7 @@ th {
   border-radius: 28px;
   background: var(--board);
 }
-@media (max-width: 1000px) {
+@media (max-width: 1080px) {
   .blocks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

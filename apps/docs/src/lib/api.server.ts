@@ -3,7 +3,7 @@ import ts from 'typescript';
 /** The API reference is read from the sources of the library while the site is built, so it cannot fall behind. */
 const files = import.meta.glob(
   [
-    '../../../../packages/svelcharts/src/lib/{chart,cartesian,polar,component,container,shape,animation,theme}/*.{svelte,ts}',
+    '../../../../packages/svelcharts/src/lib/{chart,cartesian,polar,component,container,shape,animation,theme,color,map}/*.{svelte,ts}',
     '../../../../packages/svelcharts/src/lib/{types,state/events,core/**/*}.ts',
   ],
   {
@@ -180,6 +180,13 @@ export const components: Array<[name: string, summary: string]> = [
   ['Treemap', 'Tiles as large as their values, in groups.'],
   ['Sankey', 'Flows between nodes.'],
   ['SunburstChart', 'A hierarchy in rings.'],
+  ['Heatmap', 'Fields in columns and rows, coloured by their values.'],
+  ['CalendarHeatmap', 'Days in weeks, coloured by their values.'],
+  ['MapChart', 'A map of the world or a part of it. Import it and its parts from svelcharts/map.'],
+  ['MapDots', 'The land of a map as dots, coloured by the values of countries.'],
+  ['MapRegions', 'The countries of a map, or your own regions, coloured by their values.'],
+  ['MapMarkers', 'Places on a map.'],
+  ['MapLines', 'Curves between two places on a map.'],
   ['ResponsiveContainer', 'Gives the chart inside it the size of its surroundings.'],
   ['Line', 'One line. Use as many as you like.'],
   ['Bar', 'One series of bars.'],
@@ -190,6 +197,9 @@ export const components: Array<[name: string, summary: string]> = [
   ['Radar', 'One shape in a radar chart.'],
   ['RadialBar', 'One series of round bars.'],
   ['Funnel', 'The steps of a FunnelChart.'],
+  ['Candlestick', 'Prices: open, high, low and close.'],
+  ['BoxPlot', 'Median, quartiles, whiskers and outliers of many numbers.'],
+  ['ColorLegend', 'Explains the colours of a heatmap or map.'],
   ['Cell', 'Attributes of a single bar, sector, point or step. A fill in the data does the same.'],
   ['XAxis', 'The horizontal axis. Without one there are no labels, and the scale still works.'],
   ['YAxis', 'The vertical axis. Give several of them ids to use different scales in one chart.'],

@@ -248,6 +248,13 @@
     };
   });
 
+  /** Browsers draw a frame around an svg that was clicked, not only around one that the keyboard has reached. */
+  let isFocusedByPointer = $state(false);
+  const onfocusin = (event: FocusEvent) => {
+    isFocusedByPointer = event.target === svgRef && !svgRef?.matches(':focus-visible');
+    events.listeners.onfocusin(event);
+  };
+
   const htmlViews = $derived(chart.views.filter((view) => view.slot !== undefined));
   const css = $derived(
     toStyleString({
@@ -282,7 +289,14 @@
     {@render drawing()}
   </Surface>
 {:else}
-  <div class={['recharts-wrapper', className]} style={css} bind:this={wrapper} {...events.listeners}>
+  <div
+    class={['recharts-wrapper', className]}
+    style={css}
+    bind:this={wrapper}
+    {...events.listeners}
+    {onfocusin}
+    onkeydowncapture={() => (isFocusedByPointer = false)}
+  >
     {#if isPositiveNumber(width) && isPositiveNumber(height)}
       <Surface
         {...others}
@@ -294,7 +308,9 @@
         tabIndex={tabIndex ?? (accessibilityLayer ? 0 : undefined)}
         {width}
         height={height - footerHeight}
-        style="width:100%;height:{footerHeight > 0 ? `calc(100% - ${footerHeight}px)` : '100%'};display:block"
+        style="width:100%;height:{footerHeight > 0
+          ? `calc(100% - ${footerHeight}px)`
+          : '100%'};display:block{isFocusedByPointer ? ';outline:none' : ''}"
       >
         {@render drawing()}
       </Surface>

@@ -2,6 +2,8 @@
   import {
     Bar,
     BarChart,
+    BoxPlot,
+    Candlestick,
     CartesianGrid,
     Legend,
     Line,
@@ -13,6 +15,7 @@
     html,
     svg,
   } from 'svelcharts/legacy';
+  import { MapChart, MapDots, MapMarkers } from 'svelcharts/legacy/map';
   import Card from '$lib/Card.svelte';
   import Peg from '$lib/Peg.svelte';
 
@@ -20,6 +23,10 @@
     { month: 'Jan', visits: 100, orders: 40 },
     { month: 'Feb', visits: 300, orders: 90 },
     { month: 'Mar', visits: 200, orders: 60 },
+  ];
+  const prices = [
+    { day: 'Mon', open: 10, high: 16, low: 8, close: 14, values: [1, 2, 3, 4] },
+    { day: 'Tue', open: 14, high: 15, low: 6, close: 7, values: [3, 5, 9, 11] },
   ];
   let stroke = 'red';
   let isFirstShown = false;
@@ -58,4 +65,16 @@
     <Tooltip content={html(Card)} />
     <Bar dataKey="orders" shape={svg(Peg)} isAnimationActive={false} />
   </BarChart>
+</div>
+
+<div id="new">
+  <BarChart width={400} height={200} data={prices}>
+    <Candlestick isAnimationActive={false} />
+    <BoxPlot dataKey="values" isAnimationActive={false} />
+  </BarChart>
+  <MapChart width={400} height={200}>
+    <MapDots data={[{ id: 'VNM', value: 3 }]} />
+    <MapMarkers data={[{ name: 'Hanoi', lon: 105.8, lat: 21 }]} />
+    <Tooltip />
+  </MapChart>
 </div>

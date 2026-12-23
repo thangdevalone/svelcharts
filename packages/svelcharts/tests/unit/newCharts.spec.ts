@@ -1,0 +1,267 @@
+import { describe, expect, it } from 'vitest';
+import { getBoxStats, readBoxStats } from '../../src/lib/cartesian/boxStats.js';
+import { layoutCalendar, layoutGrid, toDay, type CalendarOptions } from '../../src/lib/chart/heatmapLayout.js';
+import { createColorScale, getValueRange } from '../../src/lib/color/colorScale.js';
+import { createRegionFinder, getWorld, readGeoJson } from '../../src/lib/map/geography.js';
+import { areas, createProject, projections } from '../../src/lib/map/projection.js';
+import { getArc, placeDots, projectRegions, toPath } from '../../src/lib/map/shapes.js';
+
+const box = { x: 0, y: 0, width: 800, height: 400 };
+const measure = (text: string) => ({ width: text.length * 7, height: 14 });
+
+describe('box plot', () => {
+  it('interpolates quartiles as NumPy does, in any order of the values', () => {
+    expect(getBoxStats([4, 1, 3, 2])).toEqual({ min: 1, q1: 1.75, median: 2.5, q3: 3.25, max: 4, outliers: [] });
+    expect(getBoxStats([10, 9])).toMatchObject({ q1: 9.25, median: 9.5, q3: 9.75 });
+    expect(getBoxStats([7])).toEqual({ min: 7, q1: 7, median: 7, q3: 7, max: 7, outliers: [] });
+  });
+  it('ends a whisker at the last value within reach, and calls the others outliers', () => {
+    const values = [-50, 1, 2, 3, 4, 5, 6, 7, 8, 9, 40, 60];
+    expect(getBoxStats(values)).toMatchObject({ min: 1, max: 9, outliers: [-50, 40, 60] });
+    expect(getBoxStats(values, Infinity)).toMatchObject({ min: -50, max: 60, outliers: [] });
+    expect(getBoxStats([5, 5, 5, 5, 9])).toMatchObject({ min: 5, max: 5, outliers: [9] });
+  });
+  it('never lets a whisker end inside of the box', () => {
+    const { min, q1, q3, max } = getBoxStats([0, 0, 100, 100, 100, 100, 100, 101, 1000])!;
+    expect(min).toBeLessThanOrEqual(q1);
+    expect(max).toBeGreaterThanOrEqual(q3);
+  });
+  it('leaves out what is no number, and takes numbers that are known', () => {
+    expect(getBoxStats([null, NaN, '3', Infinity])).toBeUndefined();
+    expect(getBoxStats([null, 2, NaN, 4])).toMatchObject({ min: 2, max: 4 });
+    const known = { min: 1, q1: 2, median: 3, q3: 4, max: 5 };
+    expect(readBoxStats(known, 1.5)).toBe(known);
+    expect(readBoxStats({ min: 1 }, 1.5)).toBeUndefined();
+    const values = [1, 2, 3];
+    expect(readBoxStats(values, 1.5)).toBe(readBoxStats(values, 1.5));
+    expect(readBoxStats(values, 3)).not.toBe(undefined);
+  });
+});
+
+describe('colour scale', () => {
+  it('goes from a tint to the colour, or through a list', () => {
+    const one = createColorScale({ colors: 'red', domain: [0, 10] });
+    expect(one(10)).toBe('red');
+    expect(one(99)).toBe('red');
+    expect(one(-5)).toContain('red 12%, transparent');
+    const three = createColorScale({ colors: ['blue', 'white', 'red'], domain: [-1, 0, 4] });
+    expect([-1, 0, 4].map(three)).toEqual(['blue', 'white', 'red']);
+    expect(three(2)).toBe('color-mix(in oklab, red 50%, white)');
+    expect(three(-0.5)).toBe('color-mix(in oklab, white 50%, blue)');
+  });
+  it('has as many colours as steps', () => {
+    const scale = createColorScale({ colors: ['white', 'black'], domain: [0, 100], steps: 4 });
+    expect(new Set(Array.from({ length: 101 }, (_, i) => scale(i))).size).toBe(4);
+    expect(scale(0)).toBe('white');
+    expect(scale(100)).toBe('black');
+  });
+  it('survives values that are all the same, and none', () => {
+    expect(createColorScale({ colors: 'red', domain: [5, 5] })(5)).toBe('red');
+    expect(getValueRange([])).toEqual([0, 1]);
+    expect(getValueRange([undefined, 3, NaN, 8])).toEqual([0, 8]);
+    expect(getValueRange([-3, 8])).toEqual([-3, 8]);
+  });
+});
+
+describe('heatmap', () => {
+  const entries = [
+    { x: 'a', y: 1, value: 5, payload: 'first' },
+    { x: 'b', y: 2, value: 7, payload: 'second' },
+  ];
+  const options = { entries, area: box, gap: 0, measure, formatX: String, formatY: String, nameOf: () => '' };
+
+  it('has a field for every column and row, also without data', () => {
+    const { cells, ticks } = layoutGrid(options);
+    expect(cells.map(({ value }) => value)).toEqual([5, undefined, undefined, 7]);
+    expect(ticks.map(({ text }) => text)).toEqual(['1', '2', 'a', 'b']);
+    expect(cells[3]!.x + cells[3]!.width).toBeCloseTo(800);
+  });
+  it('follows the given order', () => {
+    const { cells } = layoutGrid({ ...options, columns: ['b', 'a'], rows: [2] });
+    expect(cells.map(({ value }) => value)).toEqual([7, undefined]);
+  });
+  it('leaves out names that have no room', () => {
+    const many = Array.from({ length: 200 }, (_, i) => ({ x: `day ${i}`, y: 1, value: i, payload: i }));
+    const { ticks } = layoutGrid({ ...options, entries: many });
+    expect(ticks.length).toBeLessThan(20);
+  });
+});
+
+describe('calendar', () => {
+  const calendar = (changes: Partial<CalendarOptions>) =>
+    layoutCalendar({
+      entries: [],
+      from: undefined,
+      to: undefined,
+      weekStart: 1,
+      area: box,
+      gap: 0,
+      measure,
+      hasMonths: true,
+      hasWeekdays: true,
+      locale: 'en',
+      ...changes,
+    });
+
+  it('has every day once, in the row of its weekday', () => {
+    const { cells, ticks } = calendar({ from: '2024-01-01', to: '2024-12-31' });
+    expect(cells).toHaveLength(366);
+    expect(cells[0]!.name).toBe('Mon, Jan 1, 2024');
+    expect(cells[59]!.name).toBe('Thu, Feb 29, 2024');
+    const rows = [...new Set(cells.map(({ y }) => y))].sort((a, b) => a - b);
+    expect(rows).toHaveLength(7);
+    expect(cells[59]!.y).toBe(rows[3]);
+    expect(ticks.map(({ text }) => text).filter((text) => text.length === 3)).toEqual(
+      expect.arrayContaining(['Jan', 'Dec', 'Mon', 'Wed', 'Fri']),
+    );
+  });
+  it('can start the week on Sunday', () => {
+    const { cells } = calendar({ from: '2026-03-01', to: '2026-03-08', weekStart: 0 });
+    expect(cells[0]!.y).toBe(cells[7]!.y);
+    expect(cells[7]!.x).toBeGreaterThan(cells[6]!.x);
+    expect(cells[6]!.x).toBe(cells[0]!.x);
+  });
+  it('reads days without moving them to another time zone', () => {
+    expect(toDay('1970-01-02')).toBe(1);
+    expect(toDay('1970-01-02T23:59:59Z')).toBe(1);
+    expect(toDay(new Date(1970, 0, 2, 23, 59))).toBe(1);
+    expect(toDay(new Date(1970, 0, 2, 0, 1).getTime())).toBe(1);
+    for (const value of [undefined, null, 'soon', NaN, new Date(NaN)]) expect(toDay(value)).toBeUndefined();
+    expect(calendar({ entries: [{ date: 'soon', value: 1, payload: 1 }] })).toEqual({ cells: [], ticks: [] });
+  });
+});
+
+describe('map', () => {
+  const project = createProject('equirectangular', areas.world, box);
+  const world = getWorld();
+  const find = createRegionFinder(world);
+
+  // The expected values come from d3-geo.
+  it.each([
+    [1, 0.5, [0.8107116912821046, 0.567481419934245], [1, 0.5222381032784402]],
+    [-2.5, -0.9, [-1.7537741145682062, -0.9660154004785126], [-2.5, -1.0539231137410856]],
+    [3.1, 1.3, [1.7306980013923516, 1.2492314139750067], [3.1, 1.9933983197463736]],
+  ] as Array<[number, number, number[], number[]]>)(
+    'projects as d3-geo does: %s, %s',
+    (longitude, latitude, equalEarth, mercator) => {
+      projections.equalEarth(longitude, latitude).forEach((value, i) => expect(value).toBeCloseTo(equalEarth[i]!, 9));
+      projections.mercator(longitude, latitude).forEach((value, i) => expect(value).toBeCloseTo(mercator[i]!, 9));
+    },
+  );
+  it.each(['equalEarth', 'mercator', 'miller', 'equirectangular'] as const)(
+    'fits the area into the chart: %s',
+    (name) => {
+      for (const area of Object.values(areas)) {
+        const place = createProject(name, area, box);
+        const [west, south, east, north] = area;
+        for (const position of [
+          [west, south],
+          [east, north],
+          [west, north],
+          [east, south],
+          [(west + east) / 2, north],
+        ] as const) {
+          const [x, y] = place(position);
+          expect(x).toBeGreaterThan(-0.01);
+          expect(x).toBeLessThan(800.01);
+          expect(y).toBeGreaterThan(-0.01);
+          expect(y).toBeLessThan(400.01);
+        }
+      }
+    },
+  );
+  it('knows every country by code and name', () => {
+    expect(world.length).toBeGreaterThan(230);
+    expect(new Set(world.map(({ id }) => id)).size).toBe(world.length);
+    for (const name of ['VNM', 'vn', 'Vietnam', 'VIETNAM']) expect(find(name)?.id).toBe('VNM');
+    for (const id of ['SGP', 'MLT', 'AUS', 'USA', 'RUS', 'FJI', 'XKX']) expect(find(id), id).toBeDefined();
+    expect(find('Atlantis')).toBeUndefined();
+    expect(find(null)).toBeUndefined();
+  });
+  it('never draws a border across the whole map', () => {
+    for (const { id, polygons, point } of world) {
+      expect(polygons.length > 0 || point, id).toBeTruthy();
+      for (const ring of polygons.flat()) {
+        ring.forEach(([x, y], i) => {
+          const [nextX] = ring[(i + 1) % ring.length]!;
+          expect(Math.abs(nextX - x), id).toBeLessThan(90);
+          expect(Math.abs(x)).toBeLessThanOrEqual(180);
+          expect(Math.abs(y)).toBeLessThanOrEqual(90);
+        });
+      }
+    }
+  });
+  it('puts tooltips inside of the country, and dots where the land is', () => {
+    const regions = projectRegions(world, project, box);
+    const dots = placeDots(regions, box, 5, true);
+    const all = [...dots.values()].flat();
+    expect(new Set(all.map(String)).size).toBe(all.length);
+    // 29% of the earth is land, more on a map without the Antarctic.
+    expect(all.length / ((800 / 5) * (400 / 4.33))).toBeGreaterThan(0.2);
+    const [x, y] = project([-150, 0]);
+    expect(all.some(([a, b]) => Math.hypot(a - x, b - y) < 35)).toBe(false);
+    const chile = regions.find(({ region }) => region.id === 'CHL')!;
+    const xs = chile.polygons
+      .flat(2)
+      .map(([a]) => a)
+      .sort((a, b) => a - b);
+    expect(chile.center[0]).toBeGreaterThan(xs[0]!);
+    expect(chile.center[0]).toBeLessThan(xs.at(-1)!);
+  });
+  it('leaves out what is not on the map', () => {
+    const europe = projectRegions(world, createProject('mercator', areas.europe, box), box);
+    const ids = europe.map(({ region }) => region.id);
+    expect(ids).toContain('DEU');
+    expect(ids).not.toContain('AUS');
+  });
+  it('reads GeoJSON, and survives features without a shape', () => {
+    const ring = [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [0, 0],
+    ];
+    const geography = readGeoJson({
+      type: 'FeatureCollection',
+      features: [
+        { properties: { name: 'Hà Nội', code: 'HN' }, geometry: { type: 'Polygon', coordinates: [ring] } },
+        { id: 7, geometry: { type: 'MultiPolygon', coordinates: [[ring], [ring]] } },
+        { properties: null, geometry: null },
+      ],
+    });
+    expect(geography.map(({ id, polygons }) => [id, polygons.length])).toEqual([
+      ['HN', 1],
+      ['7', 2],
+      ['2', 0],
+    ]);
+    expect(createRegionFinder(geography)('hà nội')?.id).toBe('HN');
+  });
+  it('writes short paths', () => {
+    expect(
+      toPath([
+        [
+          [
+            [0, 0],
+            [10, 0],
+            [10.1, 0.1],
+            [10, 10],
+          ],
+        ],
+      ]),
+    ).toBe('M0,0L10,0L10,10Z');
+    expect(
+      toPath([
+        [
+          [
+            [0, 0],
+            [0.1, 0],
+            [0, 0.1],
+          ],
+        ],
+      ]),
+    ).toBe('');
+    // Both directions bend upwards.
+    expect(getArc([0, 0], [100, 0], 0.2).middle[1]).toBeLessThan(0);
+    expect(getArc([100, 0], [0, 0], 0.2).middle[1]).toBeLessThan(0);
+  });
+});

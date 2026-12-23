@@ -113,7 +113,7 @@ export const combineTooltipPayload = (
   const init: Array<TooltipPayloadEntry> = [];
 
   return tooltipPayloadConfigurations.reduce((agg, configuration): Array<TooltipPayloadEntry> => {
-    const { dataDefinedOnItem, settings, getEntryColor } = configuration;
+    const { dataDefinedOnItem, settings, getEntryColor, getRows } = configuration;
     const sliced = selectFinalData(dataDefinedOnItem, slicedChartData);
 
     const finalDataKey: DataKey<any> | undefined = settings?.dataKey ?? tooltipAxisDataKey;
@@ -204,6 +204,22 @@ export const combineTooltipPayload = (
         fill: parsedItem?.fill ?? settings.fill,
         stroke: parsedItem?.stroke ?? settings.stroke,
       };
+
+      if (getRows) {
+        for (const [row, { name, value, color }] of (getRows(tooltipPayload) ?? []).entries()) {
+          agg.push({
+            ...getTooltipEntry({
+              tooltipEntrySettings: { ...tooltipEntrySettings, color: color ?? tooltipEntrySettings.color },
+              dataKey: finalDataKey,
+              payload: tooltipPayload,
+              value,
+              name,
+            }),
+            row,
+          });
+        }
+        return agg;
+      }
 
       // I am not quite sure why these two branches (Array vs Array of Arrays) have to behave differently - I imagine we should unify these
       agg.push(

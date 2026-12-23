@@ -71,6 +71,10 @@ Your component receives as props what a snippet receives as its argument. This i
 <path d="M{x + width / 2},{y + height}V{y}" stroke="#ff3e00" stroke-width="4" />
 ```
 
+## Maps
+
+They have an entry of their own here too: `import { MapChart, MapDots } from 'svelcharts/legacy/map'`. See [Maps](/docs/maps/).
+
 ## What is different
 
 - **Events are props.** Write `onclick={select}`, not `on:click={select}`.
@@ -81,3 +85,5 @@ Your component receives as props what a snippet receives as its argument. This i
 ## When you move to Svelte 5
 
 Change the import to `svelcharts`, and replace `svg(…)` and `html(…)` with snippets. Everything else stays.
+
+You can do that later: `svelcharts/legacy` also runs in Svelte 5, apart from `svg(…)` and `html(…)`.

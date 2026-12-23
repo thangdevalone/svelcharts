@@ -11,7 +11,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <RadarChart {data} outerRadius="84%" title="Progress of the project">
+  <RadarChart {data} outerRadius="72%" title="Progress of the project">
     <PolarAngleAxis dataKey="area" axisLine={false} tickLine={false} tick={{ fill: '#71717a' }} />
     <Tooltip variant="card" formatter={(value) => `${value}%`} />
     <Radar

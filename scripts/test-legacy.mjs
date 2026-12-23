@@ -1,4 +1,5 @@
-// Installs the packed library in apps with Svelte 3 and Svelte 4, and uses svelcharts/legacy there.
+// Installs the packed library in apps with Svelte 3, 4 and 5, and uses svelcharts/legacy there. Svelte 5 has charts of
+// its own, but an app that has just moved to it still imports the old ones.
 // SKIP_BUILD=1 packs the library as it is.
 import { exec, spawn } from 'node:child_process';
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -31,6 +32,17 @@ const versions = {
       vite: '5.4.21',
       'svelte-check': '3.8.6',
       typescript: '5.4.5',
+    },
+  },
+  'Svelte 5': {
+    preprocess: '@sveltejs/vite-plugin-svelte',
+    packages: {
+      svelte: '5.58.1',
+      '@sveltejs/kit': '2.21.0',
+      '@sveltejs/vite-plugin-svelte': '5.0.3',
+      vite: '6.3.5',
+      'svelte-check': '4.2.1',
+      typescript: '5.8.3',
     },
   },
 };
@@ -70,13 +82,18 @@ async function serve(cwd, port, args) {
 }
 
 async function usePage(browser, name, url) {
+  const hasOwnParts = !name.startsWith('Svelte 5');
+  const bars = hasOwnParts ? '#bars .peg' : '#bars .recharts-bar-rectangle path';
   const context = await browser.newContext({ javaScriptEnabled: false });
   const plain = await context.newPage();
   await plain.goto(url);
   const count = (page, selector) => page.locator(selector).count();
   assert((await count(plain, '#lines .recharts-line-curve')) === 1, `${name}: the server drew no line`);
   assert((await count(plain, '#lines .recharts-cartesian-grid-horizontal line')) > 2, `${name}: no grid on the server`);
-  assert((await count(plain, '#bars .peg')) === 3, `${name}: the server did not draw the own shapes`);
+  assert((await count(plain, bars)) === 3, `${name}: the server did not draw the own shapes`);
+  assert((await count(plain, '#new .svelcharts-candle')) === 2, `${name}: the server drew no candles`);
+  assert((await count(plain, '#new .svelcharts-box')) === 2, `${name}: the server drew no box plot`);
+  assert((await count(plain, '#new .svelcharts-map-marker')) === 1, `${name}: the server drew no map`);
   await context.close();
 
   const page = await browser.newPage();
@@ -99,7 +116,7 @@ async function usePage(browser, name, url) {
     throw new Error(`${name}: ${what} does not work\n${messages.join('\n')}`);
   };
   const lines = page.locator('#lines .recharts-line-curve');
-  await until('mounting', async () => (await lines.count()) === 1 && (await count(page, '#bars .peg')) === 3);
+  await until('mounting', async () => (await lines.count()) === 1 && (await count(page, bars)) === 3);
 
   await page.locator('#lines .recharts-wrapper > svg').focus();
   await page.keyboard.press('ArrowRight');
@@ -107,13 +124,14 @@ async function usePage(browser, name, url) {
     /Feb.*visits : 300/s.test(await page.locator('#lines .recharts-default-tooltip').textContent()),
   );
   await page.locator('#bars .recharts-wrapper').hover({ position: { x: 200, y: 100 } });
-  await until('the own tooltip', async () => (await page.locator('#bars .card').textContent()) === 'Feb: 90');
+  if (hasOwnParts)
+    await until('the own tooltip', async () => (await page.locator('#bars .card').textContent()) === 'Feb: 90');
   await page.locator('#bars .recharts-wrapper').click({ position: { x: 200, y: 100 } });
   await until('a click', async () => (await page.locator('output').textContent()) === 'yes');
 
   await page.locator('#change').click();
   await until('changing props', async () => (await lines.getAttribute('stroke')) === 'blue');
-  await until('changing data', async () => (await count(page, '#bars .peg')) === 4);
+  await until('changing data', async () => (await count(page, bars)) === 4);
   await page.locator('#add').click();
   await until('adding a line', async () => (await lines.count()) === 2);
   // The new line stands before the other one, and is drawn below it.
@@ -142,6 +160,12 @@ try {
       await writeFile(join(app, 'package.json'), JSON.stringify(manifest));
       const config = await readFile(join(app, 'svelte.config.js'), 'utf8');
       await writeFile(join(app, 'svelte.config.js'), config.replace('PREPROCESS', preprocess));
+      if (name === 'Svelte 5') {
+        // Its components have another shape, which svg() and html() do not know.
+        const page = join(app, 'src/routes/+page.svelte');
+        const text = await readFile(page, 'utf8');
+        await writeFile(page, text.replace('content={html(Card)}', '').replace('shape={svg(Peg)}', ''));
+      }
       await run(app, 'pnpm install --ignore-workspace --prefer-offline --config.strict-dep-builds=false');
       await run(app, 'pnpm check');
       await run(app, 'pnpm build');

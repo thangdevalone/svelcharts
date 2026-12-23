@@ -12,7 +12,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <RadarChart {data} outerRadius="84%" title="The skills of two players">
+  <RadarChart {data} outerRadius="72%" title="The skills of two players">
     <PolarGrid radialLines={false} stroke="#e4e4e8" />
     <PolarAngleAxis dataKey="skill" axisLine={false} tickLine={false} tick={{ fill: '#71717a' }} />
     <Tooltip variant="card" />

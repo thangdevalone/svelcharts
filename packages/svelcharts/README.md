@@ -8,7 +8,7 @@ the server and works with mouse, touch and keyboard.
 [Documentation](https://svelcharts.vercel.app/docs/) · [Charts to copy](https://svelcharts.vercel.app/charts/) · [API](https://svelcharts.vercel.app/docs/api/) ·
 [Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
 
-![Bars with a forecast, a flow of money, a donut, lines, a treemap and a radar, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
+![Bars with a forecast, a dot map with routes, a donut, lines, a treemap and a heatmap, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
 
 ## Install
 
@@ -46,13 +46,14 @@ Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.vercel.app/do
 
 ## What you can build
 
-|                                |                                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| **Lines, bars, areas, points** | `LineChart`, `BarChart`, `AreaChart`, `ScatterChart`, and `ComposedChart` for mixtures                       |
-| **Round charts**               | `PieChart` (also donuts and gauges), `RadarChart`, `RadialBarChart`                                          |
-| **Diagrams**                   | `FunnelChart`, `Treemap`, `Sankey`, `SunburstChart`                                                          |
-| **Parts**                      | Axes, grid, `Tooltip`, `Legend`, `Brush`, `ErrorBar`, `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea` |
-| **Looks**                      | `lightTheme`, `darkTheme`, `autoTheme`, `rounded`                                                            |
+|                                |                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lines, bars, areas, points** | `LineChart`, `BarChart`, `AreaChart`, `ScatterChart`, and `ComposedChart` for mixtures                                                                        |
+| **Round charts**               | `PieChart` (also donuts and gauges), `RadarChart`, `RadialBarChart`                                                                                           |
+| **Diagrams**                   | `FunnelChart`, `Treemap`, `Sankey`, `SunburstChart`                                                                                                           |
+| **Not in Recharts**            | `Candlestick`, `BoxPlot`, `Heatmap`, `CalendarHeatmap`, `ColorLegend`, and in `svelcharts/map`: `MapChart`, `MapDots`, `MapRegions`, `MapMarkers`, `MapLines` |
+| **Parts**                      | Axes, grid, `Tooltip`, `Legend`, `Brush`, `ErrorBar`, `Label`, `LabelList`, `ReferenceLine`, `ReferenceArea`                                                  |
+| **Looks**                      | `lightTheme`, `darkTheme`, `autoTheme`, `rounded`                                                                                                             |
 
 ## Make it yours
 

@@ -12,7 +12,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <RadarChart {data} outerRadius="84%" title="The taste of two coffees">
+  <RadarChart {data} outerRadius="72%" title="The taste of two coffees">
     <PolarGrid stroke="#e4e4e8" />
     <PolarAngleAxis dataKey="taste" axisLine={false} tickLine={false} tick={{ fill: '#71717a' }} />
     <Tooltip variant="card" />

@@ -1,0 +1,131 @@
+<!-- Not in Recharts. -->
+<svelte:options namespace="svg" />
+
+<script lang="ts" module>
+  import type { Snippet } from 'svelte';
+  import type { RegionDataProps } from './regionData.svelte.js';
+
+  /** A region as handlers and snippets receive it. */
+  export interface MapRegionShape {
+    id: string;
+    name: string;
+    value: number | undefined;
+    payload: unknown;
+    /** Outline for a `<path>`. Empty for a country that is only a point on this map. */
+    d: string;
+    /** A place inside of the region. */
+    x: number;
+    y: number;
+    fill: string;
+  }
+  export type MapRegionHandler = (region: MapRegionShape, event: MouseEvent) => void;
+  export interface MapRegionsProps extends RegionDataProps {
+    /** Colour of the borders. */
+    stroke?: string;
+    strokeWidth?: number;
+    /** Radius of countries that are too small for an outline. */
+    pointRadius?: number;
+    /** Draws a region. */
+    region?: Snippet<[MapRegionShape]>;
+    onclick?: MapRegionHandler;
+    onmouseenter?: MapRegionHandler;
+    onmouseleave?: MapRegionHandler;
+  }
+</script>
+
+<script lang="ts">
+  import { faint } from '../color/colorScale.js';
+  import { MARKER } from '../state/documentOrder.js';
+  import { getPageBackground } from '../theme/looks.js';
+  import { MapState } from './mapContext.svelte.js';
+  import { useMapItem } from './mapItem.svelte.js';
+  import { RegionData } from './regionData.svelte.js';
+  import { toPath } from './shapes.js';
+
+  let {
+    stroke,
+    strokeWidth = 0.6,
+    pointRadius = 1.8,
+    region: shape,
+    emptyFill = faint(10),
+    onclick,
+    onmouseenter,
+    onmouseleave,
+    ...data
+  }: MapRegionsProps = $props();
+
+  const map = new MapState('MapRegions');
+  const regions = new RegionData(map, () => data);
+  const drawn = $derived(
+    map.getRegions().map(({ region, polygons, center, isPoint }, index) => ({
+      key: `region-${index}`,
+      region,
+      x: center[0],
+      y: center[1],
+      d: toPath(polygons),
+      isPoint,
+    })),
+  );
+  // Small countries come last, so that nothing covers them.
+  const sorted = $derived([...drawn.filter(({ isPoint }) => !isPoint), ...drawn.filter(({ isPoint }) => isPoint)]);
+  const item = useMapItem<MapRegionShape>({
+    kind: 'mapRegions',
+    entries: () =>
+      drawn.flatMap(({ key, region, x, y }) => {
+        const known = regions.values.get(region);
+        return known ? [{ key, x, y, payload: known.payload, rows: regions.rowsOf(region) }] : [];
+      }),
+    handlers: () => ({ onclick, onmouseenter, onmouseleave }),
+    view: shapes,
+  });
+  const border = $derived(stroke ?? getPageBackground(item.chart.theme) ?? '#fff');
+  const toShape = ({ region, d, x, y }: (typeof drawn)[number]): MapRegionShape => {
+    const { value, fill, payload } = regions.values.get(region) ?? {
+      value: undefined,
+      fill: emptyFill,
+      payload: undefined,
+    };
+    return { id: region.id, name: regions.nameOf(region), value, payload, d, x, y, fill };
+  };
+  const clipId = $derived(`${item.id}-clip`);
+</script>
+
+<g {...{ [MARKER]: item.id }}></g>
+
+{#snippet shapes()}
+  <defs>
+    <clipPath id={clipId}>
+      <rect x={map.box.x} y={map.box.y} width={map.box.width} height={map.box.height} />
+    </clipPath>
+  </defs>
+  <g class="recharts-layer svelcharts-map-regions" clip-path="url(#{clipId})">
+    {#each sorted as entry (entry.region)}
+      {const place = $derived(toShape(entry))}
+      {const isActive = $derived(item.isActive(entry.key))}
+      <g {...item.listen(entry.key, place)}>
+        {#if shape}
+          {@render shape(place)}
+        {:else if entry.isPoint}
+          <circle
+            cx={entry.x}
+            cy={entry.y}
+            r={pointRadius}
+            fill={place.fill}
+            stroke={isActive ? 'currentColor' : undefined}
+            style="transition:fill .3s"
+          />
+        {:else if entry.d}
+          <path
+            class="svelcharts-map-region"
+            d={entry.d}
+            fill={place.fill}
+            stroke={border}
+            stroke-width={strokeWidth}
+            stroke-linejoin="round"
+            style="transition:fill .3s,filter .2s{isActive ? ';filter:brightness(0.9)' : ''}"
+          />
+        {/if}
+      </g>
+    {/each}
+  </g>
+{/snippet}

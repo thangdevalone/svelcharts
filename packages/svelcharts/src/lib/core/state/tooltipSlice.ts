@@ -8,7 +8,10 @@ import type { AxisId } from './cartesianAxisSlice.js';
 /**
  * One Tooltip can display multiple TooltipPayloadEntries at a time.
  */
-export type TooltipPayloadEntry = Payload<ValueType, NameType>;
+export type TooltipPayloadEntry = Payload<ValueType, NameType> & {
+  /** Not in Recharts: the place among the rows of one data entry, see `getRows`. */
+  row?: number;
+};
 
 /**
  * So what happens is that the tooltip payload is decided based on the available data, and the dataKey.
@@ -56,6 +59,9 @@ export type TooltipPayloadSearcher<T = unknown> = (
   nameKey?: DataKey<any>,
 ) => T | undefined;
 
+/** Not in Recharts: one of several values that a data entry shows in the tooltip. */
+export type TooltipRow = { name: string; value: number | string; color?: string };
+
 export type TooltipPayloadConfiguration = {
   // This is the data that is the same for all tooltip payloads, regardless of activeIndex
   settings: TooltipEntrySettings;
@@ -97,6 +103,8 @@ export type TooltipPayloadConfiguration = {
    * for charts where an index is a path or a name instead of a number.
    */
   indexes?: ReadonlyArray<string>;
+  /** Not in Recharts: several rows for one data entry, for example the prices of a candle. */
+  getRows?: (entry: unknown) => ReadonlyArray<TooltipRow> | undefined;
 };
 
 export type ActiveTooltipProps = {

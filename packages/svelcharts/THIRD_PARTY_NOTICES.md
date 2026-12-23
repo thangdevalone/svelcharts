@@ -4,6 +4,10 @@ svelcharts contains code and tests ported from Recharts 3.11.3
 (https://github.com/recharts/recharts, commit c4491f11774a0d1272df4e6adb5fd3c3fb15d658).
 It is not affiliated with or endorsed by the Recharts project.
 
+## Borders of the map
+
+`svelcharts/map` contains borders from Natural Earth (https://www.naturalearthdata.com/), which are in the public domain, in the version of world-atlas 2.0.2 (https://github.com/topojson/world-atlas, ISC licence, copyright 2013-2019 Michael Bostock).
+
 ## Recharts
 
 ```

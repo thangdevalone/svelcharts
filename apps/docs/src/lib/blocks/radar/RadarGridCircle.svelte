@@ -20,7 +20,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <RadarChart {data} outerRadius="84%" title="What guests think of the hotel">
+  <RadarChart {data} outerRadius="72%" title="What guests think of the hotel">
     <PolarGrid gridType="circle" stroke="#e4e4e8" />
     <PolarAngleAxis dataKey="topic" axisLine={false} tickLine={false} tick={{ fill: '#71717a' }} />
     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />

@@ -30,6 +30,9 @@
   <span bind:this={element} hidden><slot /></span>
 {:else}
   <span hidden><slot /></span>
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-  <div bind:this={element} style="display: contents">{@html isServer ? renderPart(part) : ''}</div>
+  <div bind:this={element} style="display: contents">
+    <!-- Svelte 5 takes over other markup than its own without a word only if a condition is around it. -->
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+    {#if isServer}{@html renderPart(part)}{/if}
+  </div>
 {/if}
