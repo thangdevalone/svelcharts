@@ -5,10 +5,10 @@
 **Charts for Svelte, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
 the server and works with mouse, touch and keyboard.
 
-[Documentation](https://svelcharts.vercel.app/docs/) · [Examples](https://svelcharts.vercel.app/examples/) · [API](https://svelcharts.vercel.app/docs/api/) ·
+[Documentation](https://svelcharts.vercel.app/docs/) · [Charts to copy](https://svelcharts.vercel.app/charts/) · [API](https://svelcharts.vercel.app/docs/api/) ·
 [Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
 
-![Charts of a business report: revenue, sales, orders, a flow of money and a survey, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
+![Daily visitors as bars, areas with a gradient, grouped bars and a donut, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
 
 ## Install
 

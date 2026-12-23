@@ -83,7 +83,7 @@
   <CartesianGrid vertical={false} stroke="#e6e7eb" />
   <XAxis dataKey="month" tickLine={false} />
   <YAxis width={36} axisLine={false} tickLine={false} />
-  <Tooltip />
+  <Tooltip variant="card" />
   <Legend />
 {/snippet}
 
@@ -112,7 +112,7 @@
           </LineChart>
         {:else if kind === 'pie'}
           <PieChart title="Orders per channel">
-            <Tooltip />
+            <Tooltip variant="card" />
             <Legend />
             <Pie
               data={shares}

@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { categories } from '#lib/blocks/index.js';
+  import Block from '#lib/components/Block.svelte';
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
+  import Palette from '#lib/components/Palette.svelte';
   import Compare from '#lib/landing/Compare.svelte';
-  import Gallery from '#lib/landing/Gallery.svelte';
   import InView from '#lib/landing/InView.svelte';
   import Orders from '#lib/landing/Orders.svelte';
   import Playground from '#lib/landing/Playground.svelte';
@@ -11,6 +13,22 @@
   let { data } = $props();
 
   let isOld = $state(false);
+
+  const all = categories.flatMap(({ title, blocks }) => blocks.map((block) => ({ block, category: title })));
+  const count = all.length;
+  const names = [
+    'BarInteractive',
+    'AreaGradient',
+    'BarMultiple',
+    'PieDonutText',
+    'LineMultiple',
+    'BarMixed',
+    'RadarDots',
+    'AreaStacked',
+    'RadialStacked',
+    'BarStacked',
+  ];
+  const featured = names.flatMap((name) => all.find(({ block }) => block.name === name) ?? []);
 </script>
 
 <svelte:head>
@@ -23,18 +41,21 @@
 
 <div class="landing">
   <section class="container hero">
-    <div>
-      <h1>Charts for your Svelte app</h1>
-      <p>Lines, bars, pies and more, built from components. The API is the one of Recharts.</p>
-    </div>
+    <h1>Charts for Svelte</h1>
+    <p>They look good from the start, and you can change every part. The API is the one of Recharts.</p>
     <p class="actions">
       <a class="button primary" href="/docs/">Get started</a>
-      <a class="button" href="/examples/">All examples</a>
+      <a class="button" href="/charts/">Browse charts</a>
     </p>
   </section>
 
   <section class="container examples" aria-label="Examples">
-    <Gallery />
+    <Palette>
+      <div class="blocks">
+        {#each featured as { block, category } (block.name)}<Block {block} {category} />{/each}
+      </div>
+    </Palette>
+    <p class="all"><a class="button" href="/charts/">See all {count} charts</a></p>
   </section>
 
   <section class="container">
@@ -90,29 +111,29 @@
     padding-top: 6.5rem;
   }
   .hero {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1.5rem 3rem;
-    padding-top: 4rem;
+    padding-top: 4.5rem;
   }
   h1 {
     margin: 0;
-    font-size: clamp(2.3rem, 5vw, 3.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.6rem, 6vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
   }
   .hero p {
-    margin: 0.9rem 0 0;
-    font-size: 1.15rem;
+    max-width: 38rem;
+    margin: 1rem 0 0;
+    font-size: 1.2rem;
   }
   .hero .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin: 0;
+    margin-top: 1.5rem;
     font-size: 1rem;
+  }
+  .all {
+    margin: 2rem 0 0;
+    text-align: center;
   }
   .examples {
     padding-top: 2.5rem;

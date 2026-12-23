@@ -11,7 +11,7 @@ const chart = (name: string, series: string, props = '') =>
     <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="month" tickLine={false} />
     <YAxis width={36} axisLine={false} tickLine={false} />
-    <Tooltip />
+    <Tooltip variant="card" />
     <Legend />
 ${series.replace(/^/gm, '    ')}
   </${name}>
@@ -22,7 +22,7 @@ const pie = () =>
   highlight(
     `<ResponsiveContainer width="100%" height={300}>
   <PieChart>
-    <Tooltip />
+    <Tooltip variant="card" />
     <Legend />
     <Pie
       data={[

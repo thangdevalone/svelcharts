@@ -135,7 +135,10 @@
   }
   .chart {
     min-width: 0;
-    margin-block: auto;
+    margin-bottom: auto;
+  }
+  .own .chart {
+    margin-block: 0;
   }
   .card:not(.own) .chart {
     padding-block: 1.5rem 1.25rem;

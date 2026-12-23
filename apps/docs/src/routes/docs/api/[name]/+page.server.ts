@@ -84,6 +84,11 @@ const usage: Record<string, string> = {
   YAxis: `<YAxis domain={[0, 100]} unit="%" />`,
   CartesianGrid: `<CartesianGrid vertical={false} strokeDasharray="3 3" />`,
   Tooltip: '<Tooltip formatter={(value) => `${value} kg`} />',
+  TooltipCard: `<Tooltip smooth>
+  {#snippet content(props)}
+    <TooltipCard {...props} indicator="line" />
+  {/snippet}
+</Tooltip>`,
   Legend: `<Legend verticalAlign="top" align="right" />`,
   Text: `<Text x={40} y={20} width={80} textAnchor="middle" value="Breaks into lines" />`,
   Curve: `<Curve type="monotone" points={[{ x: 0, y: 40 }, { x: 50, y: 10 }, { x: 100, y: 30 }]} stroke="#ff3e00" />`,
