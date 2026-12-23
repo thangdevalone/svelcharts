@@ -18,6 +18,6 @@
     <YAxis domain={[-10, 30]} unit="°" axisLine={false} tickLine={false} width={40} />
     <Tooltip cursor={false} formatter={(value) => `${(value as number[]).join('° to ')}°`} />
     <!-- One number rounds all corners. Half of the width makes the ends round. -->
-    <Bar dataKey="range" name="Temperature" fill="#3454d1" barSize={14} radius={7} />
+    <Bar dataKey="range" name="Temperature" fill="#ff3e00" barSize={14} radius={7} />
   </BarChart>
 </ResponsiveContainer>

@@ -16,7 +16,7 @@
     <XAxis dataKey="hour" />
     <YAxis unit="%" tickCount={3} />
     <Tooltip />
-    <Line type="monotone" dataKey="load" unit="%" stroke="#3454d1" strokeWidth={2} />
+    <Line type="monotone" dataKey="load" unit="%" stroke="#ff3e00" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>
 <ResponsiveContainer width="100%" height={160}>
@@ -24,6 +24,6 @@
     <XAxis dataKey="hour" />
     <YAxis unit=" GB" tickCount={3} />
     <Tooltip />
-    <Area type="monotone" dataKey="memory" unit=" GB" stroke="#0f766e" fill="#0f766e" />
+    <Area type="monotone" dataKey="memory" unit=" GB" stroke="#ff3e00" fill="#ff3e00" />
   </AreaChart>
 </ResponsiveContainer>

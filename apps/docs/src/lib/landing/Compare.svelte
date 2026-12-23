@@ -5,7 +5,7 @@
     $props();
 
   const data = $derived([
-    { library: 'svelcharts', value: svelcharts, fill: '#3454d1' },
+    { library: 'svelcharts', value: svelcharts, fill: '#ff3e00' },
     { library: 'Recharts', value: recharts, fill: '#cdd2de' },
   ]);
 </script>

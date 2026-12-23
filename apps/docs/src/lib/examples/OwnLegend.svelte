@@ -28,9 +28,9 @@
         {/each}
       {/snippet}
     </Legend>
-    <Line dataKey="search" name="Search" stroke="#3454d1" strokeWidth={2} hide={hidden.includes('search')} />
-    <Line dataKey="email" name="E-mail" stroke="#0f766e" strokeWidth={2} hide={hidden.includes('email')} />
-    <Line dataKey="ads" name="Ads" stroke="#d64216" strokeWidth={2} hide={hidden.includes('ads')} />
+    <Line dataKey="search" name="Search" stroke="#ff3e00" strokeWidth={2} hide={hidden.includes('search')} />
+    <Line dataKey="email" name="E-mail" stroke="#ffab2e" strokeWidth={2} hide={hidden.includes('email')} />
+    <Line dataKey="ads" name="Ads" stroke="#22262f" strokeWidth={2} hide={hidden.includes('ads')} />
   </LineChart>
 </ResponsiveContainer>
 
@@ -41,7 +41,7 @@
     border: 1px solid #e6e7eb;
     border-radius: 99px;
     background: none;
-    color: #14213d;
+    color: #14161f;
     font: inherit;
     cursor: pointer;
   }

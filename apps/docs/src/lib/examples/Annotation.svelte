@@ -20,22 +20,22 @@
     <ReferenceArea
       x1="12:00"
       x2="16:00"
-      fill="#d64216"
+      fill="#22262f"
       fillOpacity={0.1}
-      label={{ value: 'Outage', position: 'insideTopLeft', fill: '#d64216' }}
+      label={{ value: 'Outage', position: 'insideTopLeft', fill: '#22262f' }}
     />
     <XAxis dataKey="time" tickLine={false} minTickGap={16} />
     <YAxis unit=" ms" domain={[0, 1000]} axisLine={false} tickLine={false} />
     <Tooltip />
-    <Line dataKey="ms" name="Response" unit=" ms" stroke="#3454d1" strokeWidth={2} dot={false} />
+    <Line dataKey="ms" name="Response" unit=" ms" stroke="#ff3e00" strokeWidth={2} dot={false} />
     <ReferenceDot
       x="14:00"
       y={710}
       r={5}
-      fill="#d64216"
+      fill="#22262f"
       stroke="#fff"
       strokeWidth={2}
-      label={{ value: 'Database full', position: 'right', offset: 8, fill: '#14213d', fontWeight: 600 }}
+      label={{ value: 'Database full', position: 'right', offset: 8, fill: '#14161f', fontWeight: 600 }}
     />
   </LineChart>
 </ResponsiveContainer>

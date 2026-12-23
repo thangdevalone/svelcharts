@@ -29,12 +29,12 @@
     <YAxis yAxisId="returns" orientation="right" unit="%" domain={[0, 20]} />
     <Tooltip />
     <Legend />
-    <Bar yAxisId="orders" dataKey="orders" fill="#a9b8f0" barSize={36} />
-    <Line yAxisId="returns" dataKey="returns" unit="%" stroke="#d64216" strokeWidth={2} />
+    <Bar yAxisId="orders" dataKey="orders" fill="#ffb59c" barSize={36} />
+    <Line yAxisId="returns" dataKey="returns" unit="%" stroke="#22262f" strokeWidth={2} />
     <ReferenceLine
       yAxisId="returns"
       y={10}
-      stroke="#d64216"
+      stroke="#22262f"
       strokeDasharray="4 4"
       label={{ value: 'Limit', position: 'insideTopRight' }}
     />

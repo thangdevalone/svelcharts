@@ -21,6 +21,6 @@
     <XAxis type="number" dataKey="celsius" name="Temperature" unit="°" domain={[10, 35]} tickCount={6} />
     <YAxis type="number" dataKey="ices" name="Sold" domain={[0, 250]} tickCount={6} width={40} />
     <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-    <Scatter data={days} fill="#3454d1" line={{ stroke: '#8a94a8', strokeDasharray: '5 5' }} lineType="fitting" />
+    <Scatter data={days} fill="#ff3e00" line={{ stroke: '#8a94a8', strokeDasharray: '5 5' }} lineType="fitting" />
   </ScatterChart>
 </ResponsiveContainer>

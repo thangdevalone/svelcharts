@@ -13,7 +13,7 @@
     <AreaChart {data} margin={{ top: 6, right: 0, bottom: 0, left: 0 }} title="Revenue in the last ten weeks">
       <YAxis hide domain={[20, 'dataMax']} />
       <Tooltip formatter={(value) => [`€${value}k`, 'Revenue']} labelFormatter={(_, [entry]) => entry?.payload.week} />
-      <Area type="monotone" dataKey="value" stroke="#3454d1" strokeWidth={2} fill="#3454d1" fillOpacity={0.1} />
+      <Area type="monotone" dataKey="value" stroke="#ff3e00" strokeWidth={2} fill="#ff3e00" fillOpacity={0.1} />
     </AreaChart>
   </ResponsiveContainer>
 </article>
@@ -38,11 +38,11 @@
     font-weight: 500;
   }
   strong {
-    color: #14213d;
+    color: #14161f;
     font-size: 1.9rem;
   }
   span {
-    color: #0f766e;
+    color: #c93400;
     font-size: 0.9rem;
   }
 </style>

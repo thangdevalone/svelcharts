@@ -24,7 +24,7 @@
     YAxis,
   } from 'svelcharts';
 
-  const [blue, light, pale, line] = ['#3454d1', '#a9b8f0', '#dfe4f5', '#e6e7eb'];
+  const [blue, light, pale, line] = ['#ff3e00', '#ffb59c', '#ffe3d9', '#e6e7eb'];
 
   const months = [
     { month: 'Jan', web: 24, app: 18 },

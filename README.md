@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/logo.svg" alt="" width="80">
+<img src="https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/logo.svg" alt="" width="72">
 
 # svelcharts
 
@@ -8,7 +8,7 @@ the server and works with mouse, touch and keyboard.
 [Documentation](https://svelcharts.vercel.app/docs/) · [Examples](https://svelcharts.vercel.app/examples/) · [API](https://svelcharts.vercel.app/docs/api/) ·
 [Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
 
-![An area with a brush, rounded stacked bars, a donut, a radar and a treemap, drawn by svelcharts](docs/images/charts.png)
+![Lines, stacked bars, areas, a donut, a radar and a treemap, drawn by svelcharts](docs/images/charts.png)
 
 ## Install
 

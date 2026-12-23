@@ -14,6 +14,6 @@
     <XAxis dataKey="hour" />
     <YAxis domain={['dataMin - 2', 'dataMax + 2']} unit="°" />
     <Tooltip />
-    <Line type="monotone" dataKey="celsius" stroke="#0f766e" strokeWidth={2} {connectNulls} />
+    <Line type="monotone" dataKey="celsius" stroke="#ff3e00" strokeWidth={2} {connectNulls} />
   </LineChart>
 </ResponsiveContainer>

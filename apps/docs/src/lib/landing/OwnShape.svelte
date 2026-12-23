@@ -16,8 +16,8 @@
     <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="day" tickLine={false} />
     <YAxis width={36} axisLine={false} tickLine={false} />
-    <Tooltip cursor={{ fill: '#f3f5fb' }} />
-    <Bar dataKey="orders" fill="#3454d1">
+    <Tooltip cursor={{ fill: '#fff4f0' }} />
+    <Bar dataKey="orders" fill="#ff3e00">
       {#snippet shape({ x, y, width, height, fill })}
         <g transform="translate({x + width / 2}, {y})">
           <path d="M0,0v{height}" stroke={fill} stroke-width="3" />

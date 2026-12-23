@@ -3,8 +3,8 @@
 
   const data = [
     { name: 'Sleep', share: 62, fill: '#66718a' },
-    { name: 'Steps', share: 78, fill: '#0f766e' },
-    { name: 'Water', share: 91, fill: '#3454d1' },
+    { name: 'Steps', share: 78, fill: '#ffab2e' },
+    { name: 'Water', share: 91, fill: '#ff3e00' },
   ];
 </script>
 

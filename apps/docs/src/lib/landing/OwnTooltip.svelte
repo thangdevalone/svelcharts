@@ -24,7 +24,7 @@
         </div>
       {/snippet}
     </Tooltip>
-    <Line type="monotone" dataKey="revenue" stroke="#3454d1" strokeWidth={2.5} />
+    <Line type="monotone" dataKey="revenue" stroke="#ff3e00" strokeWidth={2.5} />
   </LineChart>
 </ResponsiveContainer>
 

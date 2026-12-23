@@ -15,6 +15,6 @@
     <XAxis dataKey="day" />
     <YAxis />
     <Tooltip />
-    <Line dataKey="orders" stroke="#3454d1" strokeWidth={2} />
+    <Line dataKey="orders" stroke="#ff3e00" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

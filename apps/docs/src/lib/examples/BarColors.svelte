@@ -4,7 +4,7 @@
   const profit = [12, 8, -5, 14, -9, 3, 17].map((value, i) => ({
     month: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'][i],
     value,
-    fill: value < 0 ? '#d64216' : '#0f766e', // a colour in the data wins over the one of the series
+    fill: value < 0 ? '#22262f' : '#ff3e00', // a colour in the data wins over the one of the series
   }));
 </script>
 

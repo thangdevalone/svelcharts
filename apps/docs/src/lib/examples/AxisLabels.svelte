@@ -19,6 +19,6 @@
     </XAxis>
     <YAxis width={50} tickFormatter={(value) => `${value / 1000} m`} domain={[0, 3000]} />
     <Tooltip formatter={(value) => `${value} mm`} />
-    <Line dataKey="rain" stroke="#0f766e" strokeWidth={2} />
+    <Line dataKey="rain" stroke="#ff3e00" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

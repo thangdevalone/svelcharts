@@ -22,7 +22,7 @@ Every point gets a dot. Pass `false` to leave them out, an object to change them
 
 ```svelte
 <Line dataKey="score" dot={false} />
-<Line dataKey="score" dot={{ r: 5, fill: '#3454d1' }} />
+<Line dataKey="score" dot={{ r: 5, fill: '#ff3e00' }} />
 ```
 
 [example CustomDots]

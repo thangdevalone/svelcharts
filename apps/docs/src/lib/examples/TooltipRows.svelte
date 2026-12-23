@@ -31,9 +31,9 @@
         </table>
       {/snippet}
     </Tooltip>
-    <Bar stackId="all" dataKey="rent" name="Rent" fill="#3454d1" />
-    <Bar stackId="all" dataKey="food" name="Food" fill="#a9b8f0" />
-    <Bar stackId="all" dataKey="travel" name="Travel" fill="#d64216" />
+    <Bar stackId="all" dataKey="rent" name="Rent" fill="#ff3e00" />
+    <Bar stackId="all" dataKey="food" name="Food" fill="#ffb59c" />
+    <Bar stackId="all" dataKey="travel" name="Travel" fill="#22262f" />
   </BarChart>
 </ResponsiveContainer>
 
@@ -46,7 +46,7 @@
     border-collapse: separate;
     border-spacing: 0 0.2rem;
     background: #fff;
-    color: #14213d;
+    color: #14161f;
     font-size: 13px;
   }
   th,

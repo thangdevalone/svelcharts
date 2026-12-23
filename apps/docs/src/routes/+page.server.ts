@@ -28,7 +28,7 @@ const pie = () =>
       data={[
         { name: 'online', value: 372, fill: '#c00001' },
         { name: 'shops', value: 345, fill: '#c00002' },
-        { name: 'partners', value: 120, fill: '#dfe4ee' },
+        { name: 'partners', value: 120, fill: '#e4e5ea' },
       ]}
       dataKey="value"
       innerRadius="58%"
@@ -125,7 +125,7 @@ export const load = async () => ({
   <Tooltip content={<OrderCard />} />
   <Line
     dataKey="orders"
-    stroke="#3454d1"
+    stroke="#ff3e00"
     onClick={select}
   />
 </LineChart>`,
@@ -141,7 +141,7 @@ export const load = async () => ({
   </Tooltip>
   <Line
     dataKey="orders"
-    stroke="#3454d1"
+    stroke="#ff3e00"
     onclick={select}
   />
 </LineChart>`),

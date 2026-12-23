@@ -12,7 +12,7 @@
     <YAxis domain={[0, 100]} />
     <Line dataKey="score" stroke="#8a94a8">
       {#snippet dot({ cx, cy, value })}
-        <circle {cx} {cy} r="6" fill={Number(value) >= target ? '#0f766e' : '#d64216'} />
+        <circle {cx} {cy} r="6" fill={Number(value) >= target ? '#ff3e00' : '#22262f'} />
       {/snippet}
     </Line>
   </LineChart>

@@ -20,8 +20,8 @@
     <YAxis tickFormatter={(value) => (isShare ? `${Math.round(value * 100)}%` : value)} />
     <Tooltip />
     <Legend />
-    <Area type="monotone" stackId="all" dataKey="phone" stroke="#3454d1" fill="#3454d1" />
-    <Area type="monotone" stackId="all" dataKey="laptop" stroke="#0f766e" fill="#0f766e" />
-    <Area type="monotone" stackId="all" dataKey="tablet" stroke="#d64216" fill="#d64216" />
+    <Area type="monotone" stackId="all" dataKey="phone" stroke="#ff3e00" fill="#ff3e00" />
+    <Area type="monotone" stackId="all" dataKey="laptop" stroke="#ffab2e" fill="#ffab2e" />
+    <Area type="monotone" stackId="all" dataKey="tablet" stroke="#22262f" fill="#22262f" />
   </AreaChart>
 </ResponsiveContainer>

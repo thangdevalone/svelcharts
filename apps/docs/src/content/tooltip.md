@@ -31,7 +31,7 @@ For several series, go through the entries of `payload`:
 `cursor` is the vertical line, or the grey band in a chart with bars. Pass `false` to hide it or an object to style it.
 
 ```svelte
-<Tooltip cursor={{ stroke: '#3454d1', strokeDasharray: '4 4' }} />
+<Tooltip cursor={{ stroke: '#ff3e00', strokeDasharray: '4 4' }} />
 ```
 
 ## When and where

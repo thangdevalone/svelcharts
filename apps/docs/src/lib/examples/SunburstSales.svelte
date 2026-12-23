@@ -7,23 +7,23 @@
       {
         name: 'Europe',
         value: 52,
-        fill: '#3454d1',
+        fill: '#ff3e00',
         children: [
-          { name: 'France', value: 22, fill: '#7186e0' },
-          { name: 'Spain', value: 18, fill: '#8b9dea' },
-          { name: 'Italy', value: 12, fill: '#c0cbf5' },
+          { name: 'France', value: 22, fill: '#ff7a4d' },
+          { name: 'Spain', value: 18, fill: '#ff9b78' },
+          { name: 'Italy', value: 12, fill: '#ffd0bf' },
         ],
       },
       {
         name: 'Asia',
         value: 38,
-        fill: '#0f766e',
+        fill: '#ffab2e',
         children: [
-          { name: 'Japan', value: 21, fill: '#3b948d' },
-          { name: 'Vietnam', value: 17, fill: '#6fb3ad' },
+          { name: 'Japan', value: 21, fill: '#ffc163' },
+          { name: 'Vietnam', value: 17, fill: '#ffd798' },
         ],
       },
-      { name: 'Africa', value: 10, fill: '#d64216' },
+      { name: 'Africa', value: 10, fill: '#22262f' },
     ],
   };
 </script>

@@ -30,13 +30,13 @@
 
 <style>
   .chart {
-    --chart-1: #3454d1;
+    --chart-1: #ff3e00;
     --chart-text: #3b4660;
     --chart-line: #d5dbe7;
     --chart-back: #ffffff;
   }
   .chart.dark {
-    --chart-1: #8fa4f5;
+    --chart-1: #ff7a4d;
     --chart-text: #c3cbdc;
     --chart-line: #38445c;
     --chart-back: #14161f;

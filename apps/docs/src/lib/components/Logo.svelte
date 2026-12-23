@@ -1,12 +1,11 @@
-<!-- A leaning pill in the orange of Svelte with a bar chart in it. The same drawing is in static/favicon.svg. -->
+<!-- A bar chart in the orange of Svelte. The same drawing is in static/favicon.svg. -->
 <script lang="ts">
   let { size = 32 }: { size?: number } = $props();
 </script>
 
-<svg viewBox="4 1 40 46" width={(size * 40) / 46} height={size} aria-hidden="true">
-  <rect x="9" y="1" width="30" height="46" rx="15" transform="rotate(30 24 24)" fill="#ff3e00" />
-  <path
+<svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+  <rect width="48" height="48" rx="11" fill="#ff3e00" /><path
     fill="#fff"
-    d="M14 24.8h2.4a1.5 1.5 0 0 1 1.5 1.5v7h-5.4v-7a1.5 1.5 0 0 1 1.5-1.5zM21.4 19.3h2.4a1.5 1.5 0 0 1 1.5 1.5v12.5h-5.4V20.8a1.5 1.5 0 0 1 1.5-1.5zM28.8 13.8h2.4a1.5 1.5 0 0 1 1.5 1.5v18h-5.4V15.3a1.5 1.5 0 0 1 1.5-1.5z"
+    d="M9.5 24.5h4.6a2.5 2.5 0 0 1 2.5 2.5v11.5a2.5 2.5 0 0 1-2.5 2.5H9.5A2.5 2.5 0 0 1 7 38.5V27a2.5 2.5 0 0 1 2.5-2.5zM21.7 16h4.6a2.5 2.5 0 0 1 2.5 2.5v20a2.5 2.5 0 0 1-2.5 2.5h-4.6a2.5 2.5 0 0 1-2.5-2.5v-20a2.5 2.5 0 0 1 2.5-2.5zM33.9 7h4.6A2.5 2.5 0 0 1 41 9.5v29a2.5 2.5 0 0 1-2.5 2.5h-4.6a2.5 2.5 0 0 1-2.5-2.5v-29A2.5 2.5 0 0 1 33.9 7z"
   />
 </svg>

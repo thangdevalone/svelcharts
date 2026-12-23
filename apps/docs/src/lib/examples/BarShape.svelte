@@ -20,7 +20,7 @@
       <!-- Runs once for every bar. payload is the data entry. -->
       {#snippet shape({ x, y, width, height, payload })}
         {const middle = $derived(x + width / 2)}
-        {const color = $derived(payload.points >= payload.last ? '#0f766e' : '#d64216')}
+        {const color = $derived(payload.points >= payload.last ? '#ff3e00' : '#22262f')}
         <line x1={middle} x2={middle} y1={y + height} y2={y} stroke={color} stroke-width="2" />
         <circle cx={middle} cy={y} r="13" fill={color} />
         <text x={middle} {y} dy="0.35em" text-anchor="middle" fill="#fff" font-size="11">{payload.points}</text>

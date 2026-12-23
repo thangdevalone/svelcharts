@@ -16,6 +16,6 @@
     <XAxis type="number" unit=" mg/l" tickCount={4} />
     <YAxis type="category" dataKey="depth" />
     <Tooltip />
-    <Line type="monotone" dataKey="oxygen" stroke="#3454d1" strokeWidth={2} />
+    <Line type="monotone" dataKey="oxygen" stroke="#ff3e00" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

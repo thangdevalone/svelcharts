@@ -24,7 +24,7 @@ The marker is this component:
 
 {#if place.current}
   <ZIndexLayer zIndex={700}>
-    <g transform="translate({place.current.x}, {place.current.y})" fill="#d64216">
+    <g transform="translate({place.current.x}, {place.current.y})" fill="#22262f">
       <path d="M0,-4l-6,-9h12z" />
       <text y="-18" text-anchor="middle" font-weight="600">Best day</text>
     </g>

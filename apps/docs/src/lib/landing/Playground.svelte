@@ -48,9 +48,9 @@
     { value: 'step', title: 'Steps' },
   ] as const;
   const colours = [
+    { title: 'Orange', main: '#ff3e00', light: '#ffb59c' },
     { title: 'Blue', main: '#3454d1', light: '#a9b8f0' },
     { title: 'Teal', main: '#0f766e', light: '#8fd3cb' },
-    { title: 'Orange', main: '#d64216', light: '#f5b79f' },
     { title: 'Ink', main: '#14161f', light: '#b4b9c6' },
   ];
 
@@ -67,7 +67,7 @@
   const shares = $derived([
     { name: 'online', value: 372, fill: main },
     { name: 'shops', value: 345, fill: light },
-    { name: 'partners', value: 120, fill: '#dfe4ee' },
+    { name: 'partners', value: 120, fill: '#e4e5ea' },
   ]);
   const fillIn = (text: string, show: (value: string) => string) =>
     text
@@ -332,7 +332,7 @@
   }
   .source :global(mark) {
     color: inherit;
-    background: #dfe6ff;
+    background: #ffe3d9;
     border-radius: 3px;
     padding: 1px 0;
   }
