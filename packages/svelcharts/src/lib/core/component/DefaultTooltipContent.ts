@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/component/DefaultTooltipContent.tsx (the parts that need no React)
 
-import sortBy from 'es-toolkit/compat/sortBy';
+import { sortBy } from '../util/sortBy.js';
 import type * as React from '../platform.js';
 import type { ReactNode, SVGProps } from '../platform.js';
 import { isNumOrStr } from '../util/DataUtils.js';

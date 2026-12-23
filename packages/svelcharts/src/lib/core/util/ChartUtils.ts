@@ -11,7 +11,7 @@ import {
   stackOrderNone,
 } from 'd3-shape';
 import get from 'es-toolkit/compat/get';
-import sortBy from 'es-toolkit/compat/sortBy';
+import { sortBy } from './sortBy.js';
 import { isOutsidePosition } from '../cartesian/getCartesianPosition.js';
 import type { ValueType } from '../component/DefaultTooltipContent.js';
 import type { LegendSettings } from '../state/legendSlice.js';

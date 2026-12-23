@@ -13,7 +13,7 @@ const alias = [
 ];
 
 /** Dependencies have to be known before the first test: one that Vite discovers later reloads the page under it. */
-const compat = ['get', 'last', 'maxBy', 'omit', 'range', 'sortBy', 'sumBy', 'uniqBy'];
+const compat = ['get', 'last', 'maxBy', 'omit', 'sumBy', 'uniqBy'];
 
 /** `BROWSER=firefox` or `BROWSER=webkit` runs the browser tests there. Both have to be installed with Playwright. */
 const browser = (process.env.BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit';
@@ -40,13 +40,9 @@ export default defineConfig({
             'react-dom/client',
             'react-dom/server',
             'recharts',
-            ...[
-              'd3-scale',
-              'd3-shape',
-              'decimal.js-light',
-              'esm-env',
-              ...compat.map((name) => `es-toolkit/compat/${name}`),
-            ].map((name) => `svelcharts > ${name}`),
+            ...['d3-shape', 'esm-env', ...compat.map((name) => `es-toolkit/compat/${name}`)].map(
+              (name) => `svelcharts > ${name}`,
+            ),
           ],
         },
         test: {

@@ -1,6 +1,5 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/state/selectors/axisSelectors.ts (the parts that need no React)
 
-import range from 'es-toolkit/compat/range';
 import {
   type StackId,
   getDomainOfStackGroups,
@@ -602,7 +601,7 @@ const computeDomainOfTypeCategory = (
      * 1. In an absence of dataKey, Recharts will use array indexes as its categorical domain
      * 2. When category axis has duplicated text, serial numbers are used to generate scale
      */
-    return range(0, allDataSquished.length);
+    return allDataSquished.map((_, i) => i);
   }
   if (axisSettings.allowDuplicatedCategory) {
     return categoricalDomain;
@@ -792,7 +791,7 @@ export const combineAxisDomain = (
   const isCategorical = isCategoricalAxis(layout, axisType);
 
   if (isCategorical && dataKey == null) {
-    return range(0, displayedData?.length ?? 0);
+    return displayedData?.map((_, i) => i) ?? [];
   }
 
   if (type === 'category') {

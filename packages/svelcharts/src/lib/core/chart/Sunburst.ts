@@ -1,8 +1,8 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/SunburstChart.tsx (the parts that need no React)
 
-import { scaleLinear } from 'd3-scale';
 import { readEntryFill } from '../fill/fillDefinitions.js';
 import { polarToCartesian } from '../util/PolarUtils.js';
+import { scaleLinear } from '../util/scale/d3Scales.js';
 import type { Coordinate, GeometrySector } from '../util/types.js';
 
 export interface SunburstData {
@@ -62,7 +62,9 @@ export function computeSunburstSectors({
   // Without a total, the first ring is the whole.
   const total =
     numberOf(data[dataKey]) || childrenOf(data).reduce((sum, child) => sum + numberOf(child[dataKey]), 0) || 1;
-  const toAngle = scaleLinear([0, total], [0, endAngle - startAngle]);
+  const toAngle = scaleLinear()
+    .domain([0, total])
+    .range([0, endAngle - startAngle]);
   const thickness = (outerRadius - innerRadius) / getMaxDepthOf(data);
   const sectors: SunburstSector[] = [];
 
@@ -80,7 +82,7 @@ export function computeSunburstSectors({
       if (node == null || typeof node !== 'object') return;
       const tooltipIndex = parentIndex === undefined ? `[${i}]` : `${parentIndex}children[${i}]`;
       const start = currentAngle;
-      const arcLength = toAngle(numberOf(node[dataKey]));
+      const arcLength = toAngle(numberOf(node[dataKey])) ?? NaN;
       currentAngle += arcLength;
       const branch = parentBranch ?? i;
       const fill = readEntryFill(node).color ?? parentFill ?? chartFill(branch);

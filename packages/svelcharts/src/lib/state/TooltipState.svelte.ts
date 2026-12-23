@@ -1,4 +1,4 @@
-import sortBy from 'es-toolkit/compat/sortBy';
+import { sortBy } from '../core/util/sortBy.js';
 import type { AxisId } from '../core/state/cartesianAxisSlice.js';
 import { arrayTooltipSearcher } from '../core/state/optionsSlice.js';
 import { combineActiveLabel } from '../core/state/selectors/combiners/combineActiveLabel.js';
