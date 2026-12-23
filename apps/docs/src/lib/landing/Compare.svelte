@@ -5,23 +5,35 @@
     $props();
 
   const data = $derived([
-    { library: 'svelcharts', value: svelcharts, fill: '#ff4d1f' },
-    { library: 'Recharts', value: recharts, fill: '#6b789a' },
+    { library: 'svelcharts', value: svelcharts, fill: '#17171c' },
+    { library: 'Recharts', value: recharts, fill: '#ffffff' },
   ]);
 </script>
 
-<ResponsiveContainer width="100%" height={96} initialDimension={{ width: 500, height: 96 }}>
-  <BarChart {data} layout="vertical" margin={{ top: 0, right: 80, bottom: 0, left: 0 }} {title}>
+<ResponsiveContainer width="100%" height={170} initialDimension={{ width: 580, height: 170 }}>
+  <BarChart {data} layout="vertical" margin={{ top: 0, right: 110, bottom: 0, left: 0 }} {title}>
     <XAxis type="number" hide domain={[0, 'dataMax']} />
-    <YAxis type="category" dataKey="library" width={80} axisLine={false} tickLine={false} tick={{ fill: '#c9d0e0' }} />
+    <YAxis
+      type="category"
+      dataKey="library"
+      width={100}
+      axisLine={false}
+      tickLine={false}
+      tick={{ fill: '#17171c', fontSize: 16, fontWeight: 650 }}
+    />
     <Tooltip cursor={false} />
     <Bar
       dataKey="value"
       name={title}
       {unit}
-      barSize={26}
-      radius={[0, 4, 4, 0]}
-      label={{ position: 'right', formatter: (value) => `${value} ${unit}`, fill: '#fff', fontWeight: 600 }}
+      barSize={56}
+      label={{
+        position: 'right',
+        formatter: (value) => `${value} ${unit}`,
+        fill: '#17171c',
+        fontSize: 20,
+        fontWeight: 750,
+      }}
     />
   </BarChart>
 </ResponsiveContainer>

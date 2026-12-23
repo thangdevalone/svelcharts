@@ -48,10 +48,10 @@
     { value: 'step', title: 'Steps' },
   ] as const;
   const colours = [
-    { title: 'Cobalt', main: '#3454d1', light: '#a9b8f0' },
-    { title: 'Teal', main: '#0f766e', light: '#7cc4bb' },
-    { title: 'Orange', main: '#d64216', light: '#f5b29d' },
-    { title: 'Ink', main: '#14213d', light: '#a3adc2' },
+    { title: 'Orange', main: '#ff4a1c', light: '#ffc01f' },
+    { title: 'Teal', main: '#00bfa5', light: '#17171c' },
+    { title: 'Blue', main: '#3454d1', light: '#c4ceff' },
+    { title: 'Ink', main: '#17171c', light: '#ff4a1c' },
   ];
 
   let kind = $state<(typeof kinds)[number]['value']>('bar');
@@ -185,8 +185,8 @@
     display: grid;
     grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
     min-height: 28rem;
-    border: 1px solid var(--line);
     border-radius: 12px;
+    background: #fff;
   }
   .left {
     display: flex;

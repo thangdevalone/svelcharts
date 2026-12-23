@@ -21,7 +21,7 @@
         dataKey="load"
         stroke="var(--chart-1)"
         fill="var(--chart-1)"
-        fillOpacity={0.25}
+        fillOpacity={0.9}
         strokeWidth={2}
       />
     </AreaChart>
@@ -30,16 +30,16 @@
 
 <style>
   .chart {
-    --chart-1: #3454d1;
+    --chart-1: #ff4a1c;
     --chart-text: #3b4660;
     --chart-line: #d5dbe7;
     --chart-back: #ffffff;
   }
   .chart.dark {
-    --chart-1: #93a7ff;
+    --chart-1: #ffc01f;
     --chart-text: #c3cbdc;
     --chart-line: #38445c;
-    --chart-back: #111827;
+    --chart-back: #17171c;
   }
   div {
     padding: 1rem 0.75rem 0.5rem;

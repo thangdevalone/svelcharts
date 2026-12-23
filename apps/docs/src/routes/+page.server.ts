@@ -130,13 +130,15 @@ async function templates(): Promise<Templates> {
   return { bar, stackedBar, line, area, stackedArea, pie: await pie() };
 }
 
+const dark = (code: string) => highlight(code, 'svelte', 'github-dark');
+
 export const load = async () => ({
   install: await installCommands(),
   templates: await templates(),
-  orders: await highlight(source('Orders')),
-  shape: await highlight(excerpt('OwnShape', '<Bar dataKey', '</Bar>')),
-  tooltip: await highlight(excerpt('OwnTooltip', '<Tooltip', '</Tooltip>')),
-  theme: await highlight(`${excerpt('OwnTheme', '<Area\n', '/>')}
+  orders: await dark(source('Orders')),
+  shape: await dark(excerpt('OwnShape', '<Bar dataKey', '</Bar>')),
+  tooltip: await dark(excerpt('OwnTooltip', '<Tooltip', '</Tooltip>')),
+  theme: await dark(`${excerpt('OwnTheme', '<Area\n', '/>')}
 
 <style>
   ${excerpt('OwnTheme', '.chart {', '}').replaceAll('\n', '\n  ')}
@@ -149,13 +151,13 @@ export const load = async () => ({
   <Tooltip content={<OrderCard />} />
   <Line
     dataKey="orders"
-    stroke="#3454d1"
+    stroke="#ff4a1c"
     onClick={select}
   />
 </LineChart>`,
     'tsx',
   ),
-  svelcharts: await highlight(`<LineChart width={480} height={260} {data}>
+  svelcharts: await dark(`<LineChart width={480} height={260} {data}>
   <XAxis dataKey="day" />
   <YAxis />
   <Tooltip>
@@ -165,7 +167,7 @@ export const load = async () => ({
   </Tooltip>
   <Line
     dataKey="orders"
-    stroke="#3454d1"
+    stroke="#ff4a1c"
     onclick={select}
   />
 </LineChart>`),

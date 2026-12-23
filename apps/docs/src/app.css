@@ -1,19 +1,19 @@
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/jetbrains-mono';
 
 :root {
-  --ink: #14213d;
-  --text: #3c4356;
-  --muted: #686f82;
+  --ink: #17171c;
+  --text: #3a3a42;
+  --muted: #6b6b76;
   --line: #e6e7eb;
   --soft: #f6f6f8;
   --tint: #ededf1;
-  --accent: #c93a12;
+  --accent: #cc3300;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
   background: #fff;
   font:
-    16px/1.6 'Hanken Grotesk Variable',
+    16px/1.6 'Archivo Variable',
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -32,6 +32,8 @@ h3 {
   color: var(--ink);
   line-height: 1.2;
   letter-spacing: -0.02em;
+  font-weight: 750;
+  font-stretch: 112%;
   text-wrap: balance;
 }
 h1 {
@@ -73,8 +75,8 @@ code {
 .button {
   display: inline-block;
   padding: 0.6rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
   color: var(--ink);
   background: #fff;
   font: inherit;
@@ -91,8 +93,8 @@ code {
   border-color: var(--ink);
 }
 .button.primary:hover {
-  background: #26365c;
-  border-color: #26365c;
+  background: #3a3a44;
+  border-color: #3a3a44;
 }
 :focus-visible {
   outline: 2px solid var(--accent);

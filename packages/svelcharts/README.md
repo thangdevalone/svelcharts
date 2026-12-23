@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/logo.svg" alt="" width="112">
+
 # svelcharts
 
 **Charts for Svelte 5, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
