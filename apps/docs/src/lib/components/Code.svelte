@@ -31,6 +31,7 @@
     overflow-x: auto;
     background: none !important;
     font: var(--code);
+    font-variant-ligatures: none;
   }
   button {
     position: absolute;

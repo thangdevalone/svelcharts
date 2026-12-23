@@ -22,15 +22,15 @@
 
 <ResponsiveContainer width="100%" height={280}>
   <BarChart {data} barSize={36} title="New customers per plan">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="month" tickLine={false} />
     <YAxis axisLine={false} tickLine={false} width={40} />
     <Tooltip />
     <Legend itemSorter={null} />
     <!-- Rounds whatever is on top, also in March, where one plan is missing. -->
     <BarStack radius={[10, 10, 0, 0]}>
-      <Bar dataKey="basic" name="Basic" fill="#1f63d0" />
-      <Bar dataKey="team" name="Team" fill="#8fb4ee" />
+      <Bar dataKey="basic" name="Basic" fill="#3454d1" />
+      <Bar dataKey="team" name="Team" fill="#a9b8f0" />
       <Bar dataKey="company" name="Company" fill="#14213d" />
     </BarStack>
   </BarChart>

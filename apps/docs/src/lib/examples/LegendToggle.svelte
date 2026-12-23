@@ -8,8 +8,8 @@
     { year: '2025', solar: 36, wind: 39, water: 22 },
   ];
   const lines = [
-    { key: 'solar', stroke: '#c2570c' },
-    { key: 'wind', stroke: '#1f63d0' },
+    { key: 'solar', stroke: '#d64216' },
+    { key: 'wind', stroke: '#3454d1' },
     { key: 'water', stroke: '#0f766e' },
   ];
   let hidden = $state<string[]>([]);

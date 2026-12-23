@@ -19,6 +19,6 @@
     <Tooltip />
     <Legend />
     <Line type="monotone" dataKey="2025" stroke="#8a94a8" strokeWidth={2} />
-    <Line type="monotone" dataKey="2026" stroke="#1f63d0" strokeWidth={2} />
+    <Line type="monotone" dataKey="2026" stroke="#3454d1" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

@@ -4,7 +4,7 @@
   const data = [12, 8, -5, 14, -9, 17].map((profit, i) => ({
     month: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'][i],
     profit,
-    fill: profit < 0 ? '#d9730d' : '#1f63d0',
+    fill: profit < 0 ? '#d64216' : '#3454d1',
   }));
 </script>
 

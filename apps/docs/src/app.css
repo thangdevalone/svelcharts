@@ -1,16 +1,20 @@
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
 :root {
   --ink: #14213d;
-  --text: #3b4660;
-  --muted: #66718a;
-  --line: #e3e7ef;
-  --soft: #f6f8fb;
-  --tint: #edf2fa;
-  --accent: #1f63d0;
-  --code: 13.5px/1.6 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --text: #3c4356;
+  --muted: #686f82;
+  --line: #e6e7eb;
+  --soft: #f6f6f8;
+  --tint: #ededf1;
+  --accent: #c93a12;
+  --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
   background: #fff;
   font:
-    16px/1.6 system-ui,
+    16px/1.6 'Hanken Grotesk Variable',
+    system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
@@ -27,7 +31,7 @@ h2,
 h3 {
   color: var(--ink);
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h1 {
@@ -53,6 +57,8 @@ a {
 code {
   font: var(--code);
   font-size: 0.875em;
+  /* Arrows and tags stay what one has to type. */
+  font-variant-ligatures: none;
 }
 :not(pre) > code {
   background: var(--soft);
@@ -81,12 +87,12 @@ code {
 }
 .button.primary {
   color: #fff;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .button.primary:hover {
-  background: #1a54b3;
-  border-color: #1a54b3;
+  background: #26365c;
+  border-color: #26365c;
 }
 :focus-visible {
   outline: 2px solid var(--accent);

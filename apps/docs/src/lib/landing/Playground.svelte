@@ -48,9 +48,9 @@
     { value: 'step', title: 'Steps' },
   ] as const;
   const colours = [
-    { title: 'Blue', main: '#1f63d0', light: '#8fb4ee' },
+    { title: 'Cobalt', main: '#3454d1', light: '#a9b8f0' },
     { title: 'Teal', main: '#0f766e', light: '#7cc4bb' },
-    { title: 'Orange', main: '#c2570c', light: '#f0b083' },
+    { title: 'Orange', main: '#d64216', light: '#f5b29d' },
     { title: 'Ink', main: '#14213d', light: '#a3adc2' },
   ];
 
@@ -80,7 +80,7 @@
 </script>
 
 {#snippet frame()}
-  <CartesianGrid vertical={false} stroke="#e3e7ef" />
+  <CartesianGrid vertical={false} stroke="#e6e7eb" />
   <XAxis dataKey="month" tickLine={false} />
   <YAxis width={36} axisLine={false} tickLine={false} />
   <Tooltip />
@@ -186,8 +186,7 @@
     grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
     min-height: 28rem;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: 0 12px 32px -20px rgb(20 33 61 / 0.25);
+    border-radius: 12px;
   }
   .left {
     display: flex;
@@ -203,7 +202,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 0.9rem 1.25rem;
+    gap: 0.9rem 1rem;
     padding: 0.9rem 1.25rem 1.1rem;
     border-top: 1px solid var(--line);
   }
@@ -224,7 +223,7 @@
   }
   .field,
   input[type='range'] {
-    width: 11.6rem;
+    width: 8.25rem;
   }
   output {
     float: right;
@@ -234,7 +233,7 @@
     display: block;
     height: 2rem;
     margin: 0;
-    accent-color: var(--accent);
+    accent-color: var(--ink);
     cursor: pointer;
   }
   .segments {
@@ -258,7 +257,7 @@
     color: var(--ink);
   }
   .segments label:has(:checked) {
-    color: var(--accent);
+    color: var(--ink);
     background: #fff;
     box-shadow: 0 1px 2px rgb(20 33 61 / 0.2);
   }
@@ -273,7 +272,7 @@
   .swatches {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.45rem;
     height: 2rem;
   }
   .swatches label {
@@ -308,7 +307,7 @@
     width: 1rem;
     height: 1rem;
     margin: 0;
-    accent-color: var(--accent);
+    accent-color: var(--ink);
   }
   .check:has(:disabled) {
     color: var(--muted);
@@ -317,21 +316,29 @@
   .source {
     display: grid;
     min-width: 0;
-    border-left: 1px solid var(--line);
-    border-radius: 0 13px 13px 0;
-    background: var(--soft);
+    border-radius: 0 11px 11px 0;
+    background: var(--ink);
   }
   .source :global(.code) {
     margin: 0;
     border: 0;
     min-width: 0;
+    background: none;
+  }
+  .source :global(button) {
+    color: #c9d0e0;
+    background: none;
+    border-color: #4a5878;
+  }
+  .source :global(button:hover) {
+    color: #fff;
   }
   .source :global(pre) {
     padding: 1.25rem;
   }
   .source :global(mark) {
     color: inherit;
-    background: #dbe8fd;
+    background: #3a4b75;
     border-radius: 3px;
     padding: 1px 0;
   }
@@ -341,9 +348,7 @@
       min-height: 0;
     }
     .source {
-      border-left: 0;
-      border-top: 1px solid var(--line);
-      border-radius: 0 0 13px 13px;
+      border-radius: 0 0 11px 11px;
     }
   }
   @media (max-width: 480px) {

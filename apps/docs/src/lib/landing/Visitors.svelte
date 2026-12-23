@@ -10,14 +10,14 @@
 
 <ResponsiveContainer width="100%" height={280} initialDimension={{ width: 680, height: 280 }}>
   <AreaChart {data} title="Visitors per day">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="day" minTickGap={30} tickLine={false} />
     <YAxis width={40} axisLine={false} tickLine={false} />
     <Tooltip />
-    <Area type="monotone" dataKey="visitors" stroke="#1f63d0" strokeWidth={2} fill="#1f63d0" fillOpacity={0.12} />
+    <Area type="monotone" dataKey="visitors" stroke="#3454d1" strokeWidth={2} fill="#3454d1" fillOpacity={0.12} />
     <Brush dataKey="day" startIndex={50} height={36} stroke="#8a94a8" ariaLabel="Days">
       <AreaChart>
-        <Area dataKey="visitors" stroke="#8a94a8" fill="#e3e7ef" isAnimationActive={false} />
+        <Area dataKey="visitors" stroke="#8a94a8" fill="#e6e7eb" isAnimationActive={false} />
       </AreaChart>
     </Brush>
   </AreaChart>

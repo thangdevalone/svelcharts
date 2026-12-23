@@ -15,7 +15,7 @@
     <XAxis dataKey="day" />
     <YAxis unit="°" />
     <Tooltip />
-    <Area type="monotone" dataKey="range" name="From, to" stroke="none" fill="#1f63d0" fillOpacity={0.2} />
-    <Line type="monotone" dataKey="mean" name="Mean" stroke="#1f63d0" strokeWidth={2} />
+    <Area type="monotone" dataKey="range" name="From, to" stroke="none" fill="#3454d1" fillOpacity={0.2} />
+    <Line type="monotone" dataKey="mean" name="Mean" stroke="#3454d1" strokeWidth={2} />
   </ComposedChart>
 </ResponsiveContainer>

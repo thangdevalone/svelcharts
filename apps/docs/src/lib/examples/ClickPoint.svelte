@@ -17,6 +17,6 @@
     <XAxis dataKey="page" padding={{ left: 20, right: 20 }} />
     <YAxis />
     <Tooltip />
-    <Line dataKey="views" stroke="#1f63d0" strokeWidth={2} />
+    <Line dataKey="views" stroke="#3454d1" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

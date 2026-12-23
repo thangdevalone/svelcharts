@@ -13,11 +13,11 @@
 
 <ResponsiveContainer width="100%" height={260}>
   <BarChart {data} title="Coldest and warmest hour of a usual day">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="month" axisLine={false} tickLine={false} />
     <YAxis domain={[-10, 30]} unit="°" axisLine={false} tickLine={false} width={40} />
     <Tooltip cursor={false} formatter={(value) => `${(value as number[]).join('° to ')}°`} />
     <!-- One number rounds all corners. Half of the width makes the ends round. -->
-    <Bar dataKey="range" name="Temperature" fill="#1f63d0" barSize={14} radius={7} />
+    <Bar dataKey="range" name="Temperature" fill="#3454d1" barSize={14} radius={7} />
   </BarChart>
 </ResponsiveContainer>

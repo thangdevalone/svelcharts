@@ -14,10 +14,10 @@
     <XAxis dataKey="day" minTickGap={30} />
     <YAxis />
     <Tooltip />
-    <Area dataKey="visitors" stroke="#1f63d0" fill="#8fb4ee" isAnimationActive={false} />
-    <Brush dataKey="day" startIndex={60} stroke="#1f63d0" ariaLabel="Days">
+    <Area dataKey="visitors" stroke="#3454d1" fill="#a9b8f0" isAnimationActive={false} />
+    <Brush dataKey="day" startIndex={60} stroke="#3454d1" ariaLabel="Days">
       <AreaChart>
-        <Area dataKey="visitors" stroke="#8a94a8" fill="#e3e7ef" isAnimationActive={false} />
+        <Area dataKey="visitors" stroke="#8a94a8" fill="#e6e7eb" isAnimationActive={false} />
       </AreaChart>
     </Brush>
   </AreaChart>

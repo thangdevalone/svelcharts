@@ -34,7 +34,7 @@
     <ZAxis dataKey="age" name="Age" unit=" years" range={[60, 400]} />
     <Tooltip cursor={{ strokeDasharray: '3 3' }} />
     <Legend />
-    <Scatter name="Houses" data={houses} fill="#1f63d0" fillOpacity={0.7} />
-    <Scatter name="Flats" data={flats} fill="#c2570c" fillOpacity={0.7} shape="diamond" />
+    <Scatter name="Houses" data={houses} fill="#3454d1" fillOpacity={0.7} />
+    <Scatter name="Flats" data={flats} fill="#d64216" fillOpacity={0.7} shape="diamond" />
   </ScatterChart>
 </ResponsiveContainer>

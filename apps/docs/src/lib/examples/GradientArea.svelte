@@ -17,11 +17,11 @@
   <AreaChart {data} title="Active users per month">
     <defs>
       <linearGradient {id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#1f63d0" stop-opacity="0.35" />
-        <stop offset="1" stop-color="#1f63d0" stop-opacity="0" />
+        <stop offset="0" stop-color="#3454d1" stop-opacity="0.35" />
+        <stop offset="1" stop-color="#3454d1" stop-opacity="0" />
       </linearGradient>
     </defs>
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="month" axisLine={false} tickLine={false} padding={{ left: 10, right: 10 }} />
     <YAxis axisLine={false} tickLine={false} width={48} />
     <Tooltip />
@@ -29,7 +29,7 @@
       type="monotone"
       dataKey="users"
       name="Users"
-      stroke="#1f63d0"
+      stroke="#3454d1"
       strokeWidth={2}
       fill="url(#{id})"
       fillOpacity={1}

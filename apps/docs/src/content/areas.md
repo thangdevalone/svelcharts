@@ -4,7 +4,7 @@ description: Areas, stacks, shares and ranges.
 group: Guides
 ---
 
-`Area` works like `Line` and fills the space below. Use it in an `AreaChart` or a `ComposedChart`. For a filling that fades out, use a gradient: `fill={{ color: '#1f63d0', definition: linearGradient(gradients.fadeDown) }}`, or one of your own:
+`Area` works like `Line` and fills the space below. Use it in an `AreaChart` or a `ComposedChart`. For a filling that fades out, use a gradient: `fill={{ color: '#3454d1', definition: linearGradient(gradients.fadeDown) }}`, or one of your own:
 
 [example GradientArea]
 

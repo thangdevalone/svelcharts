@@ -17,19 +17,24 @@ function excerpt(name: string, start: string, end: string) {
 
 // What the playground draws. The odd values are replaced with the ones of its controls.
 const chart = (name: string, series: string, props = '') =>
-  highlight(`<ResponsiveContainer width="100%" height={300}>
+  highlight(
+    `<ResponsiveContainer width="100%" height={300}>
   <${name} {data}${props}>
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="month" tickLine={false} />
     <YAxis width={36} axisLine={false} tickLine={false} />
     <Tooltip />
     <Legend />
 ${series.replace(/^/gm, '    ')}
   </${name}>
-</ResponsiveContainer>`);
+</ResponsiveContainer>`,
+    'svelte',
+    'github-dark',
+  );
 
 const pie = () =>
-  highlight(`<ResponsiveContainer width="100%" height={300}>
+  highlight(
+    `<ResponsiveContainer width="100%" height={300}>
   <PieChart>
     <Tooltip />
     <Legend />
@@ -45,7 +50,10 @@ const pie = () =>
       cornerRadius={77}
     />
   </PieChart>
-</ResponsiveContainer>`);
+</ResponsiveContainer>`,
+    'svelte',
+    'github-dark',
+  );
 
 async function templates(): Promise<Templates> {
   const [bar, stackedBar, line, area, stackedArea] = await Promise.all([
@@ -126,11 +134,6 @@ export const load = async () => ({
   install: await installCommands(),
   templates: await templates(),
   orders: await highlight(source('Orders')),
-  use: await highlight(`<script>
-  import Orders from '$lib/Orders.svelte';
-</script>
-
-<Orders />`),
   shape: await highlight(excerpt('OwnShape', '<Bar dataKey', '</Bar>')),
   tooltip: await highlight(excerpt('OwnTooltip', '<Tooltip', '</Tooltip>')),
   theme: await highlight(`${excerpt('OwnTheme', '<Area\n', '/>')}
@@ -146,7 +149,7 @@ export const load = async () => ({
   <Tooltip content={<OrderCard />} />
   <Line
     dataKey="orders"
-    stroke="#1f63d0"
+    stroke="#3454d1"
     onClick={select}
   />
 </LineChart>`,
@@ -162,7 +165,7 @@ export const load = async () => ({
   </Tooltip>
   <Line
     dataKey="orders"
-    stroke="#1f63d0"
+    stroke="#3454d1"
     onclick={select}
   />
 </LineChart>`),

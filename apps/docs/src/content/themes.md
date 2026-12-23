@@ -59,8 +59,8 @@ const stripes = pattern(patterns.diagonal);
 export const printTheme: ChartTheme = {
   ...lightTheme,
   graphicalItems: [
-    { fill: '#1f63d0', stroke: '#1f63d0', label: { background: true } },
-    { fill: { color: '#e08a3c', definition: stripes }, stroke: '#e08a3c' },
+    { fill: '#3454d1', stroke: '#3454d1', label: { background: true } },
+    { fill: { color: '#d64216', definition: stripes }, stroke: '#d64216' },
   ],
 };
 ```

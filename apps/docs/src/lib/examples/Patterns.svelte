@@ -28,12 +28,12 @@
 
 <ResponsiveContainer width="100%" height={280}>
   <BarChart {data} title="Actual and planned revenue">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="quarter" tickLine={false} />
     <YAxis axisLine={false} tickLine={false} width={32} />
     <Tooltip cursor={false} />
     <Legend />
-    <Bar dataKey="actual" name="Actual" fill={{ color: '#1f63d0', definition: fade }} />
-    <Bar dataKey="plan" name="Plan" fill={{ color: '#e08a3c', definition: stripes }} />
+    <Bar dataKey="actual" name="Actual" fill={{ color: '#3454d1', definition: fade }} />
+    <Bar dataKey="plan" name="Plan" fill={{ color: '#d64216', definition: stripes }} />
   </BarChart>
 </ResponsiveContainer>

@@ -16,7 +16,7 @@
     <XAxis dataKey="hour" />
     <YAxis unit="%" tickCount={3} />
     <Tooltip />
-    <Line type="monotone" dataKey="load" unit="%" stroke="#1f63d0" strokeWidth={2} />
+    <Line type="monotone" dataKey="load" unit="%" stroke="#3454d1" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>
 <ResponsiveContainer width="100%" height={160}>
