@@ -126,13 +126,6 @@
   .own .chart {
     padding-block: 0.6rem 0;
   }
-  /* Until the page runs, a chart has the size drawn on the server. It shrinks on narrow screens. */
-  .chart :global(.recharts-responsive-container) {
-    container-type: inline-size;
-  }
-  .chart :global(.recharts-responsive-container :is(.recharts-wrapper, .recharts-legend-wrapper)) {
-    max-width: 100cqw;
-  }
   .chart :global(.recharts-wrapper) {
     font-size: 12px;
   }

@@ -218,13 +218,6 @@
     font-size: 0.93rem;
   }
 
-  /* Until the page runs, a chart has the size drawn on the server. It shrinks on narrow screens. */
-  .landing :global(.recharts-responsive-container) {
-    container-type: inline-size;
-  }
-  .landing :global(.recharts-responsive-container :is(.recharts-wrapper, .recharts-legend-wrapper)) {
-    max-width: 100cqw;
-  }
   /* The colours of the series are too light for text. The mark beside it tells which one it is. */
   .landing :global(:is(.recharts-legend-item-text, .recharts-tooltip-item)) {
     color: var(--text) !important;

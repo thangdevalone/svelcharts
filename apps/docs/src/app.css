@@ -103,6 +103,13 @@ code {
 .recharts-wrapper {
   font-size: 13px;
 }
+/* Until the page runs, a chart has the size drawn on the server. It shrinks on narrow screens. */
+.recharts-responsive-container {
+  container-type: inline-size;
+}
+.recharts-responsive-container :is(.recharts-wrapper, .recharts-legend-wrapper) {
+  max-width: 100cqw;
+}
 table {
   width: 100%;
   border-collapse: collapse;
