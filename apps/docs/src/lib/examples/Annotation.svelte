@@ -25,7 +25,7 @@
       label={{ value: 'Outage', position: 'insideTopLeft', fill: '#22262f' }}
     />
     <XAxis dataKey="time" tickLine={false} minTickGap={16} />
-    <YAxis unit=" ms" domain={[0, 1000]} axisLine={false} tickLine={false} />
+    <YAxis unit=" ms" width={68} domain={[0, 1000]} axisLine={false} tickLine={false} />
     <Tooltip />
     <Line dataKey="ms" name="Response" unit=" ms" stroke="#ff3e00" strokeWidth={2} dot={false} />
     <ReferenceDot

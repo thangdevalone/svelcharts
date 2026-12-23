@@ -1,5 +1,21 @@
 # svelcharts
 
+## 0.4.0
+
+### Minor Changes
+
+- 43ef82b: New charts, which Recharts does not have:
+  
+  - `Candlestick` for prices and `BoxPlot` for distributions are series like `Bar`: they work in every chart with axes. A `BoxPlot` calculates quartiles and outliers from raw numbers.
+  - `Heatmap` and `CalendarHeatmap` colour fields by their values, with `ColorLegend` to explain the colours.
+  - Maps from `svelcharts/map`: `MapChart` with `MapDots`, `MapRegions`, `MapMarkers` and `MapLines`. All countries are included, Vietnam with Hoàng Sa and Trường Sa, and `geography` takes your own GeoJSON.
+  
+  All of them are in `svelcharts/legacy` and `svelcharts/legacy/map` as well.
+
+### Patch Changes
+
+- 43ef82b: A click on a chart no longer draws a black frame around it. The frame still shows where you are when you use the keyboard. `svelcharts/legacy` now also works in an app with Svelte 5, apart from `svg` and `html`.
+
 ## 0.3.0
 
 ### Minor Changes

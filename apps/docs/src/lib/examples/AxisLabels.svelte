@@ -11,7 +11,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={280}>
-  <LineChart {data} margin={{ left: 0, right: 20, bottom: 10 }} title="Rain per year">
+  <LineChart {data} margin={{ left: 0, right: 32, bottom: 10 }} title="Rain per year">
     <XAxis dataKey="city" interval={0} height={50}>
       {#snippet tick({ x, y, payload })}
         <Text {x} {y} width={60} textAnchor="middle" verticalAnchor="start" fill="#666" value={payload.value} />

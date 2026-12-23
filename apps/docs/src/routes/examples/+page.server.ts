@@ -2,6 +2,25 @@ import { exampleSource } from '#lib/server.js';
 
 const groups = [
   {
+    id: 'maps',
+    title: 'Maps and heatmaps',
+    examples: [
+      ['DotMap', 'A dot map with routes', 'MapDots, MapLines and MapMarkers in one MapChart.'],
+      ['CountryMap', 'Countries by value', 'The data names a country by its code or its name.'],
+      ['EuropeMap', 'A part of the world', 'Give the edges in degrees, or a name such as europe.'],
+      ['WeekHeatmap', 'A heatmap', 'One field for each weekday and hour.'],
+      ['YearCalendar', 'A year of days', 'CalendarHeatmap finds the weeks by itself.'],
+    ],
+  },
+  {
+    id: 'statistics',
+    title: 'Prices and distributions',
+    examples: [
+      ['Candles', 'Candlesticks', 'A Candlestick works in any chart with axes, next to lines and bars.'],
+      ['BoxPlots', 'Box plots', 'Quartiles and outliers are calculated from raw numbers.'],
+    ],
+  },
+  {
     id: 'line-charts',
     title: 'Lines',
     examples: [

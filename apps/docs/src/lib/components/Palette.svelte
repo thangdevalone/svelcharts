@@ -13,10 +13,16 @@
     {@render start?.()}
     <div class="choices" role="group" aria-label="Colour of the charts">
       {#each palettes as { name, colours }, i (name)}
-        <button type="button" aria-pressed={selected === i} onclick={() => (selected = i)}>
+        <button
+          type="button"
+          aria-pressed={selected === i}
+          aria-label={name}
+          title={name}
+          onclick={() => (selected = i)}
+        >
           <span>
             {#each [0, 2, 3] as c (c)}<i style:background={colours[c]}></i>{/each}
-          </span>{name}
+          </span>
         </button>
       {/each}
     </div>

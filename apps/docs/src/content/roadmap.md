@@ -11,6 +11,7 @@ svelcharts is young. Until version 1.0, a release may change how something works
 | Line, bar, area, scatter and composed charts                     | Ready      |
 | Pie, radar and radial bar charts                                 | Ready      |
 | Funnel, treemap, sankey and sunburst charts                      | Ready      |
+| Candlesticks, box plots, heatmaps, calendars and maps            | Ready      |
 | Axes, grid, tooltip, legend, labels, reference lines, error bars | Ready      |
 | Brush, synchronised charts, touch, functions for your own parts  | Ready      |
 | Themes: light, dark, automatic, rounded                          | Ready      |

@@ -1,0 +1,32 @@
+name: Report a bug
+description: Something is drawn wrong, breaks, or differs from Recharts.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: A chart that shows it
+      description: As little code as possible, with its data.
+      render: svelte
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: svelcharts 0.3.0, Svelte 5.63, Chrome 159
+    validations:
+      required: true
+  - type: checkboxes
+    id: recharts
+    attributes:
+      label: Recharts
+      options:
+        - label: The same chart works in Recharts

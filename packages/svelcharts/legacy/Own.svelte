@@ -37,16 +37,28 @@
     }
   }
 
+  /** After a move to Svelte 5, the component of the app is no class any more. The rest of the chart goes on. */
+  function isOld(component: OldComponent): boolean {
+    // Hot reloading wraps a component in a class without `$set`.
+    const isClass = component.prototype?.$set !== undefined || /^class\b/.test(String(component));
+    if (BROWSER ? isClass : component.$$render) return true;
+    console.error(
+      'svelcharts/legacy: svg() and html() take components of Svelte 3 and 4. With Svelte 5, import from "svelcharts" and use a snippet.',
+    );
+    return false;
+  }
+
   const run =
     (Component: OldComponent, props: () => Props): Attachment =>
     (target) => {
+      if (!isOld(Component)) return;
       const instance = untrack(() => create(Component, target, props()));
       $effect(() => instance.$set({ ...props() }));
       return () => instance.$destroy();
     };
 
   const markup = (component: OldComponent, props: Props) =>
-    component.$$render?.({ title: '', head: '', css: new Set() }, { ...props }, {}, {}) ?? '';
+    isOld(component) ? component.$$render!({ title: '', head: '', css: new Set() }, { ...props }, {}, {}) : '';
 </script>
 
 {#snippet inSvg(component: OldComponent, props: Props)}

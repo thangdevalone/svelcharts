@@ -16,7 +16,7 @@
       {data}
       dataKey="visits"
       nameKey="source"
-      outerRadius="76%"
+      outerRadius="68%"
       stroke="#fff"
       strokeWidth={2}
       labelLine={false}

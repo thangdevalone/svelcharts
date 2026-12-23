@@ -16,7 +16,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <ScatterChart margin={{ top: 10, right: 20, bottom: 0, left: 0 }} title="Open deals by age and chance">
+  <ScatterChart margin={{ top: 10, right: 32, bottom: 0, left: 0 }} title="Open deals by age and chance">
     <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis
       type="number"

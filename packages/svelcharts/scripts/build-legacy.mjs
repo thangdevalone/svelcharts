@@ -8,7 +8,7 @@ import { build } from 'vite';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = `${root}dist/legacy`;
 await rm(out, { recursive: true, force: true });
-await mkdir(out, { recursive: true });
+await mkdir(`${out}/map`, { recursive: true });
 
 const { dependencies } = JSON.parse(await readFile(`${root}package.json`, 'utf8'));
 // esm-env depends on how the app is bundled, but this code is already made for one side.
@@ -20,7 +20,9 @@ const place = (name) =>
     .replaceAll('\\', '/')
     .replace(/^.*node_modules\//, 'modules/')
     .replace(/^.*packages\/svelcharts\/(legacy|src\/lib)\//, '')
-    .replace(/\0/g, '');
+    .replace(/\0/g, '')
+    // Svelte 5 would compile a file called `*.svelte.js` once more.
+    .replace(/\.svelte/g, '-svelte');
 
 const engine = (side) =>
   build({
@@ -52,17 +54,21 @@ const engine = (side) =>
   });
 await Promise.all([engine('browser'), engine('server')]);
 
-const index = await readFile(`${root}src/lib/index.ts`, 'utf8');
-const components = [...index.matchAll(/default as (\w+)[^}]*\} from '[^']+\.svelte'/g)].map(([, name]) => name);
+const readComponents = async (file) =>
+  [...(await readFile(`${root}src/lib/${file}`, 'utf8')).matchAll(/default as (\w+)[^}]*\} from '[^']+\.svelte'/g)].map(
+    ([, name]) => name,
+  );
+const components = await readComponents('index.ts');
+const mapComponents = await readComponents('map/index.ts');
 
 await copyFile(`${root}legacy/Part.svelte`, `${out}/Part.svelte`);
 await Promise.all(
-  components.map((name) =>
+  [...components, ...mapComponents].map((name) =>
     writeFile(
-      `${out}/${name}.svelte`,
+      `${out}/${mapComponents.includes(name) ? 'map/' : ''}${name}.svelte`,
       `<script>
   import { ${name} } from 'svelcharts/legacy/engine';
-  import Part from './Part.svelte';
+  import Part from '${mapComponents.includes(name) ? '..' : '.'}/Part.svelte';
 </script>
 
 <Part of={${name}} props={$$props}><slot /></Part>
@@ -74,10 +80,12 @@ await Promise.all(
 const others = [
   'autoPalette',
   'autoTheme',
+  'createColorScale',
   'darkPalette',
   'darkTheme',
   'DefaultZIndexes',
   'emptyTheme',
+  'getBoxStats',
   'getNiceTickValues',
   'gradients',
   'html',
@@ -101,7 +109,15 @@ await writeFile(
 export { ${others.join(', ')} } from 'svelcharts/legacy/engine';
 `,
 );
+await writeFile(
+  `${out}/map/index.js`,
+  `${mapComponents.map((name) => `export { default as ${name} } from './${name}.svelte';`).join('\n')}
+export { areas, getWorld } from 'svelcharts/legacy/engine';
+`,
+);
 const fromLibrary = others.filter((name) => name !== 'html' && name !== 'svg');
+const declare = (name) =>
+  `export class ${name} extends SvelteComponentTyped<Values<Omit<charts.${name}Props, 'children' | 'svgRef'>>, {}, { default: {} }> {}`;
 await writeFile(
   `${out}/index.d.ts`,
   `import type { SvelteComponentTyped } from 'svelte';
@@ -119,12 +135,19 @@ export function svg(component: new (...args: any[]) => any): OwnPart;
 export function html(component: new (...args: any[]) => any): OwnPart;
 
 export { ${fromLibrary.join(', ')} } from '../index.js';
-${components
-  .map(
-    (name) =>
-      `export class ${name} extends SvelteComponentTyped<Values<Omit<charts.${name}Props, 'children' | 'svgRef'>>, {}, { default: {} }> {}`,
-  )
-  .join('\n')}
+${components.map(declare).join('\n')}
 `,
 );
-console.log(`Charts for Svelte 3 and 4: ${components.length} components.`);
+await writeFile(
+  `${out}/map/index.d.ts`,
+  `import type { SvelteComponentTyped } from 'svelte';
+import type { OwnPart } from '../index.js';
+import type * as charts from '../../map/index.js';
+
+type Values<Props> = { [Name in keyof Props]: Props[Name] | OwnPart };
+
+export { areas, getWorld } from '../../map/index.js';
+${mapComponents.map(declare).join('\n')}
+`,
+);
+console.log(`Charts for Svelte 3 and 4: ${components.length + mapComponents.length} components.`);

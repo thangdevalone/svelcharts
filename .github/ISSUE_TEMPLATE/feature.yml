@@ -1,0 +1,16 @@
+name: Ask for a feature
+description: A chart, an option, or something that is missing in the docs.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to show or do?
+      description: The goal first, then your idea for it. A picture of such a chart helps.
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: How could the code look?
+      render: svelte

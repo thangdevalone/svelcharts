@@ -30,10 +30,19 @@ export {
   type TreemapNodeHandler,
   type TreemapProps,
 } from './chart/Treemap.svelte';
+export { default as Heatmap, type HeatmapProps } from './chart/Heatmap.svelte';
+export { default as CalendarHeatmap, type CalendarHeatmapProps } from './chart/CalendarHeatmap.svelte';
+export type { HeatmapCellShape, HeatmapHandler } from './chart/HeatmapCells.svelte';
+export type { HeatmapCell } from './chart/heatmapLayout.js';
+export { default as ColorLegend, type ColorLegendProps } from './color/ColorLegend.svelte';
+export { createColorScale, type ColorScale, type ColorScaleOptions } from './color/colorScale.js';
 export type { CartesianChartProps, PolarChartProps } from './chart/chartProps.js';
 
 export { default as Area, type AreaPointItem, type AreaProps, type AreaShapeProps } from './cartesian/Area.svelte';
 export { default as AreaRevealShape, type AreaRevealShapeProps } from './cartesian/AreaRevealShape.svelte';
+export { default as BoxPlot, type BoxPlotProps, type BoxShapeProps, type BoxStats } from './cartesian/BoxPlot.svelte';
+export { getBoxStats } from './cartesian/boxStats.js';
+export { default as Candlestick, type CandlestickProps, type CandleShapeProps } from './cartesian/Candlestick.svelte';
 export {
   default as Bar,
   type BarProps,
