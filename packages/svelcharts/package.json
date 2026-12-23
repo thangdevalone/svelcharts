@@ -1,6 +1,6 @@
 {
   "name": "svelcharts",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Composable SVG charts for Svelte 3, 4 and 5 with a Recharts-compatible API.",
   "keywords": [
     "svelte",
