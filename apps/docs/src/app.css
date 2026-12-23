@@ -8,7 +8,7 @@
   --line: #e6e7eb;
   --soft: #f7f8fa;
   --tint: #eceef3;
-  --accent: #3454d1;
+  --accent: #c93400;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
   background: #fff;
@@ -88,12 +88,12 @@ code {
 }
 .button.primary {
   color: #fff;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .button.primary:hover {
-  background: #2742b0;
-  border-color: #2742b0;
+  background: #33363f;
+  border-color: #33363f;
 }
 :focus-visible {
   outline: 2px solid var(--accent);
