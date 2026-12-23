@@ -8,7 +8,7 @@ the server and works with mouse, touch and keyboard.
 [Documentation](https://svelcharts.vercel.app/docs/) · [Charts to copy](https://svelcharts.vercel.app/charts/) · [API](https://svelcharts.vercel.app/docs/api/) ·
 [Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
 
-![Daily visitors as bars, areas with a gradient, grouped bars and a donut, drawn by svelcharts](docs/images/charts.png)
+![Bars with a forecast, a flow of money, a donut, lines, a treemap and a radar, drawn by svelcharts](docs/images/charts.png)
 
 ## Install
 

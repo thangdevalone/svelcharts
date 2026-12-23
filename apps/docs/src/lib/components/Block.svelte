@@ -6,7 +6,7 @@
   import InView from '#lib/landing/InView.svelte';
   import Code from './Code.svelte';
 
-  let { block, category }: { block: BlockInfo; category: string } = $props();
+  let { block }: { block: BlockInfo } = $props();
 
   const Chart = $derived(componentOf(block.name));
 
@@ -32,22 +32,18 @@
   }
 </script>
 
-<article id={block.name} class={{ wide: block.isWide }}>
+<article id={block.name} class={{ wide: block.isWide, own: block.hasOwnHeader }}>
   <!-- The code is fetched before the click, because a browser may forbid copying after a wait. -->
   <div class="bar" onpointerenter={load} role="group" aria-label="Code of {block.title}">
-    <span>{category}</span>
+    <h3>{block.title}</h3>
     <button type="button" onclick={copy} onfocus={load}>{isCopied ? 'Copied' : 'Copy'}</button>
-    <button type="button" class="view" onclick={open}>View code</button>
+    <button type="button" onclick={open}>View code</button>
   </div>
-  <div class={['card', { own: block.hasOwnHeader }]}>
-    {#if !block.hasOwnHeader}
-      <h3>{block.title}</h3>
-      <p>{block.description}</p>
-    {/if}
-    <div class="chart"><InView><Chart /></InView></div>
-    {#if block.trend}<strong>{block.trend}</strong>{/if}
-    {#if block.note}<p>{block.note}</p>{/if}
-  </div>
+  {#if block.trend && !block.hasOwnHeader}<p class="finding">{block.trend}</p>{/if}
+  <div class="chart"><InView><Chart /></InView></div>
+  {#if !block.hasOwnHeader}
+    <p class="about">{block.description}{block.note ? `. ${block.note}` : ''}</p>
+  {/if}
 </article>
 
 <dialog bind:this={dialog} aria-label="Code of {block.title}" onclose={() => (isOpen = false)} closedby="any">
@@ -68,6 +64,9 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    padding: 1.1rem 1.5rem 1.4rem;
+    border-radius: 18px;
+    background: #fff;
     scroll-margin-top: 5rem;
   }
   .wide {
@@ -76,72 +75,56 @@
   .bar {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0 0.25rem 0.5rem 0.25rem;
+    gap: 0.15rem;
+    margin-right: -0.55rem;
+  }
+  .bar h3 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
     color: var(--muted);
     font-size: 0.85rem;
-  }
-  .bar span {
-    flex: 1;
+    font-weight: 500;
+    letter-spacing: 0;
   }
   button {
     padding: 0.2rem 0.55rem;
-    border: 1px solid transparent;
+    border: 0;
     border-radius: 6px;
     color: var(--muted);
     background: none;
     font: inherit;
     font-size: 0.8rem;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
   }
   button:hover {
     color: var(--ink);
-    background: var(--soft);
+    background: var(--tint);
   }
-  .view,
-  dialog header button {
-    border-color: var(--line);
+  .finding {
+    margin: 0.55rem 0 0;
     color: var(--ink);
-  }
-  .card {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-  }
-  .own {
-    padding: 0;
-    overflow: clip;
-  }
-  .card > h3 {
-    margin: 0;
-    font-size: 1rem;
+    font-size: 1.2rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  .card > p {
-    margin: 0.2rem 0 0;
+  .about {
+    margin: 0;
     color: var(--muted);
-    font-size: 0.875rem;
-  }
-  .card > strong {
-    color: var(--ink);
-    font-size: 0.875rem;
-    font-weight: 550;
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
   .chart {
     min-width: 0;
-    margin-bottom: auto;
+    margin-block: auto;
+    padding-block: 1.4rem 1.1rem;
   }
   .own .chart {
-    margin-block: 0;
-  }
-  .card:not(.own) .chart {
-    padding-block: 1.5rem 1.25rem;
+    padding-block: 0.6rem 0;
   }
   /* Until the page runs, a chart has the size drawn on the server. It shrinks on narrow screens. */
   .chart :global(.recharts-responsive-container) {

@@ -24,7 +24,7 @@
     margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
     title="Where visitors come from, in percent"
   >
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis
       dataKey="month"
       tickLine={false}

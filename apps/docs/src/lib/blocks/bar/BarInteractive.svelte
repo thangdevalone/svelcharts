@@ -1,126 +1,222 @@
 <script lang="ts">
-  import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from 'svelcharts';
+  import {
+    Bar,
+    CartesianGrid,
+    ComposedChart,
+    Line,
+    LineChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+  } from 'svelcharts';
 
-  // Three months of visitors, made up from two waves and some noise.
-  const data = Array.from({ length: 91 }, (_, i) => {
-    const day = new Date(Date.UTC(2026, 3, 1 + i));
-    const noise = (seed: number) => Math.abs(Math.sin((i + 1) * seed) * 43758.5453) % 1;
-    return {
-      date: day.toISOString().slice(0, 10),
-      desktop: Math.round(90 + 60 * Math.sin(i / 7) + 260 * noise(12.9898)),
-      mobile: Math.round(110 + 50 * Math.cos(i / 9) + 240 * noise(78.233)),
-    };
-  });
-  const series = [
-    { key: 'desktop', name: 'Desktop' },
-    { key: 'mobile', name: 'Mobile' },
-  ] as const;
-  const total = (key: 'desktop' | 'mobile') => data.reduce((sum, entry) => sum + entry[key], 0).toLocaleString('en');
-  const day = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const formatDay = (date: unknown) => day.format(new Date(String(date)));
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const firstForecast = months.indexOf('Oct');
+  const metrics = [
+    {
+      name: 'Revenue',
+      format: (value: number) => `€${value}k`,
+      now: [62, 58, 71, 76, 84, 81, 92, 88, 97, 104, 118, 126],
+      before: [55, 57, 60, 68, 70, 74, 73, 79, 82, 88, 99, 108],
+    },
+    {
+      name: 'Orders',
+      format: (value: number) => value.toLocaleString('en'),
+      now: [1310, 1240, 1480, 1620, 1590, 1710, 1840, 1760, 1930, 2050, 2380, 2490],
+      before: [1280, 1300, 1390, 1410, 1520, 1500, 1610, 1680, 1650, 1790, 2110, 2240],
+    },
+    {
+      name: 'Returns',
+      format: (value: number) => value.toLocaleString('en'),
+      now: [96, 88, 92, 81, 85, 74, 70, 72, 61, 60, 68, 71],
+      before: [92, 95, 90, 94, 99, 91, 88, 93, 90, 87, 104, 110],
+    },
+  ];
+  const id = $props.id();
 
-  let active = $state.raw<(typeof series)[number]>(series[0]);
+  let active = $state.raw(metrics[0]!);
+  const data = $derived(
+    months.map((month, i) => ({
+      month,
+      now: active.now[i]!,
+      before: active.before[i]!,
+      // The months to come are striped.
+      fill: i < firstForecast ? 'var(--chart-1)' : `url(#${id}-stripes)`,
+    })),
+  );
+
+  const sum = (values: number[]) => values.slice(0, firstForecast).reduce((all, value) => all + value, 0);
+  function change({ now, before }: (typeof metrics)[number]) {
+    const percent = Math.round((sum(now) / sum(before) - 1) * 100);
+    return `${percent > 0 ? '+' : '−'}${Math.abs(percent)}%`;
+  }
 </script>
 
-<header>
-  <div>
-    <h3>Visitors</h3>
-    <p>Every day of the last 3 months</p>
+<div class="overview">
+  <div class="metrics" role="group" aria-label="Number to show">
+    {#each metrics as metric (metric.name)}
+      <button type="button" aria-pressed={active === metric} onclick={() => (active = metric)}>
+        <span>{metric.name}</span>
+        <strong>{metric.format(sum(metric.now))}</strong>
+        <small>{change(metric)} <em>on last year</em></small>
+        <div class="spark" aria-hidden="true">
+          <LineChart
+            width={84}
+            height={36}
+            data={metric.now.slice(0, firstForecast).map((value) => ({ value }))}
+            margin={{ top: 3, right: 3, bottom: 3, left: 3 }}
+            accessibilityLayer={false}
+          >
+            <YAxis hide domain={['dataMin', 'dataMax']} />
+            <Line
+              dataKey="value"
+              type="monotone"
+              stroke={active === metric ? 'var(--chart-1)' : '#a5a9b5'}
+              strokeWidth={2}
+              dot={false}
+              isAnimationActive={false}
+            />
+          </LineChart>
+        </div>
+      </button>
+    {/each}
   </div>
-  {#each series as item (item.key)}
-    <button type="button" aria-pressed={active === item} onclick={() => (active = item)}>
-      <span>{item.name}</span>
-      <strong>{total(item.key)}</strong>
-    </button>
-  {/each}
-</header>
 
-<div class="chart">
-  <ResponsiveContainer width="100%" height={260} initialDimension={{ width: 1100, height: 260 }}>
-    <BarChart {data} margin={{ top: 5, right: 12, bottom: 0, left: 12 }} title="Visitors per day">
-      <CartesianGrid vertical={false} stroke="#ededf0" />
-      <XAxis
-        dataKey="date"
-        tickLine={false}
-        axisLine={false}
-        tickMargin={10}
-        minTickGap={32}
-        tickFormatter={formatDay}
-      />
-      <Tooltip variant="card" labelFormatter={formatDay} />
-      <Bar dataKey={active.key} name={active.name} fill="var(--chart-1)" radius={[2, 2, 0, 0]} />
-    </BarChart>
-  </ResponsiveContainer>
+  <div class="main">
+    <ul>
+      <li><i></i>This year</li>
+      <li><i class="striped"></i>Forecast</li>
+      <li><i class="line"></i>Last year</li>
+    </ul>
+    <ResponsiveContainer width="100%" height={290} initialDimension={{ width: 820, height: 290 }}>
+      <ComposedChart {data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} title="{active.name} per month">
+        <defs>
+          <pattern id="{id}-stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="7" height="7" fill="var(--chart-1)" fill-opacity="0.16" />
+            <rect width="2.5" height="7" fill="var(--chart-1)" />
+          </pattern>
+        </defs>
+        <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
+        <YAxis tickLine={false} axisLine={false} width={48} tickCount={4} tickFormatter={active.format} />
+        <Tooltip variant="card" formatter={(value) => active.format(Number(value))} />
+        <Bar dataKey="now" name="This year" fill="var(--chart-1)" radius={[8, 8, 2, 2]} maxBarSize={44} />
+        <Line dataKey="before" name="Last year" type="monotone" stroke="var(--chart-3)" strokeWidth={2} dot={false} />
+      </ComposedChart>
+    </ResponsiveContainer>
+  </div>
 </div>
 
 <style>
-  header {
-    display: flex;
-    border-bottom: 1px solid #e4e4e8;
+  .overview {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 1.75rem;
   }
-  header div {
-    flex: 1;
-    align-self: center;
-    padding: 1.1rem 1.5rem;
-  }
-  h3 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-  }
-  p {
-    margin: 0.15rem 0 0;
-    color: #71717a;
-    font-size: 0.875rem;
+  .metrics {
+    display: grid;
+    align-content: stretch;
+    gap: 0.4rem;
   }
   button {
     display: grid;
+    grid-template-columns: 1fr auto;
     align-content: center;
-    gap: 0.2rem;
-    min-width: 10rem;
-    padding: 1.1rem 1.75rem;
+    padding: 0.8rem 1rem;
     border: 0;
-    border-left: 1px solid #e4e4e8;
-    color: #14161f;
+    border-radius: 12px;
+    color: #676c7a;
     background: none;
     font: inherit;
+    font-size: 0.85rem;
+    line-height: 1.4;
     text-align: left;
     cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover {
+    background: #f7f8fa;
   }
   button[aria-pressed='true'] {
-    background: #f6f6f7;
+    background: #f0f1f4;
   }
-  span {
-    color: #71717a;
-    font-size: 0.75rem;
+  span,
+  strong,
+  small {
+    grid-column: 1;
   }
   strong {
-    font-size: 1.75rem;
+    color: #14161f;
+    font-size: 1.6rem;
     font-weight: 650;
-    line-height: 1;
-    letter-spacing: -0.02em;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
   }
-  .chart {
-    padding: 1.5rem 0.75rem 1rem;
+  small {
+    color: #434857;
+    font-size: 0.8rem;
   }
-  @media (max-width: 640px) {
-    header {
-      flex-wrap: wrap;
+  em {
+    color: #676c7a;
+    font-style: normal;
+  }
+  .spark {
+    grid-area: 1 / 2 / span 3;
+    align-self: center;
+    pointer-events: none;
+  }
+  .main {
+    min-width: 0;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 1.1rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--chart-1);
+  }
+  .striped {
+    background: repeating-linear-gradient(135deg, var(--chart-1) 0 2px, transparent 2px 4px);
+  }
+  .line {
+    width: 14px;
+    height: 2px;
+    background: var(--chart-3);
+  }
+  @media (max-width: 760px) {
+    .overview {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
     }
-    header div {
-      flex-basis: 100%;
-      border-bottom: 1px solid #e4e4e8;
+    .metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-inline: -0.5rem;
     }
     button {
-      flex: 1;
-      min-width: 0;
-      padding: 0.9rem 1.25rem;
-    }
-    button:first-of-type {
-      border-left: 0;
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.6rem 0.7rem;
     }
     strong {
-      font-size: 1.35rem;
+      font-size: 1.15rem;
+    }
+    .spark,
+    em {
+      display: none;
     }
   }
 </style>

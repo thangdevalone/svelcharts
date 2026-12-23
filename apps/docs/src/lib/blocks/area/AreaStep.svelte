@@ -14,7 +14,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <AreaChart {data} margin={{ top: 5, right: 20, bottom: 0, left: 20 }} title="Servers in use during a day">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis dataKey="time" tickLine={false} axisLine={false} tickMargin={10} />
     <Tooltip variant="card" />
     <Area

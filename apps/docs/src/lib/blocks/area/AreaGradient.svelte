@@ -28,7 +28,7 @@
         <stop offset="95%" stop-color="var(--chart-1)" stop-opacity="0.03" />
       </linearGradient>
     </defs>
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis
       dataKey="month"
       tickLine={false}

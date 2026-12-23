@@ -12,7 +12,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <LineChart {data} margin={{ top: 32, right: 28, bottom: 10, left: 28 }} title="Guests per meal">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis dataKey="meal" hide />
     <Tooltip variant="card" />
     <Line

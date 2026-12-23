@@ -18,7 +18,7 @@
   <h2><a href="/charts/{id}/">{title}</a> <a class="more" href="/charts/{id}/">See all {blocks.length}</a></h2>
   <div class="blocks">
     {#each blocks.filter(({ isWide }) => !isWide).slice(0, 3) as block (block.name)}
-      <Block {block} category={title} />
+      <Block {block} />
     {/each}
   </div>
 {/each}

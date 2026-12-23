@@ -14,21 +14,19 @@
 
   let isOld = $state(false);
 
-  const all = categories.flatMap(({ title, blocks }) => blocks.map((block) => ({ block, category: title })));
+  const all = categories.flatMap(({ blocks }) => blocks);
   const count = all.length;
   const names = [
     'BarInteractive',
-    'AreaGradient',
-    'BarMultiple',
+    'SankeyMoney',
     'PieDonutText',
     'LineMultiple',
-    'BarMixed',
+    'TreemapStorage',
     'RadarDots',
-    'AreaStacked',
-    'RadialStacked',
     'BarStacked',
+    'AreaInteractive',
   ];
-  const featured = names.flatMap((name) => all.find(({ block }) => block.name === name) ?? []);
+  const featured = names.flatMap((name) => all.find((block) => block.name === name) ?? []);
 </script>
 
 <svelte:head>
@@ -42,20 +40,24 @@
 <div class="landing">
   <section class="container hero">
     <h1>Charts for Svelte</h1>
-    <p>They look good from the start, and you can change every part. The API is the one of Recharts.</p>
-    <p class="actions">
-      <a class="button primary" href="/docs/">Get started</a>
-      <a class="button" href="/charts/">Browse charts</a>
-    </p>
+    <div>
+      <p>They look good from the start, and you can change every part. The API is the one of Recharts.</p>
+      <p class="actions">
+        <a class="button primary" href="/docs/">Get started</a>
+        <a class="button" href="/charts/">Browse charts</a>
+      </p>
+    </div>
   </section>
 
-  <section class="container examples" aria-label="Examples">
-    <Palette>
-      <div class="blocks">
-        {#each featured as { block, category } (block.name)}<Block {block} {category} />{/each}
-      </div>
-    </Palette>
-    <p class="all"><a class="button" href="/charts/">See all {count} charts</a></p>
+  <section class="examples" aria-label="Examples">
+    <div class="container">
+      <Palette>
+        <div class="board">
+          {#each featured as block (block.name)}<Block {block} />{/each}
+        </div>
+      </Palette>
+      <p class="all"><a class="button" href="/charts/">See all {count} charts</a></p>
+    </div>
   </section>
 
   <section class="container">
@@ -111,24 +113,27 @@
     padding-top: 6.5rem;
   }
   .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: 1.25rem 3rem;
     padding-top: 4.5rem;
   }
   h1 {
     margin: 0;
-    font-size: clamp(2.6rem, 6vw, 4rem);
-    line-height: 1.05;
-    letter-spacing: -0.045em;
+    font-size: clamp(2.9rem, 7vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
   }
   .hero p {
-    max-width: 38rem;
-    margin: 1rem 0 0;
-    font-size: 1.2rem;
+    margin: 0;
+    font-size: 1.15rem;
   }
   .hero .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin-top: 1.5rem;
+    margin-top: 1.1rem;
     font-size: 1rem;
   }
   .all {
@@ -136,7 +141,23 @@
     text-align: center;
   }
   .examples {
-    padding-top: 2.5rem;
+    margin-top: 3rem;
+    padding-block: 1.5rem 3rem;
+    background: var(--board);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .board > :global(*) {
+    grid-column: span 2;
+  }
+  .board > :global(#BarInteractive) {
+    grid-column: 1 / -1;
+  }
+  .board > :global(:is(#SankeyMoney, #AreaInteractive)) {
+    grid-column: span 4;
   }
   h2 {
     margin: 0 0 0.6rem;
@@ -212,14 +233,27 @@
       padding-top: 4.5rem;
     }
     .hero {
+      grid-template-columns: minmax(0, 1fr);
       padding-top: 2.5rem;
     }
     .examples {
-      padding-top: 2rem;
+      margin-top: 2rem;
+      padding-block: 1.25rem 2rem;
+    }
+    .board > :global(*) {
+      grid-column: span 3;
+    }
+    .board > :global(:is(#SankeyMoney, #AreaInteractive)) {
+      grid-column: 1 / -1;
     }
     .pair,
     .sides {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 680px) {
+    .board > :global(*) {
+      grid-column: 1 / -1;
     }
   }
 </style>

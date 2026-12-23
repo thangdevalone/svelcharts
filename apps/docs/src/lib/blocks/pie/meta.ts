@@ -61,7 +61,7 @@ export default {
       name: 'PieInteractive',
       title: 'Interactive',
       description: 'Bookings, January to May 2026',
-      hasOwnHeader: true,
+      trend: 'February had the most bookings',
     },
   ],
 } satisfies Category;

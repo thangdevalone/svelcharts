@@ -8,6 +8,7 @@
   --line: #e6e7eb;
   --soft: #f7f8fa;
   --tint: #eceef3;
+  --board: #f0f1f4;
   --accent: #c93400;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
@@ -121,7 +122,10 @@ th {
 .blocks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.25rem 1.5rem;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 28px;
+  background: var(--board);
 }
 @media (max-width: 1000px) {
   .blocks {
@@ -130,6 +134,7 @@ th {
 }
 @media (max-width: 680px) {
   .blocks {
+    padding: 0.6rem;
     grid-template-columns: minmax(0, 1fr);
   }
 }

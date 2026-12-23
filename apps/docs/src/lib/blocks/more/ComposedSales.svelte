@@ -13,7 +13,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <ComposedChart {data} margin={{ top: 5, right: 5, bottom: 0, left: 5 }} title="Sales and target per month">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis
       dataKey="month"
       tickLine={false}

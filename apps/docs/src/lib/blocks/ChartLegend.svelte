@@ -1,4 +1,4 @@
-<!-- The content of a Legend: a small square and a name for every series. -->
+<!-- The content of a Legend: a dot and a name for every series. -->
 <script lang="ts">
   import type { LegendPayload } from 'svelcharts';
 
@@ -31,6 +31,6 @@
   i {
     width: 8px;
     height: 8px;
-    border-radius: 2px;
+    border-radius: 50%;
   }
 </style>
