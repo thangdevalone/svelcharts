@@ -1,5 +1,18 @@
 # svelcharts
 
+## 0.2.0
+
+### Minor Changes
+
+- 7de23f7: The `fill` of a series, a data entry or a theme can be a gradient or a pattern: `fill={{ color: 'teal', definition: pattern(patterns.diagonal) }}`. New exports: `pattern`, `patterns`, `linearGradient`, `gradients`.
+  
+  `Label`, `LabelList` and `Text` take a `background`, a box behind the text. Themes can set it for all labels.
+- 6170cb7: A fifth less code in the browser: a line chart is 46 KB with gzip, one with axes, tooltip and legend 60 KB. The scales `linear`, `band`, `point`, `log`, `pow`, `sqrt` and `symlog` are now part of svelcharts, with the same results as those of d3-scale. **If you import from `d3-scale`, for example `scaleTime`, install it yourself:** it no longer comes along.
+
+### Patch Changes
+
+- e71133c: A finger that moves sideways over a chart with a tooltip no longer makes Chrome on Android go back to the previous page. Charts in a box that scrolls sideways can still be scrolled. The handles of a `Brush` can be caught with a finger that lands next to them.
+
 ## 0.1.0
 
 ### Minor Changes
