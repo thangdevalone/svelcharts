@@ -1,8 +1,9 @@
 <script lang="ts">
   import {
     Bar,
+    BarChart,
     CartesianGrid,
-    ComposedChart,
+    Cell,
     Line,
     LineChart,
     ResponsiveContainer,
@@ -42,7 +43,7 @@
       now: active.now[i]!,
       before: active.before[i]!,
       // The months to come are striped.
-      fill: i < firstForecast ? 'var(--chart-1)' : `url(#${id}-stripes)`,
+      look: i < firstForecast ? 'var(--chart-1)' : `url(#${id}-stripes)`,
     })),
   );
 
@@ -87,12 +88,19 @@
     <ul>
       <li><i></i>This year</li>
       <li><i class="striped"></i>Forecast</li>
-      <li><i class="line"></i>Last year</li>
+      <li><i class="before"></i>Last year</li>
     </ul>
     <ResponsiveContainer width="100%" height={290} initialDimension={{ width: 820, height: 290 }}>
-      <ComposedChart {data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} title="{active.name} per month">
+      <BarChart
+        {data}
+        barGap="-34%"
+        barCategoryGap="12%"
+        margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+        title="{active.name} per month"
+      >
         <defs>
           <pattern id="{id}-stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="7" height="7" fill="#fff" />
             <rect width="7" height="7" fill="var(--chart-1)" fill-opacity="0.16" />
             <rect width="2.5" height="7" fill="var(--chart-1)" />
           </pattern>
@@ -101,9 +109,11 @@
         <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
         <YAxis tickLine={false} axisLine={false} width={48} tickCount={4} tickFormatter={active.format} />
         <Tooltip variant="card" formatter={(value) => active.format(Number(value))} />
-        <Bar dataKey="now" name="This year" fill="var(--chart-1)" radius={[8, 8, 2, 2]} maxBarSize={44} />
-        <Line dataKey="before" name="Last year" type="monotone" stroke="var(--chart-3)" strokeWidth={2} dot={false} />
-      </ComposedChart>
+        <Bar dataKey="before" name="Last year" fill="var(--chart-2)" fillOpacity={0.5} radius={[8, 8, 2, 2]} />
+        <Bar dataKey="now" name="This year" fill="var(--chart-1)" stroke="#fff" strokeWidth={2} radius={[8, 8, 2, 2]}>
+          {#each data as { month, look } (month)}<Cell fill={look} />{/each}
+        </Bar>
+      </BarChart>
     </ResponsiveContainer>
   </div>
 </div>
@@ -193,10 +203,9 @@
   .striped {
     background: repeating-linear-gradient(135deg, var(--chart-1) 0 2px, transparent 2px 4px);
   }
-  .line {
-    width: 14px;
-    height: 2px;
-    background: var(--chart-3);
+  .before {
+    background: var(--chart-2);
+    opacity: 0.5;
   }
   @media (max-width: 760px) {
     .overview {

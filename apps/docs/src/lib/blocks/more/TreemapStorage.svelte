@@ -2,23 +2,41 @@
   import { ResponsiveContainer, Tooltip, Treemap } from 'svelcharts';
 
   const data = [
-    { name: 'Videos', size: 310, fill: 'var(--chart-3)', text: '#fff' },
-    { name: 'Photos', size: 240, fill: 'var(--chart-2)', text: '#14161f' },
-    { name: 'Projects', size: 180, fill: 'var(--chart-2)', text: '#14161f' },
-    { name: 'Apps', size: 130, fill: 'var(--chart-5)', text: '#14161f' },
-    { name: 'Music', size: 95, fill: 'var(--chart-5)', text: '#14161f' },
-    { name: 'Mail', size: 60, fill: 'var(--chart-5)', text: '#14161f' },
+    { name: 'Videos', size: 310 },
+    { name: 'Photos', size: 240 },
+    { name: 'Projects', size: 180 },
+    { name: 'Apps', size: 130 },
+    { name: 'Music', size: 95 },
+    { name: 'Mail', size: 60 },
   ];
+  const largest = data[0]!.size;
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <Treemap {data} dataKey="size" title="Used storage in gigabytes">
-    {#snippet content({ x, y, width, height, depth, name, value, fill, text })}
+    <!-- One colour: the more storage, the stronger it is. -->
+    {#snippet content({ x, y, width, height, depth, name, value })}
       {#if depth > 0}
-        <rect {x} {y} {width} {height} rx="8" fill={String(fill)} stroke="#fff" stroke-width="4" />
-        <text x={x + 12} y={y + 22} fill={String(text)} font-weight="600">
-          {name}
-          <tspan x={x + 12} dy="16" font-weight="400">{value} GB</tspan>
+        {@const isLargest = value === largest}
+        <rect
+          x={x + 1.5}
+          y={y + 1.5}
+          width={Math.max(width - 3, 0)}
+          height={Math.max(height - 3, 0)}
+          rx="10"
+          fill="var(--chart-1)"
+          fill-opacity={isLargest ? 1 : 0.1 + (0.5 * value) / largest}
+        />
+        <text x={x + 14} y={y + 24} fill={isLargest ? '#fff' : '#14161f'} font-weight="500">{name}</text>
+        <text
+          x={x + 14}
+          y={y + height - 14}
+          fill={isLargest ? '#fff' : '#14161f'}
+          font-size={value > 200 ? 22 : 15}
+          font-weight="650"
+          letter-spacing="-0.02em"
+        >
+          {value}{#if value > 200}<tspan font-size="12" font-weight="500" dx="3">GB</tspan>{/if}
         </text>
       {/if}
     {/snippet}
