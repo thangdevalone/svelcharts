@@ -68,7 +68,7 @@ code {
   padding: 0.1em 0.35em;
 }
 .container {
-  width: min(1120px, 100% - 2.5rem);
+  width: min(1200px, 100% - 2.5rem);
   margin-inline: auto;
 }
 .button {

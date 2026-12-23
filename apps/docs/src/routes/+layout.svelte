@@ -27,7 +27,7 @@
 </svelte:head>
 
 <a class="skip" href="#content">Skip to content</a>
-<header class={{ home: path === '/' }}>
+<header>
   <div class="container">
     <a class="logo" href="/">
       <Logo />
@@ -48,7 +48,7 @@
 <footer>
   <div class="container">
     <div class="about">
-      <a class="logo" href="/"><Logo size={24} />svelcharts</a>
+      <a class="logo" href="/"><Logo size={22} />svelcharts</a>
       <p>
         MIT licence. Contains code ported from <a href="https://github.com/recharts/recharts">Recharts</a>, also MIT.
         Not affiliated with or endorsed by the Recharts project.
@@ -85,19 +85,6 @@
     z-index: 10;
     background: #fff;
     border-bottom: 1px solid var(--line);
-  }
-  .home {
-    border-color: #ffffff1f;
-    background: #0f1117;
-  }
-  .home :is(.logo, nav a) {
-    color: #fff;
-  }
-  .home .container {
-    width: min(1240px, 100% - 2.5rem);
-  }
-  .home nav a:hover {
-    color: #ff9b78;
   }
   header .container {
     display: flex;

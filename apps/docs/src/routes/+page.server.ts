@@ -121,31 +121,4 @@ export const load = async () => ({
   templates: await templates(),
   orders: await highlight(first),
   ordersOld: await highlight(first.replace("'svelcharts'", "'svelcharts/legacy'").replace(' lang="ts"', '')),
-  recharts: await highlight(
-    `<LineChart width={480} height={260} data={data}>
-  <XAxis dataKey="day" />
-  <YAxis />
-  <Tooltip content={<OrderCard />} />
-  <Line
-    dataKey="orders"
-    stroke="#ff3e00"
-    onClick={select}
-  />
-</LineChart>`,
-    'tsx',
-  ),
-  svelcharts: await highlight(`<LineChart width={480} height={260} {data}>
-  <XAxis dataKey="day" />
-  <YAxis />
-  <Tooltip>
-    {#snippet content(props)}
-      <OrderCard {...props} />
-    {/snippet}
-  </Tooltip>
-  <Line
-    dataKey="orders"
-    stroke="#ff3e00"
-    onclick={select}
-  />
-</LineChart>`),
 });

@@ -156,19 +156,8 @@ async function tryPlayground() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`${origin}/`, { waitUntil: 'load' });
   await page.waitForTimeout(300);
-  const lines = page.locator('.builder .code button');
-  await page.waitForFunction(() => document.querySelectorAll('.builder .code [aria-pressed=true]').length === 8);
-  await page.waitForTimeout(900);
-  const bars = page.locator('.builder .recharts-bar-rectangle');
-  if ((await bars.count()) !== 8) problems.push('/: the chart does not build itself');
-  await lines.filter({ hasText: 'Bar' }).click();
-  if ((await bars.count()) !== 0) problems.push('/: switching a line of code off does not work');
-  await page.locator('.live').scrollIntoViewIfNeeded();
-  const curve = page.locator('.live .recharts-area-curve');
-  const before = await curve.getAttribute('d');
-  await page.waitForTimeout(700);
-  if ((await curve.getAttribute('d')) === before) problems.push('/: the live chart stands still');
-  await page.locator('.live button').click();
+  const charts = await page.locator('.gallery .recharts-surface').count();
+  if (charts < 10) problems.push(`/: only ${charts} of the 10 examples are drawn`);
   await page.getByRole('button', { name: 'Svelte 3 and 4' }).click();
   if ((await page.getByText("'svelcharts/legacy'").count()) !== 1) problems.push('/: no code for Svelte 4');
 

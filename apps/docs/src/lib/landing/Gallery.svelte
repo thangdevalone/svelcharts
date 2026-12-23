@@ -1,16 +1,18 @@
-<!-- Nine kinds of charts in one colour. -->
+<!-- Charts as they stand in reports: one strong colour, the rest dark and grey. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import {
     Area,
-    AreaChart,
     Bar,
     BarChart,
     BarStack,
     CartesianGrid,
+    Cell,
+    ComposedChart,
     Funnel,
     FunnelChart,
     LabelList,
+    Legend,
     Line,
     LineChart,
     Pie,
@@ -20,10 +22,11 @@
     PolarRadiusAxis,
     Radar,
     RadarChart,
-    RadialBar,
-    RadialBarChart,
+    ReferenceLine,
     ResponsiveContainer,
     Sankey,
+    Scatter,
+    ScatterChart,
     Tooltip,
     Treemap,
     XAxis,
@@ -31,76 +34,118 @@
   } from 'svelcharts';
   import InView from './InView.svelte';
 
-  const [main, light, pale, line] = ['#ff3e00', '#ffb59c', '#ffe3d9', '#e6e7eb'];
+  const [orange, ink, grey, pale, line] = ['#ff3e00', '#2a2e3a', '#a7adba', '#e3e6ec', '#ebedf1'];
 
-  const months = [
-    { month: 'Jan', web: 24, app: 18 },
-    { month: 'Feb', web: 30, app: 22 },
-    { month: 'Mar', web: 27, app: 29 },
-    { month: 'Apr', web: 36, app: 30 },
-    { month: 'May', web: 44, app: 33 },
-    { month: 'Jun', web: 49, app: 41 },
-  ];
-  const costs = [
-    { name: 'Rent', value: 46, fill: main },
-    { name: 'Food', value: 30, fill: light },
-    { name: 'Travel', value: 24, fill: pale },
-  ];
-  const players = [
-    { skill: 'Speed', lena: 70, omar: 95 },
-    { skill: 'Stamina', lena: 95, omar: 62 },
-    { skill: 'Passing', lena: 84, omar: 50 },
-    { skill: 'Shooting', lena: 48, omar: 90 },
-    { skill: 'Defence', lena: 88, omar: 44 },
-  ];
-  const disk = [
-    { name: 'Videos', size: 310, fill: main },
-    { name: 'Photos', size: 240, fill: light },
-    { name: 'Projects', size: 180, fill: light },
-    { name: 'Apps', size: 130, fill: pale },
-    { name: 'Music', size: 95, fill: pale },
-  ];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const now = [212, 226, 241, 238, 264, 281, 276, 302, 318, 334, 351, 372];
+  const before = [198, 204, 210, 221, 226, 232, 241, 247, 252, 266, 271, 289];
+  const revenue = months.map((month, i) => ({ month, 'this year': now[i]!, 'last year': before[i]! }));
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const total = `€${(sum(now) / 1000).toFixed(2)}M`;
+  const growth = `${Math.round((sum(now) / sum(before) - 1) * 100)}% more than last year`;
 
-  const goals = [
-    { name: 'Sleep', share: 58, fill: pale },
-    { name: 'Steps', share: 76, fill: light },
-    { name: 'Water', share: 92, fill: main },
+  const channels = [
+    { name: 'Online', value: 54, fill: orange },
+    { name: 'Shops', value: 28, fill: ink },
+    { name: 'Partners', value: 18, fill: grey },
   ];
-  const budget = {
-    nodes: ['Salary', 'Extra', 'Budget', 'Home', 'Food', 'Savings'].map((name) => ({ name })),
+  const orders = [
+    { quarter: 'Q1', new: 34, returning: 48 },
+    { quarter: 'Q2', new: 41, returning: 52 },
+    { quarter: 'Q3', new: 46, returning: 61 },
+    { quarter: 'Q4', new: 58, returning: 66 },
+  ];
+  const countries = [
+    { country: 'Germany', sales: 86 },
+    { country: 'France', sales: 71 },
+    { country: 'Vietnam', sales: 64 },
+    { country: 'Spain', sales: 43 },
+    { country: 'Poland', sales: 29 },
+  ];
+  const answers = [
+    { day: 'Mon', minutes: 34 },
+    { day: 'Tue', minutes: 29 },
+    { day: 'Wed', minutes: 31 },
+    { day: 'Thu', minutes: 22 },
+    { day: 'Fri', minutes: 18 },
+    { day: 'Sat', minutes: 21 },
+    { day: 'Sun', minutes: 14 },
+  ];
+  const money = {
+    nodes: ['Products', 'Services', 'Income', 'Salaries', 'Marketing', 'Rent', 'Profit'].map((name) => ({ name })),
     links: [
-      { source: 0, target: 2, value: 2800 },
-      { source: 1, target: 2, value: 600 },
-      { source: 2, target: 3, value: 1600 },
-      { source: 2, target: 4, value: 900 },
-      { source: 2, target: 5, value: 900 },
+      { source: 0, target: 2, value: 620 },
+      { source: 1, target: 2, value: 280 },
+      { source: 2, target: 3, value: 390 },
+      { source: 2, target: 4, value: 160 },
+      { source: 2, target: 5, value: 110 },
+      { source: 2, target: 6, value: 240 },
     ],
   };
-  const steps = [
-    { step: 'Visited', people: 5200, fill: main },
-    { step: 'Signed up', people: 3100, fill: '#ff7a4d' },
-    { step: 'Paid', people: 1400, fill: light },
+  const teams = [
+    { skill: 'Speed', now: 86, before: 62 },
+    { skill: 'Quality', now: 78, before: 70 },
+    { skill: 'Price', now: 64, before: 72 },
+    { skill: 'Support', now: 91, before: 58 },
+    { skill: 'Range', now: 70, before: 55 },
   ];
+  const costs = [
+    { name: 'Salaries', size: 390, fill: orange },
+    { name: 'Marketing', size: 160, fill: ink },
+    { name: 'Rent', size: 110, fill: grey },
+    { name: 'Tools', size: 70, fill: pale },
+    { name: 'Travel', size: 50, fill: pale },
+  ];
+  const steps = [
+    { step: 'Visits', people: 5200, fill: orange },
+    { step: 'Trials', people: 2900, fill: ink },
+    { step: 'Customers', people: 1300, fill: grey },
+  ];
+  const deals = [
+    [12, 18],
+    [18, 24],
+    [22, 21],
+    [27, 38],
+    [33, 35],
+    [38, 49],
+    [44, 46],
+    [51, 63],
+    [57, 58],
+    [63, 74],
+    [70, 71],
+    [78, 88],
+  ].map(([days, size]) => ({ days, size }));
 
   const charts = [
-    { title: 'Line', href: '/examples/#line-charts', chart: lines },
-    { title: 'Bar', href: '/examples/#bar-charts', chart: bars },
-    { title: 'Area', href: '/examples/#area-charts', chart: areas },
-    { title: 'Pie and donut', href: '/examples/#Donut', chart: donut },
-    { title: 'Radar', href: '/examples/#RadarCompare', chart: radar },
-    { title: 'Treemap', href: '/examples/#TreemapDisk', chart: treemap },
-    { title: 'Radial bar', href: '/examples/#RadialGoals', chart: rings },
-    { title: 'Sankey', href: '/examples/#SankeyBudget', chart: sankey },
-    { title: 'Funnel', href: '/examples/#FunnelSteps', chart: funnel },
-  ] satisfies Array<{ title: string; href: string; chart: Snippet }>;
+    { title: 'Revenue', note: `${total}, ${growth}`, href: '/examples/#Composed', chart: revenues, isWide: true },
+    { title: 'Sales by channel', note: 'Share of all orders', href: '/examples/#Donut', chart: donut },
+    { title: 'Orders', note: 'New and returning customers', href: '/examples/#RoundedStack', chart: stacks },
+    { title: 'Sales by country', note: 'In thousands of euros', href: '/examples/#BarLabels', chart: bars },
+    { title: 'Time to answer', note: 'The goal is 25 minutes', href: '/examples/#Annotation', chart: goal },
+    {
+      title: 'Where the money goes',
+      note: 'In thousands of euros',
+      href: '/examples/#SankeyBudget',
+      chart: flow,
+      isWide: true,
+    },
+    { title: 'Customer survey', note: 'This year and last year', href: '/examples/#RadarCompare', chart: radar },
+    { title: 'Costs', note: 'As large as their share', href: '/examples/#TreemapDisk', chart: tiles },
+    { title: 'From visit to customer', note: 'Last 30 days', href: '/examples/#FunnelSteps', chart: funnel },
+    { title: 'Deals', note: 'Size by days until signed', href: '/examples/#Bubbles', chart: points },
+  ] satisfies Array<{ title: string; note: string; href: string; chart: Snippet; isWide?: boolean }>;
 </script>
 
 <div class="gallery">
-  {#each charts as { title, href, chart } (title)}
-    <article>
-      <h3><a {href}>{title}</a></h3>
+  {#each charts as { title, note, href, chart, isWide } (title)}
+    <article class={{ wide: isWide }}>
+      <header>
+        <h3>{title}</h3>
+        <a {href} aria-label="Code of a chart like {title}">Code</a>
+        <p>{note}</p>
+      </header>
       <InView>
-        <ResponsiveContainer width="100%" height={210} initialDimension={{ width: 310, height: 210 }}>
+        <ResponsiveContainer width="100%" height={220} initialDimension={{ width: isWide ? 700 : 320, height: 220 }}>
           {@render chart()}
         </ResponsiveContainer>
       </InView>
@@ -108,146 +153,208 @@
   {/each}
 </div>
 
-{#snippet frame()}
-  <CartesianGrid vertical={false} stroke={line} />
-  <XAxis dataKey="month" axisLine={false} tickLine={false} />
-  <YAxis width={28} axisLine={false} tickLine={false} tickCount={4} />
-  <Tooltip />
-{/snippet}
-
-{#snippet lines()}
-  <LineChart data={months} margin={{ top: 5, right: 12, bottom: 0, left: 0 }} title="Visits per month">
-    {@render frame()}
-    <Line type="monotone" dataKey="web" stroke={main} strokeWidth={2.5} dot={false} />
-    <Line type="monotone" dataKey="app" stroke={light} strokeWidth={2.5} dot={false} />
-  </LineChart>
-{/snippet}
-
-{#snippet bars()}
-  <BarChart data={months} margin={{ top: 5, right: 0, bottom: 0, left: 0 }} title="Orders per month">
-    {@render frame()}
-    <BarStack radius={[5, 5, 0, 0]}>
-      <Bar dataKey="web" fill={main} barSize={22} />
-      <Bar dataKey="app" fill={light} barSize={22} />
-    </BarStack>
-  </BarChart>
-{/snippet}
-
-{#snippet areas()}
-  <AreaChart data={months} margin={{ top: 5, right: 12, bottom: 0, left: 0 }} title="Sign-ups per month">
-    {@render frame()}
-    <Area type="monotone" stackId="all" dataKey="web" stroke={main} fill={main} fillOpacity={0.85} />
-    <Area type="monotone" stackId="all" dataKey="app" stroke={light} fill={light} fillOpacity={0.6} />
-  </AreaChart>
+{#snippet revenues()}
+  <ComposedChart data={revenue} margin={{ top: 8, right: 14, bottom: 0, left: 0 }} title="Revenue per month">
+    <CartesianGrid vertical={false} stroke={line} />
+    <XAxis dataKey="month" axisLine={false} tickLine={false} />
+    <YAxis width={48} axisLine={false} tickLine={false} tickCount={4} tickFormatter={(value) => `€${value}k`} />
+    <Tooltip formatter={(value) => `€${value}k`} />
+    <Area
+      type="monotone"
+      dataKey="this year"
+      stroke={orange}
+      strokeWidth={2.5}
+      fill={orange}
+      fillOpacity={0.1}
+      activeDot={{ r: 5 }}
+    />
+    <Line type="monotone" dataKey="last year" stroke={grey} strokeWidth={2} strokeDasharray="5 5" dot={false} />
+  </ComposedChart>
 {/snippet}
 
 {#snippet donut()}
-  <PieChart title="Costs of a month">
-    <Tooltip />
+  <PieChart title="Sales by channel">
+    <Tooltip formatter={(value) => `${value}%`} />
+    <Legend iconType="circle" iconSize={9} />
     <Pie
-      data={costs}
+      data={channels}
       dataKey="value"
-      innerRadius="58%"
-      outerRadius="94%"
+      innerRadius="62%"
+      outerRadius="98%"
       startAngle={90}
       endAngle={-270}
-      paddingAngle={2}
-      cornerRadius={4}
+      stroke="#fff"
+      strokeWidth={3}
     />
   </PieChart>
 {/snippet}
 
-{#snippet radar()}
-  <RadarChart data={players} outerRadius="78%" cy="54%" title="Two players">
-    <PolarGrid stroke={line} />
-    <PolarAngleAxis dataKey="skill" />
-    <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-    <Tooltip />
-    <Radar dataKey="omar" name="Omar" stroke={light} fill={light} fillOpacity={0.5} />
-    <Radar dataKey="lena" name="Lena" stroke={main} fill={main} fillOpacity={0.35} />
-  </RadarChart>
+{#snippet stacks()}
+  <BarChart data={orders} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} title="Orders per quarter">
+    <CartesianGrid vertical={false} stroke={line} />
+    <XAxis dataKey="quarter" axisLine={false} tickLine={false} />
+    <YAxis width={34} axisLine={false} tickLine={false} tickCount={4} />
+    <Tooltip cursor={{ fill: '#f5f6f8' }} />
+    <Legend iconType="circle" iconSize={9} />
+    <BarStack radius={[4, 4, 0, 0]}>
+      <Bar dataKey="returning" fill={ink} barSize={34} />
+      <Bar dataKey="new" fill={orange} barSize={34} />
+    </BarStack>
+  </BarChart>
 {/snippet}
 
-{#snippet treemap()}
-  <Treemap data={disk} dataKey="size" title="Disk space in gigabytes">
-    {#snippet content({ x, y, width, height, name, depth, fill })}
-      {#if depth > 0}
-        <rect x={x + 1.5} y={y + 1.5} width={width - 3} height={height - 3} rx="5" fill={String(fill)} />
-        <text x={x + 12} y={y + 23} fill={fill === main ? '#fff' : '#14161f'} font-size="13">{name}</text>
-      {/if}
-    {/snippet}
-    <Tooltip formatter={(value) => `${value} GB`} />
-  </Treemap>
-{/snippet}
-
-{#snippet rings()}
-  <RadialBarChart
-    data={goals}
-    innerRadius="34%"
-    outerRadius="100%"
-    startAngle={90}
-    endAngle={-270}
-    title="Goals of today"
+{#snippet bars()}
+  <BarChart
+    data={countries}
+    layout="vertical"
+    margin={{ top: 0, right: 34, bottom: 0, left: 0 }}
+    title="Sales by country"
   >
-    <PolarAngleAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
-    <Tooltip formatter={(value) => `${value}%`} />
-    <RadialBar dataKey="share" background={{ fill: '#f1f2f5' }} cornerRadius={20} />
-  </RadialBarChart>
+    <XAxis type="number" hide />
+    <YAxis type="category" dataKey="country" width={70} axisLine={false} tickLine={false} />
+    <Tooltip cursor={{ fill: '#f5f6f8' }} />
+    <Bar dataKey="sales" fill={pale} barSize={20} radius={[0, 4, 4, 0]} label={{ position: 'right', fill: ink }}>
+      {#each countries as { country }, i (country)}<Cell fill={i === 0 ? orange : '#c9ced8'} />{/each}
+    </Bar>
+  </BarChart>
 {/snippet}
 
-{#snippet sankey()}
+{#snippet goal()}
+  <LineChart data={answers} margin={{ top: 8, right: 14, bottom: 0, left: 0 }} title="Minutes until the first answer">
+    <CartesianGrid vertical={false} stroke={line} />
+    <XAxis dataKey="day" axisLine={false} tickLine={false} />
+    <YAxis width={34} axisLine={false} tickLine={false} tickCount={4} />
+    <Tooltip formatter={(value) => `${value} min`} />
+    <ReferenceLine y={25} stroke={ink} strokeDasharray="4 4" />
+    <Line dataKey="minutes" stroke={orange} strokeWidth={2.5} dot={{ r: 3.5, fill: '#fff', strokeWidth: 2 }} />
+  </LineChart>
+{/snippet}
+
+{#snippet flow()}
   <Sankey
-    data={budget}
-    nodeWidth={9}
-    nodePadding={18}
-    margin={{ top: 6, right: 60, bottom: 6, left: 0 }}
-    node={{ fill: main, fillOpacity: 1 }}
-    link={{ stroke: light, strokeOpacity: 0.45 }}
+    data={money}
+    nodeWidth={8}
+    nodePadding={20}
+    margin={{ top: 8, right: 76, bottom: 8, left: 0 }}
+    node={{ fill: ink, fillOpacity: 1 }}
+    link={{ stroke: orange, strokeOpacity: 0.14 }}
     label={{ position: 'right', fill: '#434857' }}
-    title="A monthly budget"
+    title="Income and costs"
   >
-    <Tooltip formatter={(value) => `€${value}`} />
+    <Tooltip formatter={(value) => `€${value}k`} />
   </Sankey>
 {/snippet}
 
+{#snippet radar()}
+  <RadarChart data={teams} outerRadius="76%" cy="54%" title="Results of a survey">
+    <PolarGrid stroke={pale} />
+    <PolarAngleAxis dataKey="skill" />
+    <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+    <Tooltip />
+    <Radar dataKey="before" stroke={grey} strokeWidth={1.5} fill={grey} fillOpacity={0.15} />
+    <Radar dataKey="now" stroke={orange} strokeWidth={2} fill={orange} fillOpacity={0.12} />
+  </RadarChart>
+{/snippet}
+
+{#snippet tiles()}
+  <Treemap data={costs} dataKey="size" title="Costs">
+    {#snippet content({ x, y, width, height, name, depth, fill })}
+      {#if depth > 0}
+        <rect x={x + 1.5} y={y + 1.5} width={width - 3} height={height - 3} rx="3" fill={String(fill)} />
+        <text x={x + 12} y={y + 24} fill={fill === orange || fill === ink ? '#fff' : '#14161f'} font-size="13">
+          {name}
+        </text>
+      {/if}
+    {/snippet}
+    <Tooltip formatter={(value) => `€${value}k`} />
+  </Treemap>
+{/snippet}
+
 {#snippet funnel()}
-  <FunnelChart margin={{ top: 4, right: 80, bottom: 4, left: 0 }} title="From visit to payment">
+  <FunnelChart margin={{ top: 4, right: 84, bottom: 4, left: 0 }} title="From visit to customer">
     <Tooltip />
     <Funnel data={steps} dataKey="people" nameKey="step" lastShapeType="rectangle" stroke="#fff" strokeWidth={3}>
       <LabelList dataKey="step" position="right" fill="#434857" />
+      <LabelList dataKey="people" position="center" fill="#fff" fontWeight={600} />
     </Funnel>
   </FunnelChart>
+{/snippet}
+
+{#snippet points()}
+  <ScatterChart margin={{ top: 8, right: 14, bottom: 0, left: 0 }} title="Size of deals by days">
+    <CartesianGrid stroke={line} />
+    <XAxis type="number" dataKey="days" name="Days" axisLine={false} tickLine={false} />
+    <YAxis
+      type="number"
+      dataKey="size"
+      name="Size"
+      unit="k"
+      width={40}
+      axisLine={false}
+      tickLine={false}
+      tickCount={4}
+    />
+    <Tooltip cursor={false} />
+    <Scatter data={deals} fill={orange} line={{ stroke: grey, strokeDasharray: '4 4' }} lineType="fitting" />
+  </ScatterChart>
 {/snippet}
 
 <style>
   .gallery {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3rem 3.5rem;
+    gap: 1.25rem;
   }
   article {
     min-width: 0;
+    padding: 1.25rem 1.25rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  article:hover {
+    border-color: #c5cad5;
+  }
+  .wide {
+    grid-column: span 2;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-bottom: 1rem;
   }
   h3 {
-    margin: 0 0 1rem;
-    font-size: 1.05rem;
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+  p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
   }
   a {
-    color: inherit;
-    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-underline-offset: 0.2em;
   }
   a:hover {
     color: var(--accent);
   }
-  @media (max-width: 900px) {
+  @media (max-width: 980px) {
     .gallery {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2.5rem;
     }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .gallery {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .wide {
+      grid-column: auto;
     }
   }
 </style>
