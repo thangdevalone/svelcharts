@@ -170,15 +170,28 @@
     if (chart.selectRange(next)) onChange?.(chart.range);
   }
 
-  function onpointerdown(event: PointerEvent & { currentTarget: SVGElement }, grip: Grip) {
-    if (event.button !== 0) return;
+  /** A finger is wider than a handle, so close to one is good enough. */
+  const REACH = 20;
+  function findHandle(event: PointerEvent & { currentTarget: SVGGraphicsElement }): Grip | undefined {
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!matrix) return undefined;
+    const position = (event.clientX - matrix.e) / matrix.a - travellerWidth / 2;
+    const distances = { startX: Math.abs(position - startX), endX: Math.abs(position - endX) };
+    const nearest = distances.startX <= distances.endX ? 'startX' : 'endX';
+    return distances[nearest] <= REACH ? nearest : undefined;
+  }
+  function onpointerdown(event: PointerEvent & { currentTarget: SVGGraphicsElement }) {
+    if (event.button !== 0 || !(event.target instanceof Element)) return;
+    const hit = event.target.closest<SVGElement>('[data-grip]')?.dataset.grip as Grip | undefined;
+    const grip = (hit !== 'startX' && hit !== 'endX' && event.pointerType === 'touch' && findHandle(event)) || hit;
+    if (!grip) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag = { grip, pointer: event.clientX, startX, endX };
   }
-  function onpointermove(event: PointerEvent & { currentTarget: SVGElement }) {
+  function onpointermove(event: PointerEvent & { currentTarget: SVGGraphicsElement }) {
     if (!drag) return;
     // Pixels of the screen are not those of the chart when the page scales it.
-    const scale = (event.currentTarget as SVGGraphicsElement).getScreenCTM()?.a || 1;
+    const scale = event.currentTarget.getScreenCTM()?.a || 1;
     const { grip, pointer } = drag;
     const moved = [drag.startX, drag.endX].filter((_, i) => grip === 'slide' || grip === (i === 0 ? 'startX' : 'endX'));
     const room = moved.map((position) => [x - position, x + track - position] as const);
@@ -223,7 +236,9 @@
     return String(dataKey === undefined && typeof name === 'string' ? name : format(index));
   };
   const css = $derived(
-    [toStyleString({ userSelect: 'none' } as StyleObject), toStyleString(style)].filter(Boolean).join(''),
+    [toStyleString({ userSelect: 'none', touchAction: 'pan-y' } as StyleObject), toStyleString(style)]
+      .filter(Boolean)
+      .join(''),
   );
   const labelLeft = $derived(Math.min(startX, endX));
   const labelRight = $derived(Math.max(startX, endX));
@@ -240,10 +255,8 @@
     aria-valuemax={last}
     aria-valuenow={index}
     aria-valuetext={describe(index)}
-    style="cursor:col-resize;touch-action:pan-y"
-    onpointerdown={(event) => onpointerdown(event, grip)}
-    {onpointermove}
-    {onlostpointercapture}
+    style="cursor:col-resize"
+    data-grip={grip}
     onpointerenter={() => (isHovered = true)}
     onpointerleave={() => (isHovered = false)}
     onkeydown={(event) => onkeydown(event, grip)}
@@ -268,20 +281,24 @@
   </g>
 {/snippet}
 
+<!-- The handles inside do the same for the keyboard. -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <g
   {...{ [MARKER]: extra.id }}
   {...toSvgAttributes(others)}
+  {onpointerdown}
+  {onpointermove}
+  {onlostpointercapture}
   class={['recharts-layer recharts-brush', className]}
   style={css}
 >
   {#if isShown}
     <rect {x} {y} {width} {height} {fill} {stroke} />
     {@render children?.()}
-    <!-- The handles do the same for the keyboard. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <rect
       class="recharts-brush-slide"
-      style="cursor:move;touch-action:pan-y"
+      style="cursor:move"
       stroke="none"
       fill={stroke}
       fill-opacity="0.2"
@@ -289,9 +306,7 @@
       {y}
       width={Math.max(labelRight - labelLeft - travellerWidth, 0)}
       {height}
-      onpointerdown={(event) => onpointerdown(event, 'slide')}
-      {onpointermove}
-      {onlostpointercapture}
+      data-grip="slide"
       onpointerenter={() => (isHovered = true)}
       onpointerleave={() => (isHovered = false)}
     />

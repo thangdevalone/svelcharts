@@ -197,8 +197,8 @@
     </div>
     <p class="note">
       Less is better. Measured in Chrome 159 on a desktop. Sizes are with gzip and without the framework.
-      <a href="{github}/tree/main/packages/parity/bench">See the benchmark</a>. Firefox, Safari and phones are not
-      tested yet.
+      <a href="{github}/tree/main/packages/parity/bench">See the benchmark</a>. All drawings and tests also pass in
+      Firefox and WebKit, the engine of Safari. Real phones are not tested yet.
     </p>
     <dl>
       <div>

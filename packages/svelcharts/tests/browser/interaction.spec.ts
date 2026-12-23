@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { commands } from 'vitest/browser';
 import InteractionApp from '../arch/InteractionApp.svelte';
 import { InteractionModel, rows } from '../arch/interactionModel.svelte.js';
+import { touchMove } from './touch.js';
 
 let target: HTMLElement;
 let app: Record<string, unknown> | undefined;
@@ -76,6 +77,28 @@ describe('Brush', () => {
     expect(onDragEnd).toHaveBeenCalledExactlyOnceWith({ startIndex: 3, endIndex: 10 });
     await drag(handles()[1]!, -20);
     expect(labels()).toEqual(['A', 'B', 'C', 'D']); // past the other handle, up to the beginning
+  });
+
+  it('takes the nearest handle for a finger that lands beside it, but not for a mouse', async () => {
+    const onDragEnd = vi.fn();
+    await start({ startIndex: 2, endIndex: 8, onDragEnd });
+    const { right, top } = handles()[0]!.getBoundingClientRect();
+    const press = async (pointerType: string) => {
+      const options = { bubbles: true, button: 0, pointerType, clientY: top + 5 };
+      const send = (type: string, clientX: number) =>
+        slide().dispatchEvent(new PointerEvent(type, { ...options, clientX }));
+      send('pointerdown', right + 12);
+      flushSync();
+      send('pointermove', right + 12 + step * 1.01);
+      send('lostpointercapture', right);
+      await settle();
+    };
+    await press('mouse'); // moves the whole part
+    expect(onDragEnd).toHaveBeenLastCalledWith({ startIndex: 3, endIndex: 9 });
+    unmount(app!);
+    await start({ startIndex: 2, endIndex: 8, onDragEnd });
+    await press('touch');
+    expect(onDragEnd).toHaveBeenLastCalledWith({ startIndex: 3, endIndex: 8 });
   });
 
   it('moves the chosen part, and stops at the ends', async () => {
@@ -206,8 +229,7 @@ describe('charts with the same syncId', () => {
 
 describe('touch', () => {
   const touch = async (element: Element, clientX: number, clientY: number) => {
-    const touches = [new Touch({ identifier: 1, target: element, clientX, clientY })];
-    element.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches, changedTouches: touches }));
+    touchMove(element, clientX, clientY);
     await settle();
   };
 
@@ -221,6 +243,19 @@ describe('touch', () => {
     expect(tooltip()).toMatch(/^E/);
     expect(ontouchmove).toHaveBeenCalledTimes(2);
     expect(ontouchmove.mock.lastCall![0]).toMatchObject({ activeLabel: 'E' });
+  });
+
+  it('keeps sideways gestures for the tooltip, unless the chart has to be scrolled that way', async () => {
+    const wrapper = () => target.querySelector<HTMLElement>('.first')!;
+    const later = () => new Promise((resolve) => setTimeout(resolve, 80));
+    expect((await start(), wrapper().style.touchAction)).toBe('');
+    await later();
+    expect(wrapper().style.touchAction).toContain('pan-y');
+    unmount(app!);
+    target.style.cssText = 'width:200px;overflow-x:auto';
+    await start();
+    await later();
+    expect(wrapper().style.touchAction).toBe('');
   });
 
   it('finds the single bar under a finger', async () => {

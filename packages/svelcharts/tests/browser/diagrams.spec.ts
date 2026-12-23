@@ -4,6 +4,7 @@ import { commands } from 'vitest/browser';
 import DiagramApp from '../arch/DiagramApp.svelte';
 import { DiagramModel } from '../arch/diagramModel.svelte.js';
 import { fakeClock, readTooltip, send, settle } from './chartTools.js';
+import { touchMove } from './touch.js';
 
 let target: HTMLElement;
 let app: Record<string, unknown> | undefined;
@@ -243,8 +244,7 @@ describe('SunburstChart', () => {
     const { left, top } = surface().getBoundingClientRect();
     const box = (sector.firstElementChild as SVGPathElement).getPointAtLength(30);
     const center = { x: 200 + (box.x - 200) * 0.9, y: 150 + (box.y - 150) * 0.9 };
-    const touch = new Touch({ identifier: 1, target: sector, clientX: left + center.x, clientY: top + center.y });
-    sector.dispatchEvent(new TouchEvent('touchmove', { touches: [touch], bubbles: true }));
+    touchMove(sector, left + center.x, top + center.y);
     await settle();
     expect(tooltip()).toMatch(/A : 300/);
   });

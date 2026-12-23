@@ -90,8 +90,8 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
 ## Status
 
 This is an early release. Until version 1.0, an update may change how something works; the
-[changelog](https://svelcharts.vercel.app/docs/changelog/) says so. Automated tests run in Chrome. Firefox, Safari and phones have not been
-tested systematically yet.
+[changelog](https://svelcharts.vercel.app/docs/changelog/) says so. Automated tests run in Chrome, Firefox and WebKit, the engine of Safari. Real
+phones and screen readers have not been tested yet.
 
 Bugs and ideas are welcome in the [issues](https://github.com/thangdevalone/svelcharts/issues).
 

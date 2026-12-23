@@ -34,4 +34,4 @@ Do not rely on colour alone. Tell lines apart with `strokeDasharray` or `dot="sq
 
 ## What has been tested
 
-Keyboard control and announcements are covered by automated tests in Chrome. The library has not been checked with real screen readers yet. If something is wrong, please [report it](https://github.com/thangdevalone/svelcharts/issues).
+Keyboard control and announcements are covered by automated tests in Chrome, Firefox and WebKit. The library has not been checked with real screen readers yet. If something is wrong, please [report it](https://github.com/thangdevalone/svelcharts/issues).

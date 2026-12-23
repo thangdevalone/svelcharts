@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-scale`, `d3-shape`, `decimal.js-light`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Giai đoạn 3 đến 6 nằm trên nhánh `more-charts`, chưa phát hành.
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Đã phát hành 0.1.0.
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|
@@ -84,6 +84,12 @@ Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện t�
 | **5. Polar, theme** | Pie, Radar, RadialBar, trục polar; theme, gradient, pattern; `Cell` tương thích | Như GĐ 3, thêm so ảnh theme sáng/tối |
 | **6. Chart đặc biệt** | Funnel, Treemap, Sankey, Sunburst | Đủ 110 export, trừ các mục bỏ có lý do. Bản beta |
 | **7. Lên 1.0** | Docs, trang "Chuyển từ Recharts", Firefox/Safari, test screen reader bằng tay, test rò bộ nhớ dài | Danh sách ở [04, mục 6.4](docs/plan/04-quality-release.md) |
+
+**Ghi nhận từ giai đoạn 7, phần trình duyệt (2026-12-23)**
+
+- **Firefox và WebKit:** 147 test thư viện, 710 phép so với Recharts và 84 trang web đều qua trên cả hai, không phải sửa gì trong cách vẽ. CI chạy cả hai cho mỗi PR.
+- **Lỗi tìm được khi vuốt như trên điện thoại:** vuốt ngang qua chart làm Chrome trên Android quay lại trang trước. Chart có tooltip giờ đặt `touch-action: pan-y pinch-zoom`, trừ khi nằm trong khung phải cuộn ngang. Tay nắm của `Brush` bắt được khi ngón tay chạm gần đó.
+- **Còn lại của giai đoạn 7:** điện thoại thật, trình đọc màn hình, dung lượng gói, test rò bộ nhớ dài.
 
 **Ghi nhận từ giai đoạn 5 và 6 (2026-12-22)**
 

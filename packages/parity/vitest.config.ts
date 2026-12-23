@@ -15,6 +15,9 @@ const alias = [
 /** Dependencies have to be known before the first test: one that Vite discovers later reloads the page under it. */
 const compat = ['get', 'last', 'maxBy', 'omit', 'range', 'sortBy', 'sumBy', 'uniqBy'];
 
+/** `BROWSER=firefox` or `BROWSER=webkit` runs the browser tests there. Both have to be installed with Playwright. */
+const browser = (process.env.BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit';
+
 export default defineConfig({
   test: {
     projects: [
@@ -53,8 +56,10 @@ export default defineConfig({
             enabled: true,
             headless: true,
             screenshotFailures: false,
-            provider: playwright(process.env.CI ? {} : { launchOptions: { channel: 'chrome' } }),
-            instances: [{ browser: 'chromium', viewport: { width: 1000, height: 800 } }],
+            provider: playwright(
+              browser === 'chromium' && !process.env.CI ? { launchOptions: { channel: 'chrome' } } : {},
+            ),
+            instances: [{ browser, viewport: { width: 1000, height: 800 } }],
           },
         },
       },
