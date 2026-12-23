@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelListProp } from '../component/LabelList.svelte';
   import type { AnimationProps } from '../animation/ItemsAnimation.svelte.js';
@@ -30,7 +31,12 @@
   export type LineDot =
     | boolean
     | SymbolType
-    | (SvgProps<SVGElement> & { r?: number | string; symbol?: SymbolType; clipDot?: boolean })
+    | (Omit<SvgProps<SVGElement>, 'fill'> & {
+        fill?: Fill;
+        r?: number | string;
+        symbol?: SymbolType;
+        clipDot?: boolean;
+      })
     | Snippet<[LineDotProps]>;
 
   /** What a `shape` snippet receives. Pass it on to `<Curve>` to keep the default look. */
@@ -41,7 +47,7 @@
     revealed: number;
   };
 
-  export interface LineProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'name' | 'values'> {
+  export interface LineProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'fill' | 'name' | 'values'> {
     /** Which value of a data entry to draw: a name, a path such as `'a.b'`, or a function. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Data of this line alone. Defaults to the data of the chart. */
@@ -51,7 +57,8 @@
     name?: string | number;
     unit?: string | number;
     stroke?: string;
-    fill?: string;
+    /** Colour of the dots. Of a gradient or pattern, only its `color` counts here: `dot` can be filled with one. */
+    fill?: Fill;
     dot?: LineDot;
     activeDot?: LineDot;
     /** Draws the line, without the dots. */
@@ -83,7 +90,6 @@
   import { ItemsAnimation } from '../animation/ItemsAnimation.svelte.js';
   import { matchByIndex } from '../core/animation/matchBy.js';
   import { computeLinePoints, defaultLineAnimateItems } from '../core/cartesian/Line.js';
-  import { computeAnimatedStrokeDasharray } from '../core/cartesian/LineDrawShape.js';
   import type { LegendPayload } from '../core/component/DefaultLegendContent.js';
   import { getLegendPayloadDot, getNoDotsLegendType } from '../core/shape/DotSymbol.js';
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
@@ -94,13 +100,14 @@
   import { isClipDot } from '../core/util/ReactUtils.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
   import { getSeriesLook } from '../theme/looks.js';
-  import Curve from '../shape/Curve.svelte';
+  import { toFillColor } from '../fill/paints.js';
   import { getItemClip } from '../state/clip.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getChart } from '../state/ChartState.svelte.js';
   import { useItem, useView } from '../state/register.svelte.js';
   import ActiveDot from './ActiveDot.svelte';
   import Dots from './Dots.svelte';
+  import LineDrawShape from './LineDrawShape.svelte';
 
   let {
     id: userId,
@@ -112,7 +119,7 @@
     stroke: ownStroke,
     strokeWidth: ownStrokeWidth,
     strokeDasharray: ownStrokeDasharray,
-    fill: ownFill,
+    fill: ownFillProp,
     dot = true,
     activeDot = true,
     shape,
@@ -138,6 +145,7 @@
     ...others
   }: LineProps = $props();
 
+  const ownFill = $derived(toFillColor(ownFillProp));
   const chart = getChart('Line');
   const x = $derived(chart.axis('xAxis', xAxisId));
   const y = $derived(chart.axis('yAxis', yAxisId));
@@ -232,17 +240,6 @@
     skipEntrance: chart.isHydrating,
   });
 
-  let path = $state<SVGPathElement | null>(null);
-  /** The line is drawn in as if with a pen. */
-  const dashAttributes = $derived.by(() => {
-    const { revealed } = animation;
-    if (revealed === 1) return { strokeDasharray };
-    // pathLength makes the browser scale the dashes, so the length of the path does not have to be measured.
-    if (!strokeDasharray) return { pathLength: 1, strokeDasharray: `${revealed} 1` };
-    const length = path?.getTotalLength() ?? 0;
-    return { strokeDasharray: computeAnimatedStrokeDasharray(String(strokeDasharray), length, revealed * length) };
-  });
-
   const clipId = $derived(`${item.id}-clip`);
   const clips = $derived.by(() => {
     const line = getItemClip(chart, x, y);
@@ -257,6 +254,24 @@
   });
   const lineClip = $derived(clips && `url(#${clipId})`);
   const dotsClip = $derived(clips && (isClipDot(dot as DotType) ? lineClip : `url(#${clipId}-dots)`));
+
+  const curve = $derived<LineShapeProps>({
+    ...theme.look,
+    ...caps,
+    ...others,
+    type,
+    layout: chart.layout,
+    connectNulls,
+    stroke,
+    strokeWidth,
+    strokeDasharray,
+    fill: 'none',
+    clipPath: lineClip,
+    class: 'recharts-line-curve',
+    points: animation.shown,
+    isAnimating: animation.isAnimating,
+    revealed: animation.revealed,
+  });
 
   const active = $derived.by(() => {
     const { activeDataPoints, index } = chart.tooltip;
@@ -315,42 +330,8 @@
           <clipPath id="{clipId}-dots"><rect {...clips.dots} /></clipPath>
         </defs>
       {/if}
-      {#if animation.shown.length > 1 && shape}
-        {@render shape({
-          ...theme.look,
-          ...caps,
-          ...others,
-          type,
-          layout: chart.layout,
-          connectNulls,
-          stroke,
-          strokeWidth,
-          strokeDasharray,
-          fill: 'none',
-          clipPath: lineClip,
-          class: 'recharts-line-curve',
-          points: animation.shown,
-          isAnimating: animation.isAnimating,
-          revealed: animation.revealed,
-        })}
-      {:else if animation.shown.length > 1}
-        <Curve
-          {...theme.look}
-          {...caps}
-          {...others}
-          bind:ref={path}
-          id={userId}
-          class="recharts-line-curve"
-          points={animation.shown}
-          {type}
-          layout={chart.layout}
-          {connectNulls}
-          {stroke}
-          {strokeWidth}
-          {...dashAttributes}
-          fill="none"
-          clipPath={lineClip}
-        />
+      {#if animation.shown.length > 1}
+        {#if shape}{@render shape(curve)}{:else}<LineDrawShape {...curve} id={userId} />{/if}
       {/if}
     </g>
   {/if}

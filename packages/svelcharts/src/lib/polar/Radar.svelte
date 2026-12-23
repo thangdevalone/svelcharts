@@ -21,7 +21,8 @@
     points: readonly RadarPoint[];
     /** The inner edge, when the values are pairs. */
     baseLinePoints: readonly RadarPoint[] | undefined;
-    fill?: Fill;
+    /** A colour, or the url of the gradient or pattern. */
+    fill?: string;
     stroke?: string;
     fillOpacity?: number | string;
     strokeWidth?: number | string;
@@ -29,11 +30,12 @@
     isAnimating: boolean;
   }
 
-  export interface RadarProps extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'name' | 'values' | 'points'> {
+  export interface RadarProps
+    extends AnimationProps, Omit<SvgProps<SVGPathElement>, 'fill' | 'name' | 'values' | 'points'> {
     /** Which value of a data entry gives the distance from the center. By default the one of the value axis. */
     dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     name?: string;
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     /** Draws through missing values instead of leaving a gap. */
     connectNulls?: boolean;

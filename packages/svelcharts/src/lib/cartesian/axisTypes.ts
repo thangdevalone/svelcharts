@@ -13,6 +13,7 @@ import type {
 } from '../core/util/types.js';
 import type { LabelProp } from '../component/Label.svelte';
 import type { TextProps } from '../component/Text.svelte';
+import type { ItemEventProps } from '../state/itemEvents.js';
 import type { SvgProps } from '../types.js';
 
 /** What a `tick` snippet receives. Pass it on to `<Text>` to keep the default look. */
@@ -34,10 +35,13 @@ export interface DateScale {
 }
 
 /** Props that XAxis and YAxis share. */
-export interface CartesianAxisProps extends Omit<
-  SvgProps<SVGTextElement>,
-  'width' | 'height' | 'orientation' | 'children' | 'offset'
-> {
+export interface CartesianAxisProps
+  extends
+    ItemEventProps<CartesianTickItem>,
+    Omit<
+      SvgProps<SVGTextElement>,
+      'width' | 'height' | 'orientation' | 'children' | 'offset' | keyof ItemEventProps<unknown>
+    > {
   /** Which value of a data entry belongs on this axis. */
   dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** `category`: evenly spaced values. `number`: a continuous range. */

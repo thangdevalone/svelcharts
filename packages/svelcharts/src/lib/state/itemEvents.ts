@@ -1,18 +1,16 @@
+import type { DOMAttributes } from 'svelte/elements';
+
 /** A handler of a series: receives the data of the shape and its index before the DOM event. */
 export type ItemEventHandler<Item, E extends Event = MouseEvent> = (item: Item, index: number, event: E) => void;
 
-export interface ItemEventProps<Item> {
-  onclick?: ItemEventHandler<Item>;
-  ondblclick?: ItemEventHandler<Item>;
-  oncontextmenu?: ItemEventHandler<Item>;
-  onmousedown?: ItemEventHandler<Item>;
-  onmouseup?: ItemEventHandler<Item>;
-  onmousemove?: ItemEventHandler<Item>;
-  onmouseenter?: ItemEventHandler<Item>;
-  onmouseleave?: ItemEventHandler<Item>;
-  onmouseover?: ItemEventHandler<Item>;
-  onmouseout?: ItemEventHandler<Item>;
-}
+/** Every handler of an element, called with an item and its index before the event. */
+export type ItemEventProps<Item> = {
+  [Name in keyof DOMAttributes<Element> as Name extends `on${string}` ? Name : never]?: NonNullable<
+    DOMAttributes<Element>[Name]
+  > extends (event: infer E extends Event) => unknown
+    ? ItemEventHandler<Item, E>
+    : never;
+};
 
 /** Tell which shape an element belongs to. Only set when single shapes have a tooltip. */
 export const ITEM_INDEX = 'data-recharts-item-index';

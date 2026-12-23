@@ -19,7 +19,7 @@ Charts take `onclick`, `ondblclick`, `oncontextmenu`, `onmousedown`, `onmouseup`
 
 ## Handlers on a series
 
-Handlers on a `Bar` or a `Scatter` receive the bar or the point first, then its index and the DOM event. The data entry is its `payload`.
+Handlers on a `Bar` or a `Scatter` receive the bar or the point first, then its index and the DOM event. The data entry is its `payload`. This goes for every kind of event, such as `ontouchstart`.
 
 ```svelte
 <Bar dataKey="value" onclick={(bar, index, event) => select(bar.payload)} />

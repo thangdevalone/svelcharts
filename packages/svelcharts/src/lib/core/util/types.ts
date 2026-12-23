@@ -77,14 +77,22 @@ export type DataKey<DataPointType, DataValueType = any> = TypedDataKey<DataPoint
  * @inline
  * @public
  */
-export type SymbolType = 'circle' | 'cross' | 'diamond' | 'square' | 'star' | 'triangle' | 'wye';
+export type SymbolType =
+  | 'circle'
+  | 'cross'
+  | 'diamond'
+  | 'square'
+  | 'star'
+  | 'triangle'
+  | 'wye'
+  // The name of one from `registerSymbol`. Written so that editors still suggest the others.
+  | (string & {});
 
 /**
  * @inline
  * @public
  */
-export type LegendType =
-  'circle' | 'cross' | 'diamond' | 'line' | 'plainline' | 'rect' | 'square' | 'star' | 'triangle' | 'wye' | 'none';
+export type LegendType = SymbolType | 'line' | 'plainline' | 'rect' | 'none';
 
 export type TooltipType = 'none';
 

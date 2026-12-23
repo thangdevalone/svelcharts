@@ -47,6 +47,7 @@ Call these functions while the component initialises, as with context in Svelte.
 | `useXAxisTicks(id)`, `useYAxisTicks(id)`                       | Ticks that have a label                                   |
 | `usePlotArea()`, `useOffset()`, `useMargin()`                  | Space between the axes, and around it                     |
 | `useChartWidth()`, `useChartHeight()`, `useChartLayout()`      | Size and layout                                           |
+| `useTheme()`                                                   | The theme of the chart, or `undefined`                    |
 | `useIsTooltipActive()`, `useActiveTooltipLabel()`              | State of the tooltip                                      |
 | `useActiveTooltipCoordinate()`, `useActiveTooltipDataPoints()` | Where it is, and for which data                           |
 

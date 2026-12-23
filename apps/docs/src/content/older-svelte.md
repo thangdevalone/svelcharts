@@ -4,7 +4,7 @@ description: Use the charts in an app that still runs Svelte 3 or Svelte 4.
 group: Introduction
 ---
 
-Import from `svelcharts/legacy`. The components, their names and their props are the same.
+Import from `svelcharts/legacy`. The components, their names and their props are the same. You need svelcharts 0.3.0 or later.
 
 ```svelte
 <script>
@@ -76,7 +76,7 @@ Your component receives as props what a snippet receives as its argument. This i
 - **Events are props.** Write `onclick={select}`, not `on:click={select}`.
 - **Only parts of the chart go inside of a chart.** Other elements, such as your own `<defs>`, are not drawn. For gradients and patterns, see [bars](/docs/bars/).
 - **No functions for your own parts.** `useXAxisScale` and the others need Svelte 5.
-- **More to download.** The charts bring the small runtime of Svelte 5 along: 88 KB with gzip for a line chart with axes, tooltip and legend, instead of 60.
+- **More to download.** The charts bring the small runtime of Svelte 5 along: about 90 KB with gzip for a line chart with axes, tooltip and legend, instead of 62.
 
 ## When you move to Svelte 5
 

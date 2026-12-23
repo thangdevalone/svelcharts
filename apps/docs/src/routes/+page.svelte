@@ -96,7 +96,7 @@
       </div>
       <div>
         <h3>Download size of a line chart</h3>
-        <Compare title="Size with gzip" unit="KB" svelcharts={59.7} recharts={117.7} />
+        <Compare title="Size with gzip" unit="KB" svelcharts={61.5} recharts={117.7} />
       </div>
     </div>
     <p class="note">

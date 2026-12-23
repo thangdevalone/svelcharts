@@ -3,12 +3,14 @@
   import {
     Area,
     AreaChart,
+    AreaRevealShape,
     Bar,
     BarChart,
     Cell,
     Curve,
     Line,
     LineChart,
+    LineDrawShape,
     type AreaShapeProps,
     type LineShapeProps,
   } from 'svelcharts-src/index.js';
@@ -28,8 +30,15 @@
   <Curve {...props} fill="red" class="own-area" />
 {/snippet}
 
-<LineChart {...size} {data}><Line dataKey="uv" shape={line} {...motion} /></LineChart>
-<AreaChart {...size} {data}><Area dataKey="uv" shape={area} {...motion} /></AreaChart>
+{#snippet drawnLine(props: LineShapeProps)}<LineDrawShape {...props} class="own-line" />{/snippet}
+{#snippet revealedArea(props: AreaShapeProps)}<AreaRevealShape {...props} class="own-area" />{/snippet}
+
+<LineChart {...size} {data}>
+  <Line dataKey="uv" strokeDasharray={model.dashes} shape={model.keepsEntrance ? drawnLine : line} {...motion} />
+</LineChart>
+<AreaChart {...size} {data}>
+  <Area dataKey="uv" shape={model.keepsEntrance ? revealedArea : area} {...motion} />
+</AreaChart>
 <BarChart {...size} {data}>
   <Bar dataKey="uv" fill="grey" {...motion}>
     {#each model.colors as fill, i (i)}<Cell {fill} />{/each}

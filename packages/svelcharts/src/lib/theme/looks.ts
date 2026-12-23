@@ -42,8 +42,7 @@ type Part = 'axis' | 'grid' | 'reference' | 'errorBar' | 'brush' | 'cursor' | 'b
 /** The look of a part that a theme names. Without a theme `legacy`, the default look of Recharts, fills the gaps. */
 export function getLook(theme: ChartTheme | undefined, part: Part, own: Own, legacy: Look): Look {
   const slice = withFillColor(theme?.[part]);
-  if (!theme?.graphicalItems) return pick(own, { ...legacy, ...slice });
-  return pick(own, slice);
+  return pick({ ...own, fill: toFillColor(own.fill) }, theme?.graphicalItems ? slice : { ...legacy, ...slice });
 }
 
 export interface SeriesLook {

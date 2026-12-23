@@ -6,9 +6,10 @@ import type { AreaPointItem, ComputedArea } from '../state/selectors/areaSelecto
 import type { BaseAxisWithScale } from '../state/selectors/axisSelectors.js';
 import type { AreaSettings } from '../state/types/AreaSettings.js';
 import { getCateCoordinateOfLine, getValueByDataKey } from '../util/ChartUtils.js';
+import { isWellBehavedNumber } from '../util/isWellBehavedNumber.js';
 import { interpolate, isNan, isNullish, isNumber } from '../util/DataUtils.js';
 import type { StackDataPoint } from '../util/stacks/stackTypes.js';
-import type { CartesianLayout, DataKey, NullableCoordinate, TickItem } from '../util/types.js';
+import type { CartesianLayout, DataKey, LayoutType, NullableCoordinate, TickItem } from '../util/types.js';
 
 /**
  * @inline
@@ -224,4 +225,22 @@ export function interpolateScalarBaseLine(
     return interpolate(previousNumberBaseLine, 0, animationElapsedTime);
   }
   return baseLine;
+}
+
+/** For the entrance: a window that opens from the first point to the last. `undefined` when it is open. */
+export function getRevealWindow(
+  points: readonly NullableCoordinate[],
+  layout: LayoutType,
+  revealed: number,
+  chart: { width: number; height: number },
+) {
+  if (revealed === 1) return undefined;
+  const isVertical = layout === 'vertical';
+  const along = points.map((point) => (isVertical ? point.y : point.x)).filter(isWellBehavedNumber);
+  const [first = 0, last = 0] = [along[0], along.at(-1)];
+  const size = revealed * Math.abs(last - first);
+  const start = first < last ? first : first - size;
+  return isVertical
+    ? { x: 0, y: start, width: chart.width, height: size }
+    : { x: start, y: 0, width: size, height: chart.height };
 }

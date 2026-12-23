@@ -23,6 +23,21 @@ By default, nothing moves if
 
 `isAnimationActive={true}` animates regardless, reduced motion included, so use it with care.
 
+## With a shape of your own
+
+A `shape` snippet replaces the line or the filling, and with it the way it appears. `LineDrawShape` and `AreaRevealShape` are the shapes that are drawn by default. Use them in your snippet to keep the entrance:
+
+```svelte
+<Line dataKey="value">
+  {#snippet shape(props)}
+    <LineDrawShape {...props} strokeWidth={8} strokeOpacity={0.2} />
+    <LineDrawShape {...props} />
+  {/snippet}
+</Line>
+```
+
+For an entrance of your own, use `revealed`. It goes from 0 to 1 while the line appears.
+
 ## Which point goes where
 
 When the number of points changes, old and new points are paired by position. For a window that slides over time, pair them by their key, so that the line moves sideways instead of changing shape:
