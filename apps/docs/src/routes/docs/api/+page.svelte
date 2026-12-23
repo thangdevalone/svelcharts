@@ -10,6 +10,12 @@
 <h1>API reference</h1>
 <p>Import everything from <code>svelcharts</code>. This reference is generated from the source code of the library.</p>
 
+<p>
+  In an app with Svelte 3 or 4, import the same components from <code>svelcharts/legacy</code>.
+  <a href="/docs/older-svelte/">What is different there</a>
+</p>
+<p>What is new in which version is in the <a href="/docs/changelog/">changelog</a>.</p>
+
 <h2>Components</h2>
 <table>
   <tbody>

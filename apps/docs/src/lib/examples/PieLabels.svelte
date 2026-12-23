@@ -2,9 +2,9 @@
   import { Pie, PieChart, ResponsiveContainer, Tooltip } from 'svelcharts';
 
   const data = [
-    { name: 'Search', value: 48, fill: '#3454d1' },
-    { name: 'Direct', value: 27, fill: '#0f766e' },
-    { name: 'Social', value: 16, fill: '#d64216' },
+    { name: 'Search', value: 48, fill: '#ff3e00' },
+    { name: 'Direct', value: 27, fill: '#a32c00' },
+    { name: 'Social', value: 16, fill: '#22262f' },
     { name: 'E-mail', value: 9, fill: '#66718a' },
   ];
 </script>

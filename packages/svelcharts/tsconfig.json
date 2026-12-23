@@ -4,9 +4,10 @@
     "types": ["node", "svelte", "vitest/globals"],
     "paths": {
       "#collect": ["./src/lib/state/collect.server.ts"],
+      "#render": ["./legacy/render.server.ts"],
       "svelcharts-src/*": ["./src/lib/*"]
     }
   },
-  "include": ["src", "tests", "*.ts"],
-  "exclude": ["tests/recharts", "node_modules", "dist"]
+  "include": ["src", "legacy", "tests", "*.ts"],
+  "exclude": ["legacy/Part.svelte", "tests/recharts", "node_modules", "dist"]
 }

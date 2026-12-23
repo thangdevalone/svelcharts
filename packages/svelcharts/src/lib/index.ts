@@ -33,6 +33,7 @@ export {
 export type { CartesianChartProps, PolarChartProps } from './chart/chartProps.js';
 
 export { default as Area, type AreaPointItem, type AreaProps, type AreaShapeProps } from './cartesian/Area.svelte';
+export { default as AreaRevealShape, type AreaRevealShapeProps } from './cartesian/AreaRevealShape.svelte';
 export {
   default as Bar,
   type BarProps,
@@ -46,6 +47,8 @@ export {
   default as CartesianGrid,
   type CartesianGridProps,
   type GridLineProps,
+  type HorizontalCoordinatesGenerator,
+  type VerticalCoordinatesGenerator,
 } from './cartesian/CartesianGrid.svelte';
 export {
   default as Funnel,
@@ -55,6 +58,7 @@ export {
   type FunnelTrapezoidItem,
 } from './cartesian/Funnel.svelte';
 export { default as Line, type LineDotProps, type LineProps, type LineShapeProps } from './cartesian/Line.svelte';
+export { default as LineDrawShape, type LineDrawShapeProps } from './cartesian/LineDrawShape.svelte';
 export { default as ErrorBar, type ErrorBarProps } from './cartesian/ErrorBar.svelte';
 export {
   default as Scatter,
@@ -128,6 +132,8 @@ export {
   type TooltipProps,
 } from './component/Tooltip.svelte';
 
+export { default as TooltipCard, type TooltipCardProps } from './component/TooltipCard.svelte';
+
 export { default as Layer, type LayerProps } from './container/Layer.svelte';
 export { default as Surface, type SurfaceProps } from './container/Surface.svelte';
 
@@ -147,6 +153,8 @@ export * from './hooks.svelte.js';
 export type { SyncMethod } from './core/synchronisation/types.js';
 export { getNiceTickValues } from './core/util/scale/getNiceTickValues.js';
 export { getRelativeCoordinate } from './core/util/getRelativeCoordinate.js';
+export { interpolate } from './core/util/DataUtils.js';
+export { registerSymbol } from './core/shape/Symbols.js';
 export { registerScale } from './core/util/scale/registry.js';
 export { matchAppend, matchByDataKey, matchByIndex } from './core/animation/matchBy.js';
 export type { ItemEventHandler } from './state/itemEvents.js';
@@ -176,4 +184,5 @@ export {
 } from './theme/ChartTheme.js';
 export { lightPalette, lightTheme } from './core/theme/lightTheme.js';
 export { darkPalette, darkTheme } from './core/theme/darkTheme.js';
+export { emptyTheme } from './core/theme/emptyTheme.js';
 export { autoPalette, autoTheme } from './core/theme/autoTheme.js';

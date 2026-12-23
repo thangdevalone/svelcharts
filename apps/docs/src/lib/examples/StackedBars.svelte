@@ -16,9 +16,9 @@
     <Tooltip />
     <Legend />
     <BarStack radius={6}>
-      <Bar dataKey="done" fill="#0f766e" />
+      <Bar dataKey="done" fill="#ff3e00" />
       <Bar dataKey="open" fill="#8a94a8" />
-      <Bar dataKey="blocked" fill="#d64216" />
+      <Bar dataKey="blocked" fill="#22262f" />
     </BarStack>
   </BarChart>
 </ResponsiveContainer>

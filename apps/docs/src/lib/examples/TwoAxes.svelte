@@ -19,7 +19,7 @@
     <YAxis yAxisId="signups" orientation="right" width={40} />
     <Tooltip />
     <Legend />
-    <Line yAxisId="visits" type="monotone" dataKey="visits" stroke="#3454d1" strokeWidth={2} />
-    <Line yAxisId="signups" type="monotone" dataKey="signups" stroke="#d64216" strokeWidth={2} />
+    <Line yAxisId="visits" type="monotone" dataKey="visits" stroke="#ff3e00" strokeWidth={2} />
+    <Line yAxisId="signups" type="monotone" dataKey="signups" stroke="#22262f" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

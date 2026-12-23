@@ -342,25 +342,27 @@ export class AxisPipeline {
   /** The ticks whose labels fit next to each other. */
   shownTicks = $derived.by(() => this.#withoutOverlap(this.ticks));
 
+  /** What a grid has to know about the axis. */
+  gridAxis(values: readonly (number | string)[] | undefined) {
+    return {
+      axisType: this.kind,
+      categoricalDomain: this.categoricalDomain,
+      duplicateDomain: this.duplicateDomain,
+      isCategorical: isCategoricalAxis(this.#chart.layout, this.kind),
+      niceTicks: this.niceTicks,
+      range: this.range,
+      realScaleType: this.realScaleType,
+      scale: this.scale,
+      tickCount: this.settings.tickCount,
+      ticks: values?.length ? values : this.settings.ticks,
+      type: this.settings.type,
+    };
+  }
+
   /** Where the grid draws its lines. `values` replaces the ticks of the axis. */
   gridLines(values: readonly (number | string)[] | undefined, syncWithTicks: boolean): number[] {
-    const { layout, offset } = this.#chart;
-    const ticks = getTicksOfAxis(
-      {
-        axisType: this.kind,
-        categoricalDomain: this.categoricalDomain,
-        duplicateDomain: this.duplicateDomain,
-        isCategorical: isCategoricalAxis(layout, this.kind),
-        niceTicks: this.niceTicks,
-        range: this.range,
-        realScaleType: this.realScaleType,
-        scale: this.scale,
-        tickCount: this.settings.tickCount,
-        ticks: values?.length ? values : this.settings.ticks,
-        type: this.settings.type,
-      },
-      true,
-    );
+    const { offset } = this.#chart;
+    const ticks = getTicksOfAxis(this.gridAxis(values), true);
     const [start, size] = this.kind === 'xAxis' ? [offset.left, offset.width] : [offset.top, offset.height];
     return getCoordinatesOfGrid(this.#withoutOverlap(ticks), start, start + size, syncWithTicks);
   }

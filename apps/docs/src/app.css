@@ -1,19 +1,19 @@
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/geist';
 @import '@fontsource-variable/jetbrains-mono';
 
 :root {
-  --ink: #14213d;
-  --text: #3c4356;
-  --muted: #686f82;
+  --ink: #14161f;
+  --text: #434857;
+  --muted: #676c7a;
   --line: #e6e7eb;
-  --soft: #f6f6f8;
-  --tint: #ededf1;
-  --accent: #c93a12;
+  --soft: #f7f8fa;
+  --tint: #eceef3;
+  --accent: #c93400;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
   background: #fff;
   font:
-    16px/1.6 'Hanken Grotesk Variable',
+    16px/1.6 'Geist Variable',
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -32,6 +32,7 @@ h3 {
   color: var(--ink);
   line-height: 1.2;
   letter-spacing: -0.02em;
+  font-weight: 650;
   text-wrap: balance;
 }
 h1 {
@@ -67,13 +68,13 @@ code {
   padding: 0.1em 0.35em;
 }
 .container {
-  width: min(1120px, 100% - 2.5rem);
+  width: min(1200px, 100% - 2.5rem);
   margin-inline: auto;
 }
 .button {
   display: inline-block;
   padding: 0.6rem 1.1rem;
-  border: 1px solid var(--line);
+  border: 1px solid #cfd3dd;
   border-radius: 8px;
   color: var(--ink);
   background: #fff;
@@ -91,8 +92,8 @@ code {
   border-color: var(--ink);
 }
 .button.primary:hover {
-  background: #26365c;
-  border-color: #26365c;
+  background: #33363f;
+  border-color: #33363f;
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -116,4 +117,19 @@ td {
 th {
   color: var(--muted);
   font-size: 0.82rem;
+}
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.25rem 1.5rem;
+}
+@media (max-width: 1000px) {
+  .blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

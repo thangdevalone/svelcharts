@@ -14,7 +14,7 @@
   <LineChart {data} title="Orders per day">
     <XAxis dataKey="day" />
     <YAxis />
-    <Tooltip />
-    <Line dataKey="orders" stroke="#3454d1" />
+    <Tooltip variant="card" />
+    <Line dataKey="orders" stroke="#ff3e00" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

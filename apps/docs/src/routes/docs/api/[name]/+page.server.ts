@@ -8,7 +8,7 @@ const usage: Record<string, string> = {
 </LineChart>`,
   BarChart: `<BarChart {data} width={560} height={260} barCategoryGap="20%">
   <XAxis dataKey="day" />
-  <Bar dataKey="orders" fill="#3454d1" />
+  <Bar dataKey="orders" fill="#ff3e00" />
 </BarChart>`,
   AreaChart: `<AreaChart {data} width={560} height={260}>
   <XAxis dataKey="day" />
@@ -17,11 +17,11 @@ const usage: Record<string, string> = {
   ScatterChart: `<ScatterChart width={560} height={260}>
   <XAxis type="number" dataKey="area" />
   <YAxis type="number" dataKey="price" />
-  <Scatter data={houses} fill="#3454d1" />
+  <Scatter data={houses} fill="#ff3e00" />
 </ScatterChart>`,
   ComposedChart: `<ComposedChart {data} width={560} height={260}>
   <XAxis dataKey="month" />
-  <Bar dataKey="orders" fill="#a9b8f0" />
+  <Bar dataKey="orders" fill="#ffb59c" />
   <Line dataKey="returns" />
 </ComposedChart>`,
   PieChart: `<PieChart width={300} height={260}>
@@ -30,7 +30,7 @@ const usage: Record<string, string> = {
   RadarChart: `<RadarChart {data} width={300} height={260}>
   <PolarGrid />
   <PolarAngleAxis dataKey="skill" />
-  <Radar dataKey="points" fill="#3454d1" fillOpacity={0.3} />
+  <Radar dataKey="points" fill="#ff3e00" fillOpacity={0.3} />
 </RadarChart>`,
   RadialBarChart: `<RadialBarChart {data} width={300} height={260} innerRadius="40%">
   <RadialBar dataKey="share" background />
@@ -42,7 +42,7 @@ const usage: Record<string, string> = {
   Sankey: `<Sankey data={{ nodes, links }} width={500} height={300} label />`,
   SunburstChart: `<SunburstChart data={regions} width={300} height={300} />`,
   Pie: `<Pie data={spending} dataKey="value" innerRadius="60%" paddingAngle={2} cornerRadius={6} />`,
-  Radar: `<Radar dataKey="points" stroke="#3454d1" fill="#3454d1" fillOpacity={0.3} />`,
+  Radar: `<Radar dataKey="points" stroke="#ff3e00" fill="#ff3e00" fillOpacity={0.3} />`,
   RadialBar: `<RadialBar dataKey="share" background cornerRadius={8} />`,
   Funnel: `<Funnel data={steps} dataKey="people" nameKey="step" lastShapeType="rectangle" />`,
   Cell: `<Bar dataKey="value">
@@ -55,13 +55,13 @@ const usage: Record<string, string> = {
   Trapezoid: `<Trapezoid x={10} y={10} upperWidth={120} lowerWidth={70} height={40} />`,
   Polygon: `<Polygon points={[{ x: 10, y: 60 }, { x: 40, y: 10 }, { x: 70, y: 60 }]} />`,
   ThemeProvider: `<ThemeProvider theme={darkTheme}>…</ThemeProvider>`,
-  Bar: `<Bar dataKey="orders" fill="#3454d1" radius={[4, 4, 0, 0]} />`,
+  Bar: `<Bar dataKey="orders" fill="#ff3e00" radius={[4, 4, 0, 0]} />`,
   BarStack: `<BarStack radius={6}>
-  <Bar dataKey="done" fill="#0f766e" />
+  <Bar dataKey="done" fill="#ffab2e" />
   <Bar dataKey="open" fill="#8a94a8" />
 </BarStack>`,
-  Area: `<Area dataKey="orders" type="monotone" stroke="#3454d1" fill="#3454d1" />`,
-  Scatter: `<Scatter data={houses} name="Houses" fill="#3454d1" shape="diamond" />`,
+  Area: `<Area dataKey="orders" type="monotone" stroke="#ff3e00" fill="#ff3e00" />`,
+  Scatter: `<Scatter data={houses} name="Houses" fill="#ff3e00" shape="diamond" />`,
   ZAxis: `<ZAxis dataKey="age" range={[60, 400]} />`,
   ReferenceLine: `<ReferenceLine y={10} stroke="red" strokeDasharray="4 4" label="Limit" />`,
   ReferenceArea: `<ReferenceArea x1="Mar" x2="May" fill="gold" label="Sale" />`,
@@ -75,20 +75,31 @@ const usage: Record<string, string> = {
   LabelList: `<Bar dataKey="value">
   <LabelList dataKey="name" position="top" />
 </Bar>`,
-  Rectangle: `<Rectangle x={10} y={10} width={80} height={40} radius={6} fill="#3454d1" />`,
+  Rectangle: `<Rectangle x={10} y={10} width={80} height={40} radius={6} fill="#ff3e00" />`,
   ResponsiveContainer: `<ResponsiveContainer width="100%" height={300}>
   <LineChart {data}>…</LineChart>
 </ResponsiveContainer>`,
-  Line: `<Line dataKey="orders" type="monotone" stroke="#3454d1" strokeWidth={2} dot={false} />`,
+  Line: `<Line dataKey="orders" type="monotone" stroke="#ff3e00" strokeWidth={2} dot={false} />`,
   XAxis: `<XAxis dataKey="day" padding={{ left: 20, right: 20 }} />`,
   YAxis: `<YAxis domain={[0, 100]} unit="%" />`,
   CartesianGrid: `<CartesianGrid vertical={false} strokeDasharray="3 3" />`,
   Tooltip: '<Tooltip formatter={(value) => `${value} kg`} />',
+  TooltipCard: `<Tooltip smooth>
+  {#snippet content(props)}
+    <TooltipCard {...props} indicator="line" />
+  {/snippet}
+</Tooltip>`,
   Legend: `<Legend verticalAlign="top" align="right" />`,
   Text: `<Text x={40} y={20} width={80} textAnchor="middle" value="Breaks into lines" />`,
-  Curve: `<Curve type="monotone" points={[{ x: 0, y: 40 }, { x: 50, y: 10 }, { x: 100, y: 30 }]} stroke="#3454d1" />`,
-  Symbols: `<Symbols type="star" cx={20} cy={20} size={100} fill="#3454d1" />`,
-  Dot: `<Dot cx={20} cy={20} r={5} fill="#3454d1" />`,
+  Curve: `<Curve type="monotone" points={[{ x: 0, y: 40 }, { x: 50, y: 10 }, { x: 100, y: 30 }]} stroke="#ff3e00" />`,
+  LineDrawShape: `<Line dataKey="orders">
+  {#snippet shape(props)}<LineDrawShape {...props} strokeOpacity={0.5} />{/snippet}
+</Line>`,
+  AreaRevealShape: `<Area dataKey="orders">
+  {#snippet shape(props)}<AreaRevealShape {...props} fillOpacity={0.2} />{/snippet}
+</Area>`,
+  Symbols: `<Symbols type="star" cx={20} cy={20} size={100} fill="#ff3e00" />`,
+  Dot: `<Dot cx={20} cy={20} r={5} fill="#ff3e00" />`,
   Cross: `<Cross x={50} y={50} width={100} height={100} stroke="#8a94a8" />`,
   Layer: `<Layer class="my-group">…</Layer>`,
   Surface: `<Surface width={100} height={100}>…</Surface>`,
@@ -131,10 +142,13 @@ const guides: Record<string, string> = {
   LineChart: 'events',
   ResponsiveContainer: 'sizing',
   Line: 'lines',
+  LineDrawShape: 'animation',
+  AreaRevealShape: 'animation',
   XAxis: 'axes',
   YAxis: 'axes',
   CartesianGrid: 'axes',
   Tooltip: 'tooltip',
+  TooltipCard: 'tooltip',
   Legend: 'legend',
 };
 
@@ -148,6 +162,25 @@ import { registerScale } from 'svelcharts';
 import { scaleTime } from 'd3-scale';
 
 registerScale('time', scaleTime);
+\`\`\`
+
+## registerSymbol
+
+Makes a symbol of \`d3-shape\`, or one of your own, available by name for \`<Symbols>\`, \`dot\`, \`legendType\` and the \`shape\` of a \`Scatter\`.
+
+\`\`\`ts
+import { registerSymbol } from 'svelcharts';
+import { symbolDiamond2 } from 'd3-shape';
+
+registerSymbol('diamond2', symbolDiamond2);
+\`\`\`
+
+## interpolate
+
+For your own \`animationInterpolateFn\`: the number between two others. When one of them is missing, the result is the second.
+
+\`\`\`ts
+interpolate(10, 20, 0.5); // 15
 \`\`\`
 
 ## matchByIndex

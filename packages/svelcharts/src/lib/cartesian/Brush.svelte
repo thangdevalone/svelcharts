@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { DataKey, Margin } from '../core/util/types.js';
   import type { DataRange } from '../state/ChartState.svelte.js';
@@ -28,7 +29,7 @@
     dy?: number;
     width?: number;
     height?: number;
-    fill?: string;
+    fill?: Fill;
     stroke?: string;
     /** First and last data entry to show. Changing them moves the brush. */
     startIndex?: number;
@@ -54,6 +55,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
+  import Paint from '../fill/Paint.svelte';
   import Text from '../component/Text.svelte';
   import { getValueByDataKey } from '../core/util/ChartUtils.js';
   import { isNumber } from '../core/util/DataUtils.js';
@@ -293,7 +295,9 @@
   style={css}
 >
   {#if isShown}
-    <rect {x} {y} {width} {height} {fill} {stroke} />
+    <Paint fill={ownFill ?? chart.theme?.brush?.fill} color={fill}>
+      {#snippet children(paint)}<rect {x} {y} {width} {height} fill={paint} {stroke} />{/snippet}
+    </Paint>
     {@render children?.()}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <rect

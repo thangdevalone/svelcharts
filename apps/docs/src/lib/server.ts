@@ -2,23 +2,19 @@ import { marked, type Token, type Tokens } from 'marked';
 import { createHighlighter } from 'shiki';
 
 const highlighter = createHighlighter({
-  themes: ['github-light', 'github-dark'],
-  langs: ['svelte', 'tsx', 'bash', 'ts'],
+  themes: ['github-light'],
+  langs: ['svelte', 'tsx', 'bash', 'ts', 'css'],
 });
 
-export type Language = 'svelte' | 'tsx' | 'bash' | 'ts';
+export type Language = 'svelte' | 'tsx' | 'bash' | 'ts' | 'css';
 export interface Snippet {
   code: string;
   html: string;
 }
 
-export async function highlight(
-  source: string,
-  lang: Language = 'svelte',
-  theme: 'github-light' | 'github-dark' = 'github-light',
-): Promise<Snippet> {
+export async function highlight(source: string, lang: Language = 'svelte'): Promise<Snippet> {
   const code = source.trim();
-  return { code, html: (await highlighter).codeToHtml(code, { lang, theme }) };
+  return { code, html: (await highlighter).codeToHtml(code, { lang, theme: 'github-light' }) };
 }
 
 const sources = import.meta.glob('./examples/*.svelte', { query: '?raw', import: 'default', eager: true });

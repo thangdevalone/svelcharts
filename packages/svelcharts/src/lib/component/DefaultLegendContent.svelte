@@ -4,13 +4,16 @@
   import type { StyleObject } from '../core/util/style.js';
   import type { CartesianLayout, LegendType } from '../core/util/types.js';
 
-  export type { LegendPayload };
-  type LegendEvent = (entry: LegendPayload, index: number, event: MouseEvent) => void;
+  import type { ItemEventHandler, ItemEventProps } from '../state/itemEvents.js';
 
-  export interface DefaultLegendContentProps {
+  export type { LegendPayload };
+
+  export interface DefaultLegendContentProps extends ItemEventProps<LegendPayload> {
     payload?: ReadonlyArray<LegendPayload>;
     layout?: CartesianLayout;
     align?: 'left' | 'center' | 'right';
+    /** Where the legend is. For your own content: the list itself looks the same everywhere. */
+    verticalAlign?: 'top' | 'middle' | 'bottom';
     iconSize?: number;
     /** One icon for all entries, instead of the `legendType` of each series. */
     iconType?: LegendType;
@@ -19,14 +22,14 @@
     /** Returns the text of an entry. */
     formatter?: Formatter;
     labelStyle?: StyleObject;
-    onclick?: LegendEvent;
-    onmouseenter?: LegendEvent;
-    onmouseleave?: LegendEvent;
+    /** Any other handler of an entry, such as `ondblclick`, receives the same. */
+    onclick?: ItemEventHandler<LegendPayload>;
   }
 </script>
 
 <script lang="ts">
   import { toStyleString } from '../core/util/style.js';
+  import { bindTickEvents } from '../cartesian/tickEvents.js';
   import Surface from '../container/Surface.svelte';
   import LegendIcon from './LegendIcon.svelte';
   import { findChart } from '../state/ChartState.svelte.js';
@@ -40,9 +43,7 @@
     inactiveColor = '#ccc',
     formatter,
     labelStyle,
-    onclick,
-    onmouseenter,
-    onmouseleave,
+    ...others
   }: DefaultLegendContentProps = $props();
 
   const chart = findChart();
@@ -62,13 +63,10 @@
   <ul class="recharts-default-legend" style="padding:0;margin:0;text-align:{layout === 'horizontal' ? align : 'left'}">
     {#each payload as entry, i (i)}
       {#if entry.type !== 'none'}
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <li
           class={['recharts-legend-item', `legend-item-${i}`, { inactive: entry.inactive }]}
           style={itemStyle}
-          onclick={onclick && ((event) => onclick(entry, i, event))}
-          onmouseenter={onmouseenter && ((event) => onmouseenter(entry, i, event))}
-          onmouseleave={onmouseleave && ((event) => onmouseleave(entry, i, event))}
+          {...bindTickEvents(others, entry, i)}
         >
           <Surface
             width={iconSize}

@@ -1,6 +1,7 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/SunburstChart.tsx (the parts that need no React)
 
 import { readEntryFill } from '../fill/fillDefinitions.js';
+import type { RechartsFill } from '../fill/RechartsFill.js';
 import { polarToCartesian } from '../util/PolarUtils.js';
 import { scaleLinear } from '../util/scale/d3Scales.js';
 import type { Coordinate, GeometrySector } from '../util/types.js';
@@ -9,7 +10,7 @@ export interface SunburstData {
   [key: string]: any;
   name?: string;
   value?: number;
-  fill?: string;
+  fill?: string | RechartsFill;
   children?: ReadonlyArray<SunburstData>;
 }
 

@@ -22,10 +22,10 @@
     <Bar
       dataKey="steps"
       name="Steps"
-      fill="#a9b8f0"
+      fill="#ffb59c"
       barSize={28}
       radius={[8, 8, 0, 0]}
-      activeBar={{ fill: '#3454d1' }}
+      activeBar={{ fill: '#ff3e00' }}
     />
   </BarChart>
 </ResponsiveContainer>

@@ -156,9 +156,36 @@ async function tryPlayground() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`${origin}/`, { waitUntil: 'load' });
   await page.waitForTimeout(300);
+  const card = page.locator('#BarInteractive');
+  const [first] = await card
+    .locator('.recharts-bar-rectangle path')
+    .evaluateAll((bars) => bars.map((b) => b.getAttribute('d')));
+  await card.getByRole('button', { name: /Mobile/ }).click();
+  await page.waitForTimeout(1800);
+  if ((await card.locator('.recharts-bar-rectangle path').first().getAttribute('d')) === first)
+    problems.push('/: the interactive chart does not change');
+  const fill = () =>
+    card
+      .locator('.recharts-bar-rectangle path')
+      .first()
+      .evaluate((bar) => getComputedStyle(bar).fill);
+  const colour = await fill();
+  await page.getByRole('button', { name: 'Violet' }).click();
+  if ((await fill()) === colour) problems.push('/: choosing a colour does not work');
+  await card.locator('.recharts-wrapper').hover({ position: { x: 300, y: 100 } });
+  await page.waitForTimeout(500);
+  if (!(await card.locator('.svelcharts-tooltip-card').isVisible())) problems.push('/: no tooltip');
+  await card.getByRole('button', { name: 'View code' }).click();
+  await page.locator('dialog[open] pre').first().waitFor();
+  if ((await page.locator('dialog[open]').textContent())?.includes('--chart-1') !== true)
+    problems.push('/: the colours are missing in the code');
+  await page.locator('dialog[open]').getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Svelte 3 and 4' }).click();
+  if ((await page.getByText("'svelcharts/legacy'").count()) !== 1) problems.push('/: no code for Svelte 4');
+
   const form = page.getByRole('form', { name: 'Change the chart' });
   const panel = page
-    .locator('.chart')
+    .locator('.playground .chart')
     .filter({ has: page.locator('.recharts-wrapper') })
     .first();
   const expectShapes = async (what, selector, count) => {

@@ -1,12 +1,14 @@
+<img src="https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/logo.svg" alt="" width="64">
+
 # svelcharts
 
-**Charts for Svelte 5, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
+**Charts for Svelte, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
 the server and works with mouse, touch and keyboard.
 
-[Documentation](https://svelcharts.vercel.app/docs/) · [Examples](https://svelcharts.vercel.app/examples/) · [API](https://svelcharts.vercel.app/docs/api/) ·
+[Documentation](https://svelcharts.vercel.app/docs/) · [Charts to copy](https://svelcharts.vercel.app/charts/) · [API](https://svelcharts.vercel.app/docs/api/) ·
 [Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
 
-![An area with a brush, rounded stacked bars, a donut, a radar and a treemap, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
+![Daily visitors as bars, areas with a gradient, grouped bars and a donut, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
 
 ## Install
 
@@ -14,7 +16,8 @@ the server and works with mouse, touch and keyboard.
 npm install svelcharts
 ```
 
-You need Svelte 5.63 or later. There is nothing to configure and no stylesheet to import.
+There is nothing to configure and no stylesheet to import. With Svelte 5 (5.58.1 or later) import from `svelcharts`. With
+Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.vercel.app/docs/older-svelte/).
 
 ## Your first chart
 
@@ -34,7 +37,7 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
     <XAxis dataKey="day" />
     <YAxis />
     <Tooltip />
-    <Bar dataKey="orders" fill="#1f63d0" radius={[6, 6, 0, 0]} />
+    <Bar dataKey="orders" fill="#ff3e00" radius={[6, 6, 0, 0]} />
   </BarChart>
 </ResponsiveContainer>
 ```
@@ -56,7 +59,7 @@ You need Svelte 5.63 or later. There is nothing to configure and no stylesheet t
 **Attributes.** Colours, widths and dashes are props. Corners are rounded with `radius`.
 
 ```svelte
-<Bar dataKey="orders" fill="#1f63d0" radius={[6, 6, 0, 0]} />
+<Bar dataKey="orders" fill="#ff3e00" radius={[6, 6, 0, 0]} />
 <Line dataKey="visits" type="monotone" stroke="var(--brand)" strokeWidth={3} strokeLinecap="round" dot={false} />
 ```
 

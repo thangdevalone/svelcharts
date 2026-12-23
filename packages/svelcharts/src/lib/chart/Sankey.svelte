@@ -1,5 +1,6 @@
 <!-- Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/Sankey.tsx -->
 <script lang="ts" module>
+  import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelListProp } from '../component/LabelList.svelte';
   import type { SankeyData, SankeyLinkShape, SankeyNodeShape, SankeyVerticalAlign } from '../core/chart/Sankey.js';
@@ -23,6 +24,8 @@
   export interface SankeyProps extends DiagramProps {
     /** `nodes`, and `links` whose `source` and `target` are positions in that list. */
     data: SankeyData;
+    /** Which value of a link the tooltip shows. The width of a link is always its `value`. */
+    dataKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Where the nodes have their name. */
     nameKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     nodeWidth?: number;
@@ -39,7 +42,7 @@
     /** `'justify'` puts nodes without outgoing links into the last column. */
     align?: 'left' | 'justify';
     /** An object sets attributes of the nodes, a snippet draws them. */
-    node?: RectangleProps | Snippet<[SankeyNodeProps]>;
+    node?: (Omit<RectangleProps, 'fill'> & { fill?: Fill }) | Snippet<[SankeyNodeProps]>;
     /** An object sets attributes of the links, a snippet draws them. */
     link?: SvgProps<SVGPathElement> | Snippet<[SankeyLinkProps]>;
     /** `true` writes the names on the nodes. More options: `<LabelList>`. */
@@ -58,6 +61,7 @@
 
   let {
     data,
+    dataKey = 'value',
     nameKey = 'name',
     nodeWidth = 10,
     nodePadding = 10,
@@ -89,6 +93,7 @@
 <ChartRoot {...others} {options} bind:svgRef>
   <SankeyDiagram
     {data}
+    {dataKey}
     {nameKey}
     {nodeWidth}
     {nodePadding}

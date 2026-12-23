@@ -24,9 +24,9 @@
     <CartesianGrid stroke="#e6e7eb" />
     <XAxis dataKey="month" tickLine={false} />
     <YAxis axisLine={false} tickLine={false} width={40} domain={[0, 400]} />
-    <ReferenceLine y={250} stroke="#d64216" label={{ value: 'Goal', fill: '#d64216', background: true }} />
-    <Line dataKey="users" stroke="#3454d1" strokeWidth={2}>
-      <LabelList position="top" fill="white" background={{ fill: '#3454d1', rx: 8, padding: { x: 7, y: 2 } }} />
+    <ReferenceLine y={250} stroke="#22262f" label={{ value: 'Goal', fill: '#22262f', background: true }} />
+    <Line dataKey="users" stroke="#ff3e00" strokeWidth={2}>
+      <LabelList position="top" fill="white" background={{ fill: '#ff3e00', rx: 8, padding: { x: 7, y: 2 } }} />
     </Line>
   </LineChart>
 </ResponsiveContainer>

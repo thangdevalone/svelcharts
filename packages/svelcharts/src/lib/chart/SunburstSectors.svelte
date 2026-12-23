@@ -12,6 +12,8 @@
   import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
   import type { TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
+  import Paint from '../fill/Paint.svelte';
+  import { getEntryFill, toFillColor, toFillObject } from '../fill/paints.js';
   import { getIndexedLooks, getPageBackground } from '../theme/looks.js';
   import Sector, { type SectorProps } from '../shape/Sector.svelte';
   import { getChart } from '../state/ChartState.svelte.js';
@@ -32,7 +34,7 @@
     cy,
     startAngle = 0,
     endAngle = 360,
-    fill: ownFill,
+    fill: ownFillProp,
     stroke: ownStroke,
     cornerRadius,
     shape,
@@ -44,9 +46,10 @@
     children,
   }: SunburstChartProps = $props();
 
+  const ownFill = $derived(toFillColor(ownFillProp));
   const chart = getChart('SunburstChart');
   /** With a theme, every sector of the first ring gets the next of its colours, and those outside of it get the same. */
-  const looks = $derived(getIndexedLooks(chart.theme, { fill: ownFill, stroke: ownStroke }));
+  const looks = $derived(getIndexedLooks(chart.theme, { fill: ownFillProp, stroke: ownStroke }));
   const fill = $derived(ownFill ?? (looks ? undefined : '#333'));
   const stroke = $derived(ownStroke ?? (looks ? undefined : '#FFF'));
   const defaultTextOptions = {
@@ -133,6 +136,13 @@
     return { ...look, ...own, fill, stroke: line, strokeWidth };
   }
 
+  /** The gradient or pattern: of the data, of the chart, or of the theme. */
+  const getSectorPaint = ({ branch, payload }: SunburstSector) =>
+    getEntryFill(
+      payload,
+      looks && !isOwnColor && !hasOwnColors(payload) ? looks(branch).paint : toFillObject(ownFillProp),
+    );
+
   setSeries({
     name: 'Sunburst',
     isFilled: true,
@@ -182,17 +192,22 @@
         {#if typeof shape === 'function'}
           {@render shape(sector)}
         {:else}
-          <Sector
-            {...getSectorLook(sector)}
-            cornerRadius={cornerRadius ?? chart.theme?.shape?.sectorRadius}
-            {...shape}
-            cx={sector.cx}
-            cy={sector.cy}
-            innerRadius={sector.innerRadius}
-            outerRadius={sector.outerRadius}
-            startAngle={sector.startAngle}
-            endAngle={sector.endAngle}
-          />
+          <Paint fill={getSectorPaint(sector)} color={sector.fill}>
+            {#snippet children(paint)}
+              <Sector
+                {...getSectorLook(sector)}
+                fill={paint}
+                cornerRadius={cornerRadius ?? chart.theme?.shape?.sectorRadius}
+                {...shape}
+                cx={sector.cx}
+                cy={sector.cy}
+                innerRadius={sector.innerRadius}
+                outerRadius={sector.outerRadius}
+                startAngle={sector.startAngle}
+                endAngle={sector.endAngle}
+              />
+            {/snippet}
+          </Paint>
         {/if}
       </g>
     {/each}

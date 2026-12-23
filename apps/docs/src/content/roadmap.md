@@ -15,6 +15,7 @@ svelcharts is young. Until version 1.0, a release may change how something works
 | Brush, synchronised charts, touch, functions for your own parts  | Ready      |
 | Themes: light, dark, automatic, rounded                          | Ready      |
 | Backgrounds of labels, gradients and patterns, also in themes    | Ready      |
+| Svelte 3, 4 and 5                                                | Ready      |
 | Chrome, Firefox and WebKit, the engine of Safari                 | Tested     |
 | Tests on real phones and with screen readers                     | Before 1.0 |
 

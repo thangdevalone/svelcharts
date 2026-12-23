@@ -2,9 +2,9 @@
   import { ResponsiveContainer, Tooltip, Treemap } from 'svelcharts';
 
   const groups = [
-    { name: 'Media', colour: '#3454d1', sizes: { Photos: 240, Videos: 310, Music: 95 } },
-    { name: 'Work', colour: '#0f766e', sizes: { Projects: 180, Mail: 60 } },
-    { name: 'System', colour: '#d64216', sizes: { Apps: 130, Cache: 45 } },
+    { name: 'Media', colour: '#ff3e00', sizes: { Photos: 240, Videos: 310, Music: 95 } },
+    { name: 'Work', colour: '#a32c00', sizes: { Projects: 180, Mail: 60 } },
+    { name: 'System', colour: '#22262f', sizes: { Apps: 130, Cache: 45 } },
   ];
   const data = groups.map(({ name, colour, sizes }) => ({
     name,

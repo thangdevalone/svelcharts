@@ -3,7 +3,7 @@
 
   let used = $state(68);
   const data = $derived([
-    { name: 'Used', value: used, fill: used > 80 ? '#d64216' : '#3454d1' },
+    { name: 'Used', value: used, fill: used > 80 ? '#22262f' : '#ff3e00' },
     { name: 'Free', value: 100 - used, fill: '#e6e7eb' },
   ]);
 </script>
@@ -24,7 +24,7 @@
       stroke="none"
       animationDuration={300}
     >
-      <Label value="{used}%" position="center" dy={-18} fontSize={30} fontWeight={700} fill="#14213d" />
+      <Label value="{used}%" position="center" dy={-18} fontSize={30} fontWeight={700} fill="#14161f" />
     </Pie>
   </PieChart>
 </ResponsiveContainer>

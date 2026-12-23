@@ -8,10 +8,13 @@
 
   const path = $derived(page.url.pathname);
   const isApi = $derived(path.startsWith('/docs/api'));
+  const isChangelog = $derived(path.startsWith('/docs/changelog'));
   const links = $derived([
-    { title: 'Docs', href: '/docs/', isCurrent: path.startsWith('/docs') && !isApi },
+    { title: 'Docs', href: '/docs/', isCurrent: path.startsWith('/docs') && !isApi && !isChangelog },
     { title: 'API', href: '/docs/api/', isCurrent: isApi },
+    { title: 'Charts', href: '/charts/', isCurrent: path.startsWith('/charts') },
     { title: 'Examples', href: '/examples/', isCurrent: path.startsWith('/examples') },
+    { title: 'Changelog', href: '/docs/changelog/', isCurrent: isChangelog },
   ]);
 </script>
 
@@ -33,7 +36,7 @@
     </a>
     <nav aria-label="Main">
       {#each links as { title, href, isCurrent } (href)}
-        <a {href} aria-current={isCurrent ? 'page' : undefined}>{title}</a>
+        <a {href} class={{ outside: title === 'Changelog' }} aria-current={isCurrent ? 'page' : undefined}>{title}</a>
       {/each}
       <a class="outside" href={github}>GitHub</a>
       <a class="outside" href={npm}>npm</a>
@@ -46,7 +49,7 @@
 <footer>
   <div class="container">
     <div class="about">
-      <a class="logo" href="/"><Logo />svelcharts</a>
+      <a class="logo" href="/"><Logo size={22} />svelcharts</a>
       <p>
         MIT licence. Contains code ported from <a href="https://github.com/recharts/recharts">Recharts</a>, also MIT.
         Not affiliated with or endorsed by the Recharts project.
@@ -96,8 +99,8 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font-weight: 700;
-    font-size: 1.3rem;
+    font-weight: 650;
+    font-size: 1.2rem;
     letter-spacing: -0.03em;
     color: var(--ink);
     text-decoration: none;
@@ -120,8 +123,9 @@
     min-height: 70vh;
   }
   footer {
-    border-top: 1px solid var(--line);
+    margin-top: 7rem;
     padding-block: 3rem;
+    border-top: 1px solid var(--line);
   }
   footer .container {
     display: grid;
@@ -131,7 +135,9 @@
   footer p {
     margin: 1rem 0 0;
     max-width: 28rem;
-    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  footer nav a {
     font-size: 0.93rem;
   }
   footer nav {
@@ -141,8 +147,15 @@
     gap: 0.6rem 2rem;
   }
   @media (max-width: 640px) {
+    header .container {
+      gap: 0.25rem 0.75rem;
+    }
+    header .logo {
+      gap: 0.4rem;
+      font-size: 1.15rem;
+    }
     header nav {
-      gap: 0.25rem 1rem;
+      gap: 0.25rem 0.8rem;
     }
     footer .container {
       grid-template-columns: minmax(0, 1fr);

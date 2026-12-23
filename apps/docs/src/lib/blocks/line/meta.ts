@@ -1,0 +1,80 @@
+import type { Category } from '../types.js';
+
+export default {
+  id: 'line',
+  title: 'Line charts',
+  description: 'Show how values change over time.',
+  order: 3,
+  blocks: [
+    {
+      name: 'LineInteractive',
+      title: 'Interactive',
+      description: 'Every day of the last 3 months',
+      isWide: true,
+      hasOwnHeader: true,
+    },
+    {
+      name: 'LineDefault',
+      title: 'Smooth',
+      description: 'January to June 2026',
+      trend: 'Up by 10.3% in June',
+      note: 'Active members per month',
+    },
+    {
+      name: 'LineLinear',
+      title: 'Straight',
+      description: 'Monday to Sunday',
+      trend: 'Monday is the busiest day',
+      note: 'Calls to the help desk per day',
+    },
+    {
+      name: 'LineStep',
+      title: 'Steps',
+      description: 'From 8 in the morning to 8 in the evening',
+      trend: 'Most staff work at dinner time',
+      note: 'Staff at work in a restaurant',
+    },
+    {
+      name: 'LineMultiple',
+      title: 'Multiple',
+      description: 'January to June 2026',
+      trend: '€37k of profit in June',
+      note: 'Income and costs per month',
+    },
+    {
+      name: 'LineDots',
+      title: 'Dots',
+      description: 'January to June 2026',
+      trend: 'Doubled since January',
+      note: 'Bookings per month',
+    },
+    {
+      name: 'LineDotsCustom',
+      title: 'Own dots',
+      description: 'March to September 2026',
+      trend: 'July was the sunniest month',
+      note: 'Hours of sunshine per month',
+    },
+    {
+      name: 'LineDotsColors',
+      title: 'Dots in colours',
+      description: 'June 2026',
+      trend: 'The largest group is 25 to 34',
+      note: 'Members of a sports club by age',
+    },
+    {
+      name: 'LineLabel',
+      title: 'Values',
+      description: 'January to June 2026',
+      trend: 'Up by 5.1% in June',
+      note: 'Reviews per month',
+    },
+    {
+      name: 'LineLabelCustom',
+      title: 'Names',
+      description: 'A Saturday in June',
+      trend: 'Dinner brings the most guests',
+      note: 'Guests of a hotel restaurant',
+    },
+  ],
+} satisfies Category;

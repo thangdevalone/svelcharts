@@ -11,7 +11,7 @@ There are several ways to change a chart. Start with the first one and go on onl
 Colours and widths are props. So are other SVG attributes, such as `strokeDasharray` or `opacity`: a part passes them on to its shape.
 
 ```svelte
-<Line dataKey="orders" stroke="#3454d1" strokeWidth={2} strokeDasharray="4 4" />
+<Line dataKey="orders" stroke="#ff3e00" strokeWidth={2} strokeDasharray="4 4" />
 ```
 
 Leave a part out, or set it to `false`, and it is gone. A quiet chart often looks better than a full one:
@@ -21,7 +21,7 @@ Leave a part out, or set it to `false`, and it is gone. A quiet chart often look
 <YAxis hide />
 ```
 
-The `fill` of a series can be a gradient or a pattern. The legend shows it as well, and the tooltip uses the plain `color`.
+The `fill` of a series can be a gradient or a pattern. The legend shows it as well, and the tooltip uses the plain `color`. The same works for `ReferenceArea`, `ReferenceDot`, `CartesianGrid`, `PolarGrid`, `Brush`, `Treemap`, `SunburstChart`, the `node` of a `Sankey`, and the `dot` of a `Line`.
 
 [example Patterns]
 
@@ -87,12 +87,26 @@ Draw SVG elements in these snippets. Only the `content` of a `Tooltip` and of a 
 | `dot`, `activeDot`  | `Line`, `Area`   | A point, and the one at the pointer  |
 | `activeShape`       | `Scatter`        | The point under the pointer          |
 | `shape`             | `Bar`, `Scatter` | A bar or a point                     |
+| `shape`             | `Line`, `Area`   | The line, or the filling             |
 | `activeBar`         | `Bar`            | The bar at the pointer               |
 | `background`        | `Bar`            | What is behind a bar                 |
 | `tick`              | `XAxis`, `YAxis` | The label of a tick                  |
 | `content`           | `LabelList`      | The label of a shape                 |
 | `content`, `cursor` | `Tooltip`        | The box, and the line at the pointer |
 | `content`           | `Legend`         | The list of the series               |
+
+A symbol of your own needs no snippet. Register it once, and use its name for `dot`, `legendType` and the `shape` of a `Scatter`:
+
+```ts
+import { registerSymbol } from 'svelcharts';
+
+registerSymbol('slab', {
+  draw(path, size) {
+    const width = Math.sqrt(size * 3); // `size` is the area
+    path.rect(-width / 2, -width / 6, width, width / 3);
+  },
+});
+```
 
 ## 7. Your own components
 

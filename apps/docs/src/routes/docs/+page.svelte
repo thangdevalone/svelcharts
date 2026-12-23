@@ -8,14 +8,18 @@
 
 <svelte:head>
   <title>Get started: svelcharts</title>
-  <meta name="description" content="Install svelcharts and draw your first chart in Svelte 5." />
+  <meta name="description" content="Install svelcharts and draw your first chart in Svelte." />
 </svelte:head>
 
 <h1>Get started</h1>
 
 <h2>1. Install</h2>
-<p>You need Svelte 5.63 or later. There is nothing to configure and no stylesheet to import.</p>
+<p>There is nothing to configure and no stylesheet to import. You need Svelte 5.58.1 or later.</p>
 <Install commands={data.install} />
+<p>
+  Still on Svelte 3 or 4? Import from <code>svelcharts/legacy</code> instead.
+  <a href="/docs/older-svelte/">Read more</a>
+</p>
 
 <h2>2. Draw a chart</h2>
 <p>

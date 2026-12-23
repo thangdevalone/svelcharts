@@ -15,6 +15,7 @@
     "docs": "pnpm run build && pnpm --filter @svelcharts/docs dev",
     "test": "pnpm -r --parallel run test",
     "test:consumer": "node scripts/test-consumer.mjs",
+    "test:legacy": "node scripts/test-legacy.mjs",
     "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {

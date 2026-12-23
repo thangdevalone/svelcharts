@@ -14,6 +14,6 @@
     <XAxis dataKey="tick" />
     <YAxis />
     <Tooltip isAnimationActive={false} />
-    <Line dataKey="level" stroke="#0f766e" dot={false} isAnimationActive={false} />
+    <Line dataKey="level" stroke="#ff3e00" dot={false} isAnimationActive={false} />
   </LineChart>
 </ResponsiveContainer>

@@ -33,7 +33,7 @@
     <YAxis axisLine={false} tickLine={false} width={32} />
     <Tooltip cursor={false} />
     <Legend />
-    <Bar dataKey="actual" name="Actual" fill={{ color: '#3454d1', definition: fade }} />
-    <Bar dataKey="plan" name="Plan" fill={{ color: '#d64216', definition: stripes }} />
+    <Bar dataKey="actual" name="Actual" fill={{ color: '#ff3e00', definition: fade }} />
+    <Bar dataKey="plan" name="Plan" fill={{ color: '#22262f', definition: stripes }} />
   </BarChart>
 </ResponsiveContainer>

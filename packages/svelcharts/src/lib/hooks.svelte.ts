@@ -14,6 +14,7 @@ import type {
   TickItem,
 } from './core/util/types.js';
 import type { AxisPipeline, CartesianAxisKind } from './state/AxisPipeline.svelte.js';
+import type { ChartTheme } from './theme/ChartTheme.js';
 import { getChartInPlace, type ChartState } from './state/ChartState.svelte.js';
 
 /**
@@ -113,6 +114,9 @@ export const useMargin = (): Reading<Partial<Margin>> => read('useMargin', (char
 export const useChartWidth = (): Reading<number> => read('useChartWidth', (chart) => chart.width);
 export const useChartHeight = (): Reading<number> => read('useChartHeight', (chart) => chart.height);
 export const useChartLayout = (): Reading<LayoutType> => read('useChartLayout', (chart) => chart.props.layout);
+
+/** The theme of the chart: its own, or the one from the `ThemeProvider` around it. */
+export const useTheme = (): Reading<ChartTheme | undefined> => read('useTheme', (chart) => chart.theme);
 
 export const useIsTooltipActive = (): Reading<boolean> => read('useIsTooltipActive', (chart) => chart.tooltip.isActive);
 /** Value of the active point on the category axis. */

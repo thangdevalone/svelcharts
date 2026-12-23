@@ -13,7 +13,7 @@
   <BarChart {data} layout="vertical" barCategoryGap={6} title="Projects per language">
     <XAxis type="number" hide />
     <YAxis type="category" dataKey="language" hide />
-    <Bar dataKey="projects" fill="#3454d1" radius={6}>
+    <Bar dataKey="projects" fill="#ff3e00" radius={6}>
       <LabelList dataKey="language" position="insideLeft" offset={12} fill="#fff" />
       <LabelList dataKey="projects" position="insideRight" offset={12} fill="#fff" fontWeight={600} />
     </Bar>

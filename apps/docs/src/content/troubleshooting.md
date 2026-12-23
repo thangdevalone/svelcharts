@@ -30,6 +30,10 @@ Pass the scale as an object, or register it first. See [other scales](/docs/axes
 
 The server and the browser had different data. Random numbers and local time are the usual reasons. See [server rendering](/docs/ssr/).
 
+## Errors about `$props`, `$derived` or `{const …}` while building
+
+Your Svelte is older than 5.58.1. Update it, or with Svelte 3 and 4 import from [`svelcharts/legacy`](/docs/older-svelte/).
+
 ## Something else
 
 Search the [issues](https://github.com/thangdevalone/svelcharts/issues) or open a new one. A small example that shows the problem helps the most.

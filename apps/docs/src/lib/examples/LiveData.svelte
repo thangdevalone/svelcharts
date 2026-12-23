@@ -17,6 +17,6 @@
     <XAxis dataKey="name" />
     <YAxis domain={[0, 100]} />
     <Tooltip />
-    <Line type="monotone" dataKey="value" stroke="#3454d1" strokeWidth={2} animationDuration={600} />
+    <Line type="monotone" dataKey="value" stroke="#ff3e00" strokeWidth={2} animationDuration={600} />
   </LineChart>
 </ResponsiveContainer>

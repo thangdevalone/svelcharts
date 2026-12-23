@@ -27,7 +27,7 @@
     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
     <Tooltip />
     <Legend />
-    <Radar dataKey="lena" name="Lena" stroke="#3454d1" fill="#3454d1" fillOpacity={0.25} strokeWidth={2} />
-    <Radar dataKey="omar" name="Omar" stroke="#d64216" fill="#d64216" fillOpacity={0.2} strokeWidth={2} />
+    <Radar dataKey="lena" name="Lena" stroke="#ff3e00" fill="#ff3e00" fillOpacity={0.25} strokeWidth={2} />
+    <Radar dataKey="omar" name="Omar" stroke="#22262f" fill="#22262f" fillOpacity={0.2} strokeWidth={2} />
   </RadarChart>
 </ResponsiveContainer>

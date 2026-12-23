@@ -60,8 +60,16 @@ Give the axes ids, and point every line at one of them.
 
 ## Grid
 
-`CartesianGrid` draws lines at the ticks. Use `horizontal={false}` or `vertical={false}` to drop one direction, and `strokeDasharray` for dashes. `horizontalFill` takes colours for stripes.
+`CartesianGrid` draws lines at the ticks. Use `horizontal={false}` or `vertical={false}` to drop one direction, and `strokeDasharray` for dashes. `horizontalFill` takes colours, gradients and patterns for stripes.
 
 ```svelte
 <CartesianGrid vertical={false} strokeDasharray="3 3" />
+```
+
+For lines at other places, give their positions in pixels as `horizontalPoints`, or calculate them from the axis:
+
+```svelte
+<CartesianGrid
+  horizontalCoordinatesGenerator={({ yAxis }) => [0, 50, 90].map((value) => yAxis.scale?.map(value) ?? 0)}
+/>
 ```

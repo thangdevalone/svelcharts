@@ -48,10 +48,10 @@
     { value: 'step', title: 'Steps' },
   ] as const;
   const colours = [
-    { title: 'Cobalt', main: '#3454d1', light: '#a9b8f0' },
-    { title: 'Teal', main: '#0f766e', light: '#7cc4bb' },
-    { title: 'Orange', main: '#d64216', light: '#f5b29d' },
-    { title: 'Ink', main: '#14213d', light: '#a3adc2' },
+    { title: 'Orange', main: '#ff3e00', light: '#2a2e3a' },
+    { title: 'Blue', main: '#3454d1', light: '#a9b8f0' },
+    { title: 'Teal', main: '#0f766e', light: '#8fd3cb' },
+    { title: 'Ink', main: '#14161f', light: '#b4b9c6' },
   ];
 
   let kind = $state<(typeof kinds)[number]['value']>('bar');
@@ -67,7 +67,7 @@
   const shares = $derived([
     { name: 'online', value: 372, fill: main },
     { name: 'shops', value: 345, fill: light },
-    { name: 'partners', value: 120, fill: '#dfe4ee' },
+    { name: 'partners', value: 120, fill: '#e4e5ea' },
   ]);
   const fillIn = (text: string, show: (value: string) => string) =>
     text
@@ -83,7 +83,7 @@
   <CartesianGrid vertical={false} stroke="#e6e7eb" />
   <XAxis dataKey="month" tickLine={false} />
   <YAxis width={36} axisLine={false} tickLine={false} />
-  <Tooltip />
+  <Tooltip variant="card" />
   <Legend />
 {/snippet}
 
@@ -112,7 +112,7 @@
           </LineChart>
         {:else if kind === 'pie'}
           <PieChart title="Orders per channel">
-            <Tooltip />
+            <Tooltip variant="card" />
             <Legend />
             <Pie
               data={shares}
@@ -187,6 +187,7 @@
     min-height: 28rem;
     border: 1px solid var(--line);
     border-radius: 12px;
+    background: #fff;
   }
   .left {
     display: flex;
@@ -317,7 +318,8 @@
     display: grid;
     min-width: 0;
     border-radius: 0 11px 11px 0;
-    background: var(--ink);
+    border-left: 1px solid var(--line);
+    background: var(--soft);
   }
   .source :global(.code) {
     margin: 0;
@@ -325,20 +327,12 @@
     min-width: 0;
     background: none;
   }
-  .source :global(button) {
-    color: #c9d0e0;
-    background: none;
-    border-color: #4a5878;
-  }
-  .source :global(button:hover) {
-    color: #fff;
-  }
   .source :global(pre) {
     padding: 1.25rem;
   }
   .source :global(mark) {
     color: inherit;
-    background: #3a4b75;
+    background: #ffe3d9;
     border-radius: 3px;
     padding: 1px 0;
   }
@@ -348,6 +342,8 @@
       min-height: 0;
     }
     .source {
+      border-top: 1px solid var(--line);
+      border-left: 0;
       border-radius: 0 0 11px 11px;
     }
   }

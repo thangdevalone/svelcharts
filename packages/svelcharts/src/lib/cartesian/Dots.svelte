@@ -8,6 +8,8 @@
   import { toStyleString, type StyleObject } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import type { DataKey, DotType } from '../core/util/types.js';
+  import Paint from '../fill/Paint.svelte';
+  import { toFillColor } from '../fill/paints.js';
   import Symbols from '../shape/Symbols.svelte';
   import type { SvgProps } from '../types.js';
   import type { LineDot, LineDotProps } from './Line.svelte';
@@ -35,6 +37,8 @@
   const symbol = $derived(getDotSymbol(dot as DotType));
   const own = $derived((typeof dot === 'object' ? dot : {}) as Record<string, unknown>);
   const shared = $derived<Record<string, unknown>>({ r: 3, ...base, id: undefined, fillOpacity: 1, ...own });
+  const color = $derived(toFillColor(shared.fill) ?? (base.fill as string | undefined));
+  const size = $derived(2 * Number(shared.r));
   const attributes = $derived(toSvgAttributes(shared));
   const style = $derived(toStyleString(shared.style as StyleObject | string | undefined));
 
@@ -61,7 +65,7 @@
   });
 </script>
 
-<g class={['recharts-layer', className]} clip-path={clipPath}>
+{#snippet marks(paint: string | undefined)}
   {#each points as point, i (i)}
     {#if isWellBehavedNumber(point.x) && isWellBehavedNumber(point.y)}
       {#if typeof dot === 'function'}
@@ -69,17 +73,19 @@
       {:else if symbol}
         <Symbols
           {...shared}
+          fill={paint}
           {...ownAttributes(point.payload)}
           class={['recharts-dot', dotClass, own.class as string]}
           type={symbol}
           cx={point.x}
           cy={point.y}
-          size={2 * Number(shared.r)}
+          {size}
           sizeType="diameter"
         />
       {:else}
         <circle
           {...attributes}
+          fill={paint}
           {...toSvgAttributes(ownAttributes(point.payload) ?? {})}
           {style}
           class={['recharts-dot', dotClass, own.class as string]}
@@ -89,4 +95,8 @@
       {/if}
     {/if}
   {/each}
+{/snippet}
+
+<g class={['recharts-layer', className]} clip-path={clipPath}>
+  <Paint fill={shared.fill} {color} bounds={{ width: size, height: size }} children={marks} />
 </g>

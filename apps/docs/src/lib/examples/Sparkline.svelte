@@ -24,9 +24,9 @@
             title="Views of {page}"
           >
             <YAxis hide domain={['dataMin', 'dataMax']} />
-            <Line dataKey="value" stroke="#3454d1" strokeWidth={2}>
+            <Line dataKey="value" stroke="#ff3e00" strokeWidth={2}>
               {#snippet dot({ cx, cy, index })}
-                {#if index === views.length - 1}<circle {cx} {cy} r="3.5" fill="#3454d1" />{/if}
+                {#if index === views.length - 1}<circle {cx} {cy} r="3.5" fill="#ff3e00" />{/if}
               {/snippet}
             </Line>
           </LineChart>

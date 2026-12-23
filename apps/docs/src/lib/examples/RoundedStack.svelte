@@ -29,9 +29,9 @@
     <Legend itemSorter={null} />
     <!-- Rounds whatever is on top, also in March, where one plan is missing. -->
     <BarStack radius={[10, 10, 0, 0]}>
-      <Bar dataKey="basic" name="Basic" fill="#3454d1" />
-      <Bar dataKey="team" name="Team" fill="#a9b8f0" />
-      <Bar dataKey="company" name="Company" fill="#14213d" />
+      <Bar dataKey="basic" name="Basic" fill="#ff3e00" />
+      <Bar dataKey="team" name="Team" fill="#ffb59c" />
+      <Bar dataKey="company" name="Company" fill="#14161f" />
     </BarStack>
   </BarChart>
 </ResponsiveContainer>

@@ -1,19 +1,7 @@
 import { installCommands } from '#lib/install.server.js';
 import type { Templates } from '#lib/landing/Playground.svelte';
+import orders from '#lib/landing/Orders.svelte?raw';
 import { highlight } from '#lib/server.js';
-
-const sources = import.meta.glob<string>('../lib/landing/*.svelte', { query: '?raw', import: 'default', eager: true });
-const source = (name: string) => sources[`../lib/landing/${name}.svelte`]!;
-
-/** The part of a source between two texts, both included, moved to the left edge. */
-function excerpt(name: string, start: string, end: string) {
-  const text = source(name);
-  const from = text.indexOf(start);
-  const to = text.indexOf(end, from);
-  if (from < 0 || to < 0) throw new Error(`${name} does not contain ${start} … ${end}`);
-  const indent = ' '.repeat(from - text.lastIndexOf('\n', from) - 1);
-  return text.slice(from, to + end.length).replaceAll(`\n${indent}`, '\n');
-}
 
 // What the playground draws. The odd values are replaced with the ones of its controls.
 const chart = (name: string, series: string, props = '') =>
@@ -23,26 +11,24 @@ const chart = (name: string, series: string, props = '') =>
     <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="month" tickLine={false} />
     <YAxis width={36} axisLine={false} tickLine={false} />
-    <Tooltip />
+    <Tooltip variant="card" />
     <Legend />
 ${series.replace(/^/gm, '    ')}
   </${name}>
 </ResponsiveContainer>`,
-    'svelte',
-    'github-dark',
   );
 
 const pie = () =>
   highlight(
     `<ResponsiveContainer width="100%" height={300}>
   <PieChart>
-    <Tooltip />
+    <Tooltip variant="card" />
     <Legend />
     <Pie
       data={[
         { name: 'online', value: 372, fill: '#c00001' },
         { name: 'shops', value: 345, fill: '#c00002' },
-        { name: 'partners', value: 120, fill: '#dfe4ee' },
+        { name: 'partners', value: 120, fill: '#e4e5ea' },
       ]}
       dataKey="value"
       innerRadius="58%"
@@ -51,8 +37,6 @@ const pie = () =>
     />
   </PieChart>
 </ResponsiveContainer>`,
-    'svelte',
-    'github-dark',
   );
 
 async function templates(): Promise<Templates> {
@@ -130,43 +114,11 @@ async function templates(): Promise<Templates> {
   return { bar, stackedBar, line, area, stackedArea, pie: await pie() };
 }
 
+const first = orders.replace(/ initialDimension=\{\{.*?\}\}/, '');
+
 export const load = async () => ({
   install: await installCommands(),
   templates: await templates(),
-  orders: await highlight(source('Orders')),
-  shape: await highlight(excerpt('OwnShape', '<Bar dataKey', '</Bar>')),
-  tooltip: await highlight(excerpt('OwnTooltip', '<Tooltip', '</Tooltip>')),
-  theme: await highlight(`${excerpt('OwnTheme', '<Area\n', '/>')}
-
-<style>
-  ${excerpt('OwnTheme', '.chart {', '}').replaceAll('\n', '\n  ')}
-  ${excerpt('OwnTheme', '.chart.dark {', '}').replaceAll('\n', '\n  ')}
-</style>`),
-  recharts: await highlight(
-    `<LineChart width={480} height={260} data={data}>
-  <XAxis dataKey="day" />
-  <YAxis />
-  <Tooltip content={<OrderCard />} />
-  <Line
-    dataKey="orders"
-    stroke="#3454d1"
-    onClick={select}
-  />
-</LineChart>`,
-    'tsx',
-  ),
-  svelcharts: await highlight(`<LineChart width={480} height={260} {data}>
-  <XAxis dataKey="day" />
-  <YAxis />
-  <Tooltip>
-    {#snippet content(props)}
-      <OrderCard {...props} />
-    {/snippet}
-  </Tooltip>
-  <Line
-    dataKey="orders"
-    stroke="#3454d1"
-    onclick={select}
-  />
-</LineChart>`),
+  orders: await highlight(first),
+  ordersOld: await highlight(first.replace("'svelcharts'", "'svelcharts/legacy'").replace(' lang="ts"', '')),
 });

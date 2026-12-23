@@ -1,0 +1,80 @@
+import type { Category } from '../types.js';
+
+export default {
+  id: 'bar',
+  title: 'Bar charts',
+  description: 'Compare values side by side, stacked or from left to right.',
+  order: 2,
+  blocks: [
+    {
+      name: 'BarInteractive',
+      title: 'Interactive',
+      description: 'Every day of the last 3 months',
+      isWide: true,
+      hasOwnHeader: true,
+    },
+    {
+      name: 'BarDefault',
+      title: 'Rounded',
+      description: 'January to June 2026',
+      trend: 'Up by 9.1% in June',
+      note: 'New customers per month',
+    },
+    {
+      name: 'BarHorizontal',
+      title: 'Horizontal',
+      description: 'June 2026',
+      trend: 'Billing leads with 184 tickets',
+      note: 'Support tickets by topic',
+    },
+    {
+      name: 'BarMultiple',
+      title: 'Multiple',
+      description: 'January to June 2026',
+      trend: 'Up by 4.4% this month',
+      note: 'Visitors of the last 6 months',
+    },
+    {
+      name: 'BarStacked',
+      title: 'Stacked',
+      description: 'January to June 2026',
+      trend: 'Up by 11.7% in June',
+      note: 'Orders online and in store',
+    },
+    {
+      name: 'BarLabel',
+      title: 'Values on top',
+      description: 'Monday to Saturday',
+      trend: 'Friday is the busiest day',
+      note: 'Parcels sent per day',
+    },
+    {
+      name: 'BarLabelCustom',
+      title: 'Names inside',
+      description: 'April to June 2026',
+      trend: 'Lisbon had the most guests',
+      note: 'Hotel guests in the 5 most popular cities',
+    },
+    {
+      name: 'BarMixed',
+      title: 'Mixed colours',
+      description: 'June 2026',
+      trend: 'Every third visitor comes from search',
+      note: 'Visitors by source',
+    },
+    {
+      name: 'BarActive',
+      title: 'Highlighted',
+      description: 'January to June 2026',
+      trend: 'April was the best month',
+      note: 'Downloads per month',
+    },
+    {
+      name: 'BarNegative',
+      title: 'Negative values',
+      description: 'January to June 2026',
+      trend: '€41k of profit in 6 months',
+      note: 'Profit and loss per month',
+    },
+  ],
+} satisfies Category;

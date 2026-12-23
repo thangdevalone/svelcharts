@@ -31,6 +31,6 @@ Production builds in Chrome 159 on a desktop computer, the same chart in both li
 | Show 10,000 points                                        | 47 ms      | 502 ms          |
 | Follow the pointer over 10,000 points, per frame          | 2.0 ms     | 3.9 ms          |
 | Animate 10,000 points, per frame                          | 5.2 ms     | 11.9 ms         |
-| Size of a typical line chart, gzip, without the framework | 59.7 KB    | 117.7 KB        |
+| Size of a typical line chart, gzip, without the framework | 61.5 KB    | 117.7 KB        |
 
 Your numbers will differ. The [benchmark](https://github.com/thangdevalone/svelcharts/tree/main/packages/parity/bench) is in the repository.

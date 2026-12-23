@@ -6,6 +6,45 @@ group: Guides
 
 Add `<Tooltip />`, and the chart shows the values at the pointer.
 
+## As a card
+
+`variant="card"` shows a mark, a name and a value in each row. The cursor glides from point to point, and the box fades in where it belongs. Without it, the tooltip looks as in Recharts.
+
+```svelte
+<Tooltip variant="card" indicator="line" />
+```
+
+| Prop                      | Effect                                                  |
+| ------------------------- | ------------------------------------------------------- |
+| `indicator`               | The mark: `dot`, `line`, `dashed` or `none`             |
+| `hideLabel`               | Leaves out the heading                                  |
+| `smooth={false}`          | The cursor jumps, and the box comes from its last place |
+| `animationDuration={300}` | How long a move takes, in milliseconds                  |
+
+Set its colours with CSS, for the whole page or for one chart:
+
+```css
+:root {
+  --tooltip-background: #14161f;
+  --tooltip-color: #fff;
+  --tooltip-border: #333;
+  --tooltip-radius: 12px;
+  --tooltip-shadow: none;
+}
+```
+
+`smooth` works with your own content too. To start from the card, use `TooltipCard` inside of the snippet:
+
+```svelte
+<Tooltip smooth>
+  {#snippet content(props)}
+    <TooltipCard {...props} contentStyle={{ minWidth: 200 }} />
+  {/snippet}
+</Tooltip>
+```
+
+See the [tooltips to copy](/charts/tooltip/).
+
 ## Format
 
 `formatter` changes a value. Return `[value, name]` to change its name too, or `null` to leave it out. `labelFormatter` changes the heading.
@@ -31,7 +70,7 @@ For several series, go through the entries of `payload`:
 `cursor` is the vertical line, or the grey band in a chart with bars. Pass `false` to hide it or an object to style it.
 
 ```svelte
-<Tooltip cursor={{ stroke: '#3454d1', strokeDasharray: '4 4' }} />
+<Tooltip cursor={{ stroke: '#ff3e00', strokeDasharray: '4 4' }} />
 ```
 
 ## When and where
