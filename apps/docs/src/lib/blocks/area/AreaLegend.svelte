@@ -14,7 +14,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <AreaChart {data} margin={{ top: 5, right: 16, bottom: 0, left: 16 }} title="Power per month, in megawatt hours">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis
       dataKey="month"
       tickLine={false}

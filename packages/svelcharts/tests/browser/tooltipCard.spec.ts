@@ -35,6 +35,16 @@ it('shows a heading, and a mark, a name and a value in every row', async () => {
   expect(marks.map(({ style }) => style.background)).toEqual(['blue', 'red']);
 });
 
+it('marks a point with its own colour, but not the line above it', async () => {
+  await start({ kind: 'mixed', variant: 'card' });
+  const colours = () =>
+    [...target.querySelectorAll<HTMLElement>('.svelcharts-tooltip-indicator')].map(({ style }) => style.background);
+  await point(150);
+  expect(colours()).toEqual(['blue', 'green']);
+  await point(50);
+  expect(target.querySelector('svg.svelcharts-tooltip-indicator rect')!.getAttribute('fill')).toBe('url(#a)');
+});
+
 it('leaves out what is switched off, and formats the rest', async () => {
   await start({ variant: 'card', indicator: 'none', hideLabel: true, formatter: (value) => `€${String(value)}` });
   await point(150);

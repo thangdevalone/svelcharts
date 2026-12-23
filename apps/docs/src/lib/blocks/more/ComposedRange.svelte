@@ -19,7 +19,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <ComposedChart {data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }} title="Temperature over the year">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis dataKey="month" interval={1} tickLine={false} axisLine={false} tickMargin={10} />
     <YAxis unit="°" domain={[-10, 30]} tickLine={false} axisLine={false} width={36} />
     <Tooltip

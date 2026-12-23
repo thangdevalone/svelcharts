@@ -14,7 +14,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <LineChart {data} margin={{ top: 10, right: 14, bottom: 0, left: 14 }} title="Hours of sunshine per month">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
     <Tooltip variant="card" formatter={(value) => `${value} h`} />
     <Line type="monotone" dataKey="hours" name="Sunshine" stroke="var(--chart-2)" strokeWidth={2} activeDot={false}>

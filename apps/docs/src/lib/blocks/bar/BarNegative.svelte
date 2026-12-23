@@ -14,7 +14,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <BarChart {data} margin={{ top: 5, right: 5, bottom: 0, left: 5 }} title="Profit and loss per month">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
     <Tooltip variant="card" formatter={(value) => `${value}k €`} />
     <ReferenceLine y={0} stroke="#c9c9d0" />

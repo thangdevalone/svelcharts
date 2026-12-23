@@ -14,7 +14,7 @@
 
 <div class="blocks">
   {#each data.category.blocks as block (block.name)}
-    <Block {block} category={data.category.title} />
+    <Block {block} />
   {/each}
 </div>
 

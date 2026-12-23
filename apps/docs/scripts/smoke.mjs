@@ -160,7 +160,7 @@ async function tryPlayground() {
   const [first] = await card
     .locator('.recharts-bar-rectangle path')
     .evaluateAll((bars) => bars.map((b) => b.getAttribute('d')));
-  await card.getByRole('button', { name: /Mobile/ }).click();
+  await card.getByRole('button', { name: /Orders/ }).click();
   await page.waitForTimeout(1800);
   if ((await card.locator('.recharts-bar-rectangle path').first().getAttribute('d')) === first)
     problems.push('/: the interactive chart does not change');
@@ -172,7 +172,10 @@ async function tryPlayground() {
   const colour = await fill();
   await page.getByRole('button', { name: 'Violet' }).click();
   if ((await fill()) === colour) problems.push('/: choosing a colour does not work');
-  await card.locator('.recharts-wrapper').hover({ position: { x: 300, y: 100 } });
+  await card
+    .locator('.recharts-wrapper')
+    .last()
+    .hover({ position: { x: 300, y: 100 } });
   await page.waitForTimeout(500);
   if (!(await card.locator('.svelcharts-tooltip-card').isVisible())) problems.push('/: no tooltip');
   await card.getByRole('button', { name: 'View code' }).click();

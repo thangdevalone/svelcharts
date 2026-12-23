@@ -14,7 +14,9 @@
     <div class="choices" role="group" aria-label="Colour of the charts">
       {#each palettes as { name, colours }, i (name)}
         <button type="button" aria-pressed={selected === i} onclick={() => (selected = i)}>
-          <i style:background={colours[0]}></i>{name}
+          <span>
+            {#each [0, 2, 3] as c (c)}<i style:background={colours[c]}></i>{/each}
+          </span>{name}
         </button>
       {/each}
     </div>
@@ -59,10 +61,16 @@
     color: var(--ink);
     background: #fff;
   }
+  span {
+    display: flex;
+  }
   i {
-    width: 0.8rem;
-    height: 0.8rem;
+    width: 0.7rem;
+    height: 0.7rem;
     border-radius: 50%;
+  }
+  i + i {
+    margin-left: -0.25rem;
   }
   @media (max-width: 640px) {
     .choices {

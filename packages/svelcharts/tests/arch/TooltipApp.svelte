@@ -1,7 +1,16 @@
 <script lang="ts">
-  import { Bar, BarChart, Line, LineChart, Tooltip, XAxis, type TooltipProps } from 'svelcharts-src/index.js';
+  import {
+    Bar,
+    BarChart,
+    ComposedChart,
+    Line,
+    LineChart,
+    Tooltip,
+    XAxis,
+    type TooltipProps,
+  } from 'svelcharts-src/index.js';
 
-  let { kind = 'bar', ...tooltip }: TooltipProps & { kind?: 'bar' | 'line' } = $props();
+  let { kind = 'bar', ...tooltip }: TooltipProps & { kind?: 'bar' | 'line' | 'mixed' } = $props();
 
   const data = [
     { month: 'Jan', visits: 1200, orders: 30 },
@@ -17,6 +26,17 @@
     <Bar dataKey="visits" name="Visits" fill="red" isAnimationActive={false} />
     <Bar dataKey="orders" name="Orders" fill="blue" isAnimationActive={false} />
   </BarChart>
+{:else if kind === 'mixed'}
+  <ComposedChart
+    width={300}
+    height={200}
+    data={data.map((entry, i) => ({ ...entry, fill: i === 1 ? 'green' : 'url(#a)' }))}
+  >
+    <XAxis dataKey="month" />
+    <Tooltip {...tooltip} />
+    <Bar dataKey="visits" name="Visits" fill="red" isAnimationActive={false} />
+    <Line dataKey="orders" name="Orders" stroke="blue" isAnimationActive={false} />
+  </ComposedChart>
 {:else}
   <LineChart width={300} height={200} {data}>
     <XAxis dataKey="month" />

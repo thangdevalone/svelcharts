@@ -9,7 +9,7 @@ export default {
     {
       name: 'BarInteractive',
       title: 'Interactive',
-      description: 'Every day of the last 3 months',
+      description: 'Three numbers of a shop, with last year and a forecast',
       isWide: true,
       hasOwnHeader: true,
     },

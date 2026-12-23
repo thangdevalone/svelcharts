@@ -14,7 +14,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <LineChart {data} margin={{ top: 10, right: 14, bottom: 0, left: 14 }} title="Staff at work during the day">
-    <CartesianGrid vertical={false} stroke="#ededf0" />
+    <CartesianGrid vertical={false} stroke="#c5c9d3" strokeDasharray="1 5" strokeLinecap="round" />
     <XAxis dataKey="hour" tickLine={false} axisLine={false} tickMargin={10} />
     <Tooltip variant="card" />
     <Line type="stepAfter" dataKey="staff" name="Staff" stroke="var(--chart-1)" strokeWidth={2} dot={false} />

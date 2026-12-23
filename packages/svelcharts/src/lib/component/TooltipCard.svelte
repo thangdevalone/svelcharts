@@ -62,10 +62,6 @@
     line: (color) => ({ width: 4, alignSelf: 'stretch', borderRadius: 2, background: color }),
     dashed: (color) => ({ width: 0, alignSelf: 'stretch', borderLeft: `2px dashed ${color}` }),
   };
-  const colorOf = ({ color, entry }: (typeof entries)[number]) => {
-    const own = (entry.payload as { fill?: unknown } | undefined)?.fill;
-    return typeof own === 'string' ? own : (color ?? 'currentColor');
-  };
 </script>
 
 <div
@@ -85,11 +81,18 @@
   {#each entries as item, i (i)}
     <div class="recharts-tooltip-item" style={toStyleString({ ...row, ...itemStyle } as StyleObject)}>
       {#if indicator !== 'none'}
-        <span
-          class="svelcharts-tooltip-indicator"
-          aria-hidden="true"
-          style={toStyleString({ flex: 'none', ...marks[indicator](colorOf(item)) } as StyleObject)}
-        ></span>
+        {#if item.color?.startsWith('url(')}
+          <!-- CSS cannot paint with a gradient or pattern of the chart. -->
+          <svg class="svelcharts-tooltip-indicator" aria-hidden="true" width="10" height="10" style="flex:none">
+            <rect width="10" height="10" rx="2" fill={item.color} />
+          </svg>
+        {:else}
+          <span
+            class="svelcharts-tooltip-indicator"
+            aria-hidden="true"
+            style={toStyleString({ flex: 'none', ...marks[indicator](item.color ?? 'currentColor') } as StyleObject)}
+          ></span>
+        {/if}
       {/if}
       {#if isNumOrStr(item.name)}
         <span class="recharts-tooltip-item-name" style="flex:1;opacity:var(--tooltip-name-opacity, 0.62)">

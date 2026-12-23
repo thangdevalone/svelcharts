@@ -10,6 +10,7 @@ export default {
       name: 'SankeyMoney',
       title: 'Sankey',
       description: 'Where the money of a company comes from and goes to, in thousands of euros',
+      trend: '19 cents of every euro stay as profit',
       isWide: true,
     },
     {
@@ -23,6 +24,7 @@ export default {
       name: 'ComposedRange',
       title: 'Range with its mean',
       description: 'Temperature over the year',
+      trend: 'July is 20° warmer than January',
       note: 'The band goes from the coldest to the warmest hour of a day',
     },
     {
@@ -42,6 +44,7 @@ export default {
       name: 'TreemapStorage',
       title: 'Treemap',
       description: 'What fills the disk',
+      trend: 'Half of the disk is full',
       note: '1,015 of 2,000 GB are in use',
     },
     {
