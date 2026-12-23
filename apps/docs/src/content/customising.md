@@ -11,7 +11,7 @@ There are several ways to change a chart. Start with the first one and go on onl
 Colours and widths are props. So are other SVG attributes, such as `strokeDasharray` or `opacity`: a part passes them on to its shape.
 
 ```svelte
-<Line dataKey="orders" stroke="#1f63d0" strokeWidth={2} strokeDasharray="4 4" />
+<Line dataKey="orders" stroke="#3454d1" strokeWidth={2} strokeDasharray="4 4" />
 ```
 
 Leave a part out, or set it to `false`, and it is gone. A quiet chart often looks better than a full one:

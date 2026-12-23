@@ -17,7 +17,7 @@
     <XAxis dataKey="day" />
     <YAxis domain={[0, 60]} />
     <Tooltip />
-    <Bar dataKey="orders" fill="#8fb4ee" />
+    <Bar dataKey="orders" fill="#a9b8f0" />
     <PeakMarker x={peak.day} y={peak.orders} />
   </BarChart>
 </ResponsiveContainer>

@@ -12,7 +12,7 @@
 
 <ResponsiveContainer width="100%" height={280}>
   <BarChart {data} barSize={40} title="Spending per month">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="month" tickLine={false} />
     <YAxis axisLine={false} tickLine={false} tickFormatter={(value) => euro.format(value)} />
     <Tooltip cursor={{ fill: '#f6f8fb', stroke: 'none' }} defaultIndex={2}>
@@ -31,9 +31,9 @@
         </table>
       {/snippet}
     </Tooltip>
-    <Bar stackId="all" dataKey="rent" name="Rent" fill="#1f63d0" />
-    <Bar stackId="all" dataKey="food" name="Food" fill="#8fb4ee" />
-    <Bar stackId="all" dataKey="travel" name="Travel" fill="#c2570c" />
+    <Bar stackId="all" dataKey="rent" name="Rent" fill="#3454d1" />
+    <Bar stackId="all" dataKey="food" name="Food" fill="#a9b8f0" />
+    <Bar stackId="all" dataKey="travel" name="Travel" fill="#d64216" />
   </BarChart>
 </ResponsiveContainer>
 
@@ -41,7 +41,7 @@
   table {
     width: 10rem;
     padding: 0.5rem 0.7rem;
-    border: 1px solid #e3e7ef;
+    border: 1px solid #e6e7eb;
     border-radius: 8px;
     border-collapse: separate;
     border-spacing: 0 0.2rem;

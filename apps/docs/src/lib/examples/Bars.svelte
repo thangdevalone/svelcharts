@@ -16,7 +16,7 @@
     <YAxis />
     <Tooltip />
     <Legend />
-    <Bar dataKey="online" fill="#1f63d0" radius={[4, 4, 0, 0]} />
-    <Bar dataKey="shops" fill="#8fb4ee" radius={[4, 4, 0, 0]} />
+    <Bar dataKey="online" fill="#3454d1" radius={[4, 4, 0, 0]} />
+    <Bar dataKey="shops" fill="#a9b8f0" radius={[4, 4, 0, 0]} />
   </BarChart>
 </ResponsiveContainer>

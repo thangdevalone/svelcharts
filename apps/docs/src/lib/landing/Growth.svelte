@@ -11,11 +11,11 @@
 
 <ResponsiveContainer width="100%" height={200} initialDimension={{ width: 310, height: 200 }}>
   <BarChart {data} title="Mean growth of each sample, with its error">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="sample" tickLine={false} />
     <YAxis width={58} unit=" mm" axisLine={false} tickLine={false} />
     <Tooltip />
-    <Bar dataKey="growth" name="Growth" unit=" mm" fill="#8fb4ee" barSize={24} radius={[4, 4, 0, 0]}>
+    <Bar dataKey="growth" name="Growth" unit=" mm" fill="#a9b8f0" barSize={24} radius={[4, 4, 0, 0]}>
       <ErrorBar dataKey="error" stroke="#14213d" />
     </Bar>
   </BarChart>

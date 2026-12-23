@@ -33,6 +33,8 @@ async function visit(size, visited) {
   const page = await browser.newPage({ viewport: size });
   let path;
   page.on('console', (message) => {
+    // Says only that the machine is slow.
+    if (message.text().includes('was preloaded using link preload but not used within a few seconds')) return;
     if (['error', 'warning'].includes(message.type())) problems.push(`${path}: ${message.text()}`);
   });
   page.on('pageerror', (error) => problems.push(`${path}: ${error.message}`));

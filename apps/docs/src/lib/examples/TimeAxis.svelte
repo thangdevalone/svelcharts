@@ -24,6 +24,6 @@
     />
     <YAxis domain={[66, 72]} unit=" kg" width={70} />
     <Tooltip labelFormatter={(value) => format.format(Number(value))} />
-    <Line dataKey="weight" stroke="#1f63d0" strokeWidth={2} />
+    <Line dataKey="weight" stroke="#3454d1" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>

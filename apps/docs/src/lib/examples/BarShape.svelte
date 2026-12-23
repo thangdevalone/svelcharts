@@ -12,7 +12,7 @@
 
 <ResponsiveContainer width="100%" height={260}>
   <BarChart {data} title="Points per team">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="team" tickLine={false} />
     <YAxis domain={[0, 80]} axisLine={false} tickLine={false} width={40} />
     <Tooltip cursor={false} />
@@ -20,7 +20,7 @@
       <!-- Runs once for every bar. payload is the data entry. -->
       {#snippet shape({ x, y, width, height, payload })}
         {const middle = $derived(x + width / 2)}
-        {const color = $derived(payload.points >= payload.last ? '#0f766e' : '#c2410c')}
+        {const color = $derived(payload.points >= payload.last ? '#0f766e' : '#d64216')}
         <line x1={middle} x2={middle} y1={y + height} y2={y} stroke={color} stroke-width="2" />
         <circle cx={middle} cy={y} r="13" fill={color} />
         <text x={middle} {y} dy="0.35em" text-anchor="middle" fill="#fff" font-size="11">{payload.points}</text>

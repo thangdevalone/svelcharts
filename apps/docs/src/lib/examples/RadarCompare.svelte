@@ -22,12 +22,12 @@
 
 <ResponsiveContainer width="100%" height={320}>
   <RadarChart {data} outerRadius="72%" title="Two players">
-    <PolarGrid stroke="#e3e7ef" />
+    <PolarGrid stroke="#e6e7eb" />
     <PolarAngleAxis dataKey="skill" />
     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
     <Tooltip />
     <Legend />
-    <Radar dataKey="lena" name="Lena" stroke="#1f63d0" fill="#1f63d0" fillOpacity={0.25} strokeWidth={2} />
-    <Radar dataKey="omar" name="Omar" stroke="#c2570c" fill="#c2570c" fillOpacity={0.2} strokeWidth={2} />
+    <Radar dataKey="lena" name="Lena" stroke="#3454d1" fill="#3454d1" fillOpacity={0.25} strokeWidth={2} />
+    <Radar dataKey="omar" name="Omar" stroke="#d64216" fill="#d64216" fillOpacity={0.2} strokeWidth={2} />
   </RadarChart>
 </ResponsiveContainer>

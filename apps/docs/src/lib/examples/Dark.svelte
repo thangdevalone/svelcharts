@@ -26,7 +26,7 @@
   .dark {
     --chart-text: #c3cbdc;
     --chart-line: #38445c;
-    --chart-1: #7db0ff;
+    --chart-1: #93a7ff;
     background: #111827;
     border-radius: 8px;
     padding: 1rem;

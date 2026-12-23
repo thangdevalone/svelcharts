@@ -4,7 +4,7 @@
   const data = [
     { name: 'Sleep', share: 62, fill: '#66718a' },
     { name: 'Steps', share: 78, fill: '#0f766e' },
-    { name: 'Water', share: 91, fill: '#1f63d0' },
+    { name: 'Water', share: 91, fill: '#3454d1' },
   ];
 </script>
 

@@ -7,11 +7,11 @@
       {
         name: 'Europe',
         value: 52,
-        fill: '#1f63d0',
+        fill: '#3454d1',
         children: [
-          { name: 'France', value: 22, fill: '#5b8fe0' },
-          { name: 'Spain', value: 18, fill: '#7ba5e8' },
-          { name: 'Italy', value: 12, fill: '#a5c3f2' },
+          { name: 'France', value: 22, fill: '#7186e0' },
+          { name: 'Spain', value: 18, fill: '#8b9dea' },
+          { name: 'Italy', value: 12, fill: '#c0cbf5' },
         ],
       },
       {
@@ -23,7 +23,7 @@
           { name: 'Vietnam', value: 17, fill: '#6fb3ad' },
         ],
       },
-      { name: 'Africa', value: 10, fill: '#c2570c' },
+      { name: 'Africa', value: 10, fill: '#d64216' },
     ],
   };
 </script>

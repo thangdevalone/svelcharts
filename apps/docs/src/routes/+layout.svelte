@@ -1,6 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import { page } from '$app/state';
+  import Logo from '#lib/components/Logo.svelte';
   import { github, npm } from '#lib/links.js';
 
   let { data, children } = $props();
@@ -19,23 +20,15 @@
   <meta property="og:site_name" content="svelcharts" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={data.canonical} />
+  <meta property="og:image" content="{new URL(data.canonical).origin}/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <a class="skip" href="#content">Skip to content</a>
 <header>
   <div class="container">
     <a class="logo" href="/">
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#14213d" />
-        <path
-          d="M6 22l6-8 5 4 9-11"
-          fill="none"
-          stroke="#5aa9ff"
-          stroke-width="3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <Logo />
       svelcharts
     </a>
     <nav aria-label="Main">
@@ -52,18 +45,23 @@
 
 <footer>
   <div class="container">
+    <div class="about">
+      <a class="logo" href="/"><Logo />svelcharts</a>
+      <p>
+        MIT licence. Contains code ported from <a href="https://github.com/recharts/recharts">Recharts</a>, also MIT.
+        Not affiliated with or endorsed by the Recharts project.
+      </p>
+    </div>
     <nav aria-label="Footer">
       <a href="/docs/">Docs</a>
+      <a href="/docs/api/">API</a>
+      <a href="/examples/">Examples</a>
       <a href="/docs/roadmap/">Roadmap</a>
       <a href="/docs/changelog/">Changelog</a>
-      <a href="{github}/issues">Report a problem</a>
       <a href={github}>GitHub</a>
       <a href={npm}>npm</a>
+      <a href="{github}/issues">Report a problem</a>
     </nav>
-    <p>
-      MIT licence. Contains code ported from <a href="https://github.com/recharts/recharts">Recharts</a>, also MIT. Not
-      affiliated with or endorsed by the Recharts project.
-    </p>
   </div>
 </footer>
 
@@ -97,10 +95,10 @@
   .logo {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
     font-weight: 700;
-    font-size: 1.15rem;
-    letter-spacing: -0.02em;
+    font-size: 1.3rem;
+    letter-spacing: -0.03em;
     color: var(--ink);
     text-decoration: none;
   }
@@ -122,23 +120,32 @@
     min-height: 70vh;
   }
   footer {
-    margin-top: 3rem;
     border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.9rem;
-    padding-block: 2rem;
+    padding-block: 3rem;
   }
   footer .container {
     display: grid;
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 4rem;
   }
   footer p {
-    margin: 0;
-    max-width: 46rem;
+    margin: 1rem 0 0;
+    max-width: 28rem;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  footer nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 0.6rem 2rem;
   }
   @media (max-width: 640px) {
     header nav {
       gap: 0.25rem 1rem;
+    }
+    footer .container {
+      grid-template-columns: minmax(0, 1fr);
     }
     /* They are in the footer too. */
     .outside {

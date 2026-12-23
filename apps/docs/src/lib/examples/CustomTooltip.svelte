@@ -14,7 +14,7 @@
   <LineChart {data} title="Weekly revenue">
     <XAxis dataKey="week" padding={{ left: 20, right: 20 }} />
     <YAxis width={70} tickFormatter={(value) => euro.format(value)} />
-    <Tooltip cursor={{ stroke: '#1f63d0', strokeDasharray: '4 4' }}>
+    <Tooltip cursor={{ stroke: '#3454d1', strokeDasharray: '4 4' }}>
       {#snippet content({ label, payload })}
         <div class="card">
           <strong>{euro.format(Number(payload[0]?.value ?? 0))}</strong>
@@ -22,7 +22,7 @@
         </div>
       {/snippet}
     </Tooltip>
-    <Line dataKey="revenue" stroke="#1f63d0" strokeWidth={2} />
+    <Line dataKey="revenue" stroke="#3454d1" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>
 

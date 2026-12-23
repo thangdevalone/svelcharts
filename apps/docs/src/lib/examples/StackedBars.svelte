@@ -18,7 +18,7 @@
     <BarStack radius={6}>
       <Bar dataKey="done" fill="#0f766e" />
       <Bar dataKey="open" fill="#8a94a8" />
-      <Bar dataKey="blocked" fill="#c2570c" />
+      <Bar dataKey="blocked" fill="#d64216" />
     </BarStack>
   </BarChart>
 </ResponsiveContainer>

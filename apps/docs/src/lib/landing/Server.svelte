@@ -24,16 +24,16 @@
 <div class="pair">
   <ResponsiveContainer width="100%" height={200} initialDimension={{ width: 335, height: 200 }}>
     <LineChart {data} syncId="landing" title="Load of the server">
-      <CartesianGrid vertical={false} stroke="#e3e7ef" />
+      <CartesianGrid vertical={false} stroke="#e6e7eb" />
       <XAxis dataKey="hour" tickLine={false} />
       <YAxis width={44} unit="%" axisLine={false} tickLine={false} />
       <Tooltip />
-      <Line type="monotone" dataKey="load" name="Load" unit="%" stroke="#1f63d0" strokeWidth={2} />
+      <Line type="monotone" dataKey="load" name="Load" unit="%" stroke="#3454d1" strokeWidth={2} />
     </LineChart>
   </ResponsiveContainer>
   <ResponsiveContainer width="100%" height={200} initialDimension={{ width: 335, height: 200 }}>
     <AreaChart {data} syncId="landing" title="Memory of the server">
-      <CartesianGrid vertical={false} stroke="#e3e7ef" />
+      <CartesianGrid vertical={false} stroke="#e6e7eb" />
       <XAxis dataKey="hour" tickLine={false} />
       <YAxis width={44} unit=" GB" axisLine={false} tickLine={false} />
       <Tooltip />

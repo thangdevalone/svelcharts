@@ -23,14 +23,14 @@
 
 <ResponsiveContainer width="100%" height={240}>
   <ComposedChart {data} title="Orders in the last {days} days">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="day" tickLine={false} minTickGap={16} />
     <YAxis axisLine={false} tickLine={false} width={40} />
     <Tooltip />
     {#if kind === 'bars'}
-      <Bar dataKey="orders" name="Orders" fill="#1f63d0" radius={[4, 4, 0, 0]} />
+      <Bar dataKey="orders" name="Orders" fill="#3454d1" radius={[4, 4, 0, 0]} />
     {:else}
-      <Line dataKey="orders" name="Orders" stroke="#1f63d0" strokeWidth={2} dot={false} />
+      <Line dataKey="orders" name="Orders" stroke="#3454d1" strokeWidth={2} dot={false} />
     {/if}
   </ComposedChart>
 </ResponsiveContainer>

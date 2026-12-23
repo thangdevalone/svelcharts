@@ -26,6 +26,6 @@
       tickLine={false}
       width={48}
     />
-    <Bar dataKey="done" fill="#1f63d0" barSize={12} radius={6} background={{ fill: '#e3e7ef', radius: 6 }} />
+    <Bar dataKey="done" fill="#3454d1" barSize={12} radius={6} background={{ fill: '#e6e7eb', radius: 6 }} />
   </BarChart>
 </ResponsiveContainer>

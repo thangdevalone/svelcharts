@@ -28,13 +28,13 @@
 
 <ResponsiveContainer width="100%" height={220} initialDimension={{ width: 310, height: 220 }}>
   <ScatterChart title="Price by area">
-    <CartesianGrid stroke="#e3e7ef" />
+    <CartesianGrid stroke="#e6e7eb" />
     <XAxis type="number" dataKey="area" name="Area" unit=" m²" tickLine={false} />
     <YAxis type="number" dataKey="price" name="Price" unit="k" width={42} axisLine={false} tickLine={false} />
     <ZAxis dataKey="age" name="Age" unit=" years" range={[60, 360]} />
     <Tooltip cursor={{ strokeDasharray: '3 3' }} />
     <Legend />
-    <Scatter name="Houses" data={houses} fill="#1f63d0" fillOpacity={0.75} />
-    <Scatter name="Flats" data={flats} fill="#d9730d" fillOpacity={0.75} />
+    <Scatter name="Houses" data={houses} fill="#3454d1" fillOpacity={0.75} />
+    <Scatter name="Flats" data={flats} fill="#d64216" fillOpacity={0.75} />
   </ScatterChart>
 </ResponsiveContainer>

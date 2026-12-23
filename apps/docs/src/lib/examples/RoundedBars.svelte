@@ -14,7 +14,7 @@
 
 <ResponsiveContainer width="100%" height={260}>
   <BarChart {data} title="Steps per day">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="day" axisLine={false} tickLine={false} />
     <YAxis axisLine={false} tickLine={false} tickFormatter={(value) => `${value / 1000}k`} width={40} />
     <Tooltip cursor={false} />
@@ -22,10 +22,10 @@
     <Bar
       dataKey="steps"
       name="Steps"
-      fill="#8fb4ee"
+      fill="#a9b8f0"
       barSize={28}
       radius={[8, 8, 0, 0]}
-      activeBar={{ fill: '#1f63d0' }}
+      activeBar={{ fill: '#3454d1' }}
     />
   </BarChart>
 </ResponsiveContainer>

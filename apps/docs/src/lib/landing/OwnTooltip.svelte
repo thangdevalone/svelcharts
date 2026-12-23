@@ -13,7 +13,7 @@
 
 <ResponsiveContainer width="100%" height={240} initialDimension={{ width: 500, height: 240 }}>
   <LineChart {data} title="Revenue per week">
-    <CartesianGrid vertical={false} stroke="#e3e7ef" />
+    <CartesianGrid vertical={false} stroke="#e6e7eb" />
     <XAxis dataKey="week" tickLine={false} padding={{ left: 16, right: 16 }} />
     <YAxis width={62} axisLine={false} tickLine={false} tickFormatter={(value) => euro.format(value)} />
     <Tooltip defaultIndex={3}>
@@ -24,7 +24,7 @@
         </div>
       {/snippet}
     </Tooltip>
-    <Line type="monotone" dataKey="revenue" stroke="#1f63d0" strokeWidth={2} />
+    <Line type="monotone" dataKey="revenue" stroke="#3454d1" strokeWidth={2} />
   </LineChart>
 </ResponsiveContainer>
 

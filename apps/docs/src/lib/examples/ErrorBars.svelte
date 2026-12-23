@@ -14,7 +14,7 @@
     <XAxis dataKey="sample" label={{ value: 'Sample', position: 'insideBottom', offset: -2 }} height={45} />
     <YAxis label={{ value: 'Growth in mm', angle: -90, position: 'insideLeft' }} />
     <Tooltip />
-    <Bar dataKey="mean" fill="#8fb4ee" barSize={48}>
+    <Bar dataKey="mean" fill="#a9b8f0" barSize={48}>
       <ErrorBar dataKey="error" stroke="#14213d" />
     </Bar>
   </BarChart>

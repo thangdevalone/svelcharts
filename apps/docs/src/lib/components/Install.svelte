@@ -34,8 +34,8 @@
     cursor: pointer;
   }
   button[aria-pressed='true'] {
-    background: var(--soft);
-    color: var(--accent);
+    background: var(--tint);
+    color: var(--ink);
   }
   .install :global(.code) {
     margin-top: 0.4rem;

@@ -29,8 +29,8 @@
     nodeWidth={12}
     nodePadding={24}
     margin={{ top: 10, right: 80, bottom: 10, left: 10 }}
-    node={{ fill: '#1f63d0', radius: 3 }}
-    link={{ stroke: '#8fb4ee', strokeOpacity: 0.45 }}
+    node={{ fill: '#3454d1', radius: 3 }}
+    link={{ stroke: '#a9b8f0', strokeOpacity: 0.45 }}
     label={{ position: 'right', fill: '#3b4660' }}
     title="A monthly budget"
   >

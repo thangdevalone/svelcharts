@@ -3,9 +3,9 @@
 
   const data = [
     { step: 'Visited', people: 5200, fill: '#174a9c' },
-    { step: 'Signed up', people: 3100, fill: '#1f63d0' },
-    { step: 'Tried it', people: 1900, fill: '#5b8fe0' },
-    { step: 'Paid', people: 820, fill: '#8fb4ee' },
+    { step: 'Signed up', people: 3100, fill: '#3454d1' },
+    { step: 'Tried it', people: 1900, fill: '#7186e0' },
+    { step: 'Paid', people: 820, fill: '#a9b8f0' },
   ];
 </script>
 

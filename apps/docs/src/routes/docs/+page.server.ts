@@ -15,7 +15,7 @@ export const load = async () => ({
   <YAxis unit=" kg" />
   <Tooltip />
   <Legend />
-  <Line dataKey="apples" stroke="#1f63d0" />
+  <Line dataKey="apples" stroke="#3454d1" />
   <Line dataKey="pears" stroke="#0f766e" type="monotone" dot={false} />
 </LineChart>`),
 });

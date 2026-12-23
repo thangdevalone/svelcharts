@@ -2,10 +2,10 @@
   import { Label, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'svelcharts';
 
   const data = [
-    { name: 'Rent', value: 950, fill: '#1f63d0' },
-    { name: 'Food', value: 420, fill: '#8fb4ee' },
+    { name: 'Rent', value: 950, fill: '#3454d1' },
+    { name: 'Food', value: 420, fill: '#a9b8f0' },
     { name: 'Travel', value: 210, fill: '#0f766e' },
-    { name: 'Other', value: 170, fill: '#c2570c' },
+    { name: 'Other', value: 170, fill: '#d64216' },
   ];
   const total = data.reduce((sum, entry) => sum + entry.value, 0);
 </script>

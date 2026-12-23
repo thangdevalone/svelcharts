@@ -3,8 +3,8 @@
 
   let used = $state(68);
   const data = $derived([
-    { name: 'Used', value: used, fill: used > 80 ? '#c2410c' : '#1f63d0' },
-    { name: 'Free', value: 100 - used, fill: '#e3e7ef' },
+    { name: 'Used', value: used, fill: used > 80 ? '#d64216' : '#3454d1' },
+    { name: 'Free', value: 100 - used, fill: '#e6e7eb' },
   ]);
 </script>
 
