@@ -8,6 +8,7 @@ export interface ProjectedRegion {
   region: Region;
   /** The outline and its holes. */
   polygons: Point[][][];
+  islands: Point[];
   /** Where a label or tooltip belongs: the middle of the largest outline. */
   center: Point;
   /** For a region without an outline. */
@@ -72,12 +73,15 @@ export function projectRegions(geography: Geography, project: Project, box: Cart
   return geography.flatMap((region): ProjectedRegion[] => {
     if (region.point) {
       const center = project(region.point);
-      return isInside(center) ? [{ region, polygons: [], center, isPoint: true }] : [];
+      return isInside(center) ? [{ region, polygons: [], islands: [], center, isPoint: true }] : [];
     }
     const polygons = region.polygons
       .map((rings) => rings.map((ring) => ring.map(project)))
       .filter(([outline]) => outline && outline.length > 2 && canBeSeen(outline));
-    if (polygons.length === 0) return [];
+    const islands = (region.islands ?? []).map(project).filter(isInside);
+    if (polygons.length === 0) {
+      return islands[0] ? [{ region, polygons, islands, center: islands[0], isPoint: false }] : [];
+    }
     let largest = polygons[0]![0]!;
     if (polygons.length > 1) {
       let size = -1;
@@ -86,7 +90,7 @@ export function projectRegions(geography: Geography, project: Project, box: Cart
         if (area > size) [size, largest] = [area, outline!];
       }
     }
-    return [{ region, polygons, center: getInnerPoint(largest), isPoint: false }];
+    return [{ region, polygons, islands, center: getInnerPoint(largest), isPoint: false }];
   });
 }
 
@@ -112,6 +116,15 @@ export function toPath(polygons: Point[][][]): string {
   }
   return path;
 }
+
+/** Small circles, to be a part of the path of a region. */
+export const toCirclePath = (points: readonly Point[], radius: number) =>
+  points
+    .map(([x, y]) => {
+      const half = `a${radius},${radius} 0 1,0 `;
+      return `M${round(x - radius)},${round(y)}${half}${2 * radius},0${half}${-2 * radius},0Z`;
+    })
+    .join('');
 
 /**
  * Fills regions with a grid of dots. Goes through the lines of the grid instead of the dots, so the time depends on the
@@ -153,6 +166,16 @@ export function placeDots(
           }
         }
       }
+    }
+    // An island takes the dot that is nearest to it.
+    for (const [x, y] of projected.islands) {
+      const row = Math.max(0, Math.round((y - box.y) / rowHeight - 0.5));
+      const start = box.x + spacing * (isStaggered && row % 2 === 1 ? 1 : 0.5);
+      const column = Math.max(0, Math.round((x - start) / spacing));
+      const key = `${row}/${column}`;
+      if (taken.has(key)) continue;
+      taken.add(key);
+      dots.push([start + column * spacing, box.y + (row + 0.5) * rowHeight]);
     }
     result.set(projected, dots);
   }

@@ -91,8 +91,9 @@ export function getBounds(geography: Geography): Bounds {
     east = Math.max(east, x);
     north = Math.max(north, y);
   };
-  for (const { polygons, point } of geography) {
+  for (const { polygons, point, islands } of geography) {
     if (point) add(point);
+    islands?.forEach(add);
     for (const [outline] of polygons) outline?.forEach(add);
   }
   return west === Infinity ? areas.world : [west, south, east, north];

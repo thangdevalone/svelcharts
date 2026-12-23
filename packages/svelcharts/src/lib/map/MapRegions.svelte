@@ -40,7 +40,7 @@
   import { MapState } from './mapContext.svelte.js';
   import { useMapItem } from './mapItem.svelte.js';
   import { RegionData } from './regionData.svelte.js';
-  import { toPath } from './shapes.js';
+  import { toCirclePath, toPath } from './shapes.js';
 
   let {
     stroke,
@@ -57,12 +57,12 @@
   const map = new MapState('MapRegions');
   const regions = new RegionData(map, () => data);
   const drawn = $derived(
-    map.getRegions().map(({ region, polygons, center, isPoint }, index) => ({
+    map.getRegions().map(({ region, polygons, islands, center, isPoint }, index) => ({
       key: `region-${index}`,
       region,
       x: center[0],
       y: center[1],
-      d: toPath(polygons),
+      d: toPath(polygons) + toCirclePath(islands, pointRadius * 0.7),
       isPoint,
     })),
   );

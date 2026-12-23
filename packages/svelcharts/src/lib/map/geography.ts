@@ -13,6 +13,8 @@ export interface Region {
   aliases: ReadonlyArray<string>;
   /** Outlines, each with the holes in it. */
   polygons: ReadonlyArray<ReadonlyArray<Ring>>;
+  /** Places of islands that are too small for an outline. They are drawn as points in the colour of the region. */
+  islands?: ReadonlyArray<Position>;
   /** Stands for a region that is too small to have an outline. */
   point?: Position;
 }
@@ -27,6 +29,20 @@ export interface GeoJson {
     geometry: { type: string; coordinates?: unknown } | null;
   }>;
 }
+
+/** Islands that the source has left out. */
+const islands: Record<string, ReadonlyArray<Position>> = {
+  VNM: [
+    // Hoàng Sa, the Paracel Islands
+    [111.6, 16.5],
+    [112.4, 16.8],
+    // Trường Sa, the Spratly Islands
+    [111.9, 8.6],
+    [112.9, 7.9],
+    [114.3, 9.9],
+    [114.3, 11.1],
+  ],
+};
 
 let known: Geography | undefined;
 
@@ -55,7 +71,7 @@ export function getWorld(): Geography {
       const [x, y] = shape as [number, number];
       return { ...base, polygons: [], point: [x / perDegree, y / perDegree] };
     }
-    return { ...base, polygons: (shape as number[][][]).map((rings) => rings.map(toRing)) };
+    return { ...base, polygons: (shape as number[][][]).map((rings) => rings.map(toRing)), islands: islands[id] };
   });
   return known;
 }

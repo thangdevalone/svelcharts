@@ -49,4 +49,12 @@ A region is found by the `id` of the feature, or by `id`, `code` or `name` in it
 
 ## Where the borders come from
 
-They are those of [Natural Earth](https://www.naturalearthdata.com/), simplified for charts. It shows who controls an area, which is not always what a country claims or what the United Nations recognise. Crimea, for example, is a part of Russia there. Small islands are left out, among them the Paracel and Spratly Islands, and Antarctica is missing. If your readers expect other borders, use your own `geography`.
+They are those of [Natural Earth](https://www.naturalearthdata.com/), simplified for charts. It shows who controls an area, which is not always what a country claims or what the United Nations recognise. Crimea, for example, is a part of Russia there. Small islands and Antarctica are left out.
+
+This project has added two groups of islands to Vietnam: Hoàng Sa (the Paracel Islands) and Trường Sa (the Spratly Islands). Other countries claim them too, and control all or some of them. If your readers expect other borders, use your own `geography`. `getWorld()` returns the built-in one as a list that you can filter and change:
+
+```js
+import { getWorld } from 'svelcharts/map';
+
+const geography = getWorld().map((region) => ({ ...region, islands: undefined }));
+```

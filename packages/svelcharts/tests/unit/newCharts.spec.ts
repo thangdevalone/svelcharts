@@ -4,7 +4,7 @@ import { layoutCalendar, layoutGrid, toDay, type CalendarOptions } from '../../s
 import { createColorScale, getValueRange } from '../../src/lib/color/colorScale.js';
 import { createRegionFinder, getWorld, readGeoJson } from '../../src/lib/map/geography.js';
 import { areas, createProject, projections } from '../../src/lib/map/projection.js';
-import { getArc, placeDots, projectRegions, toPath } from '../../src/lib/map/shapes.js';
+import { getArc, placeDots, projectRegions, toCirclePath, toPath } from '../../src/lib/map/shapes.js';
 
 const box = { x: 0, y: 0, width: 800, height: 400 };
 const measure = (text: string) => ({ width: text.length * 7, height: 14 });
@@ -207,6 +207,30 @@ describe('map', () => {
       .sort((a, b) => a - b);
     expect(chile.center[0]).toBeGreaterThan(xs[0]!);
     expect(chile.center[0]).toBeLessThan(xs.at(-1)!);
+  });
+  it('draws Hoàng Sa and Trường Sa with Vietnam', () => {
+    const place = createProject('mercator', areas.southeastAsia, box);
+    const regions = projectRegions(world, place, box);
+    const vietnam = regions.find(({ region }) => region.id === 'VNM')!;
+    expect(vietnam.islands).toHaveLength(6);
+    const dots = placeDots(regions, box, 5, true).get(vietnam)!;
+    for (const position of [
+      [112, 16.6],
+      [114.3, 11.1],
+      [111.9, 8.6],
+    ] as const) {
+      const [x, y] = place(position);
+      expect(
+        dots.some(([a, b]) => Math.hypot(a - x, b - y) < 8),
+        String(position),
+      ).toBe(true);
+    }
+    // The tooltip stays on the mainland.
+    expect(vietnam.center[0]).toBeLessThan(place([110, 16])[0]);
+    // They can be all that is seen of the country.
+    const sea = projectRegions(world, createProject('mercator', [111, 7, 115, 17], box), box);
+    expect(sea.map(({ region }) => region.id)).toContain('VNM');
+    expect(toCirclePath([[10, 20]], 2)).toBe('M8,20a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z');
   });
   it('leaves out what is not on the map', () => {
     const europe = projectRegions(world, createProject('mercator', areas.europe, box), box);
