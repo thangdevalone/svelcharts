@@ -1,6 +1,11 @@
 <script lang="ts">
   /** `html` comes from our own files, highlighted while the site is built. */
-  let { html, code, label = 'Code' }: { html: string; code: string; label?: string } = $props();
+  let {
+    html,
+    code,
+    label = 'Code',
+    hasCopy = true,
+  }: { html: string; code: string; label?: string; hasCopy?: boolean } = $props();
 
   let copied = $state(false);
   async function copy() {
@@ -11,7 +16,7 @@
 </script>
 
 <div class="code" role="group" aria-label={label}>
-  <button type="button" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+  {#if hasCopy}<button type="button" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>{/if}
   <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html html}
 </div>

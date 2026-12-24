@@ -100,7 +100,7 @@ async function use() {
   expect('synchronising', tips.length === 2 && tips[0] !== '' && tips[0] === tips[1]);
 
   const kept = page.locator('#OwnLegend .recharts-line-curve');
-  await page.locator('#OwnLegend button').first().focus();
+  await page.locator('#OwnLegend .chart button').first().focus();
   await page.keyboard.press('Enter');
   expect(
     'the own legend',
@@ -109,7 +109,7 @@ async function use() {
   expect(
     'its focus',
     await page
-      .locator('#OwnLegend button')
+      .locator('#OwnLegend .chart button')
       .first()
       .evaluate((node) => node === document.activeElement),
   );
@@ -134,20 +134,18 @@ async function use() {
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => (window.copied = text) } });
   });
-  await page.locator('#Threshold summary').click();
-  await page.locator('#Threshold .code button').last().click();
+  await page.locator('#Threshold').getByRole('button', { name: 'View code' }).click();
+  await page.locator('dialog[open] .code button').last().click();
   await page.waitForTimeout(100);
   const copied = await page.evaluate(() => window.copied);
   expect('copying the code', copied.includes('useCartesianScale'));
 
-  // The menu and the code work before any script has run.
+  // The menu works before any script has run.
   const plain = await browser.newPage({ viewport: { width: 375, height: 812 }, javaScriptEnabled: false });
   await plain.goto(`${origin}/examples/`);
   await plain.getByText('Find an example').click();
   await plain.locator('.small').getByRole('link', { name: 'Brush', exact: true }).click();
   expect('a link without JavaScript', plain.url().endsWith('#BrushChart'));
-  await plain.locator('#BrushChart summary').click();
-  expect('the code without JavaScript', await plain.locator('#BrushChart pre').isVisible());
   await plain.close();
   await page.close();
 }
