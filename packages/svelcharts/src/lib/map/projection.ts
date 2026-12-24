@@ -55,13 +55,30 @@ export type Project = (position: Position) => [x: number, y: number];
 
 const RADIANS = Math.PI / 180;
 
+/**
+ * On a map of the world, the sides lean, because they are bent around the middle. Close up that looks wrong, and so a
+ * map becomes flat when the reader zooms: from 0, the projection itself, to 1, the one of street maps.
+ */
+function flatten(raw: RawProjection, amount: number): RawProjection {
+  if (amount === 0) return raw;
+  return (longitude, latitude) => {
+    const [x, y] = raw(longitude, latitude);
+    const [flatX, flatY] = projections.mercator(longitude, latitude);
+    return [x + (flatX - x) * amount, y + (flatY - y) * amount];
+  };
+}
+
 /** Makes the area as large as fits, in the middle. */
 export function createProject(
   projection: ProjectionName | RawProjection,
   [west, south, east, north]: Bounds,
   box: CartesianViewBoxRequired,
+  flatness = 0,
 ): Project {
-  const raw = typeof projection === 'function' ? projection : projections[projection];
+  const own = flatten(typeof projection === 'function' ? projection : projections[projection], flatness);
+  // A part of the world has its own middle, so that it stands upright.
+  const middle = east - west < 300 && typeof projection !== 'function' ? ((west + east) / 2) * RADIANS : 0;
+  const raw: RawProjection = (longitude, latitude) => own(longitude - middle, latitude);
   let [left, right, bottom, top] = [Infinity, -Infinity, Infinity, -Infinity];
   const add = (longitude: number, latitude: number) => {
     const [x, y] = raw(longitude * RADIANS, latitude * RADIANS);
@@ -90,6 +107,19 @@ export function createProject(
     const [x, y] = raw(longitude * RADIANS, latitude * RADIANS);
     return [startX + x * scale, startY - y * scale];
   };
+}
+
+/** The place at a pixel. Every projection here has straight parallels, on which places have equal distances. */
+export function unproject(project: Project, [x, y]: readonly [number, number]): Position {
+  let [south, north] = [-85, 85];
+  for (let i = 0; i < 40; i++) {
+    const middle = (south + north) / 2;
+    if (project([0, middle])[1] > y) south = middle;
+    else north = middle;
+  }
+  const latitude = (south + north) / 2;
+  const start = project([0, latitude])[0];
+  return [(x - start) / (project([1, latitude])[0] - start), latitude];
 }
 
 /** The bounds of what is drawn, for a geography that is not the world. */

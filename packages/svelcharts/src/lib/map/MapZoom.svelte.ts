@@ -1,4 +1,5 @@
 import type { CartesianViewBoxRequired } from '../core/util/types.js';
+import { unproject, type Project } from './projection.js';
 
 /** What a reader has zoomed to: a place on the unzoomed map moves to `place * scale + offset`. */
 export interface View {
@@ -10,6 +11,8 @@ export const wholeMap: View = { scale: 1, x: 0, y: 0 };
 
 /** Borders and dots are drawn anew only when the fingers rest. Until then the browser scales the drawing. */
 const REST = 140;
+/** From this scale on, the map is flat. */
+const FLAT_FROM = 1.15;
 /** Pixels until a touch or click is a drag. */
 const DRAG = 5;
 
@@ -24,10 +27,18 @@ export class MapZoom {
   view = $state.raw<View>(wholeMap);
   /** Where the map was when borders and dots were drawn. */
   drawn = $state.raw<View>(wholeMap);
+  /** 0 for the projection of the map, 1 for a flat one. In between only for a moment. */
+  flatness = $state.raw(0);
+  readonly #projectWith: ((flatness: number) => Project) | undefined;
+  /** Where the reader has zoomed last. */
+  #focus: Point | undefined;
+  #isAnimated: () => boolean = () => false;
 
-  constructor(box: () => CartesianViewBoxRequired, largest: () => number) {
+  /** @param projectWith the unzoomed map at a flatness. Left out when the map must not become flat. */
+  constructor(box: () => CartesianViewBoxRequired, largest: () => number, projectWith?: (flatness: number) => Project) {
     this.#box = box;
     this.#largest = largest;
+    this.#projectWith = projectWith;
   }
 
   /** Brings what was drawn for another view to where it belongs. */
@@ -38,28 +49,77 @@ export class MapZoom {
     return `translate(${view.x - drawn.x * scale} ${view.y - drawn.y * scale}) scale(${scale})`;
   });
 
-  set({ scale, x, y }: View): void {
+  /** The map always fills its box. */
+  #fit({ scale, x, y }: View): View {
     const box = this.#box();
     const next = Math.min(Math.max(scale, 1), this.#largest());
-    // The map always fills its box.
     const keep = (offset: number, start: number, size: number) =>
       Math.min(Math.max(offset, (start + size) * (1 - next)), start * (1 - next));
-    this.view = next === 1 ? wholeMap : { scale: next, x: keep(x, box.x, box.width), y: keep(y, box.y, box.height) };
+    return next === 1 ? wholeMap : { scale: next, x: keep(x, box.x, box.width), y: keep(y, box.y, box.height) };
+  }
+  set(view: View): void {
+    this.view = this.#fit(view);
     clearTimeout(this.#timer);
     this.#timer = setTimeout(() => this.#settle(), REST);
   }
   #settle() {
     this.drawn = this.view;
+    const goal = this.view.scale > FLAT_FROM ? 1 : 0;
+    if (this.#projectWith && goal !== this.flatness) this.#bend(goal);
+  }
+  /** Changes the flatness while the place that the reader looks at stays where it is, in its size. */
+  #bend(goal: number) {
+    this.#stop();
+    const box = this.#box();
+    if (!(box.width > 0 && box.height > 0)) return;
+    const { x: focusX, y: focusY } = this.#focus ?? { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const middle = [focusX, focusY] as const;
+    const isWhole = this.view.scale === 1;
+    const start = this.flatness;
+    const before = this.#projectWith!(start);
+    const place = unproject(before, [
+      (middle[0] - this.view.x) / this.view.scale,
+      (middle[1] - this.view.y) / this.view.scale,
+    ]);
+    const sizeOf = (project: Project) =>
+      project([place[0], place[1] - 0.5])[1] - project([place[0], place[1] + 0.5])[1];
+    const size = sizeOf(before) * this.view.scale;
+    const show = (flatness: number) => {
+      this.flatness = flatness;
+      const project = this.#projectWith!(flatness);
+      const [x, y] = project(place);
+      const scale = isWhole ? 1 : Math.min(Math.max(size / sizeOf(project), 1), this.#largest());
+      this.view = this.drawn = this.#fit({ scale, x: middle[0] - x * scale, y: middle[1] - y * scale });
+    };
+    if (!this.#isAnimated()) {
+      show(goal);
+      return;
+    }
+    let from: number | undefined;
+    let last: number | undefined;
+    const step = (now: number) => {
+      from ??= now;
+      // Many dots take longer than a frame. Then it is better to be there at once.
+      const isSlow = last !== undefined && now - last > 40;
+      last = now;
+      const time = isSlow ? 1 : Math.min((now - from) / 280, 1);
+      const eased = time * time * (3 - 2 * time);
+      show(start + (goal - start) * eased);
+      this.#frame = time < 1 ? requestAnimationFrame(step) : undefined;
+    };
+    this.#frame = requestAnimationFrame(step);
   }
 
   /** Zooms so that the point stays where it is. */
   zoomAt(point: Point, factor: number): void {
+    this.#focus = point;
     const { scale, x, y } = this.view;
     const next = Math.min(Math.max(scale * factor, 1), this.#largest());
     const change = next / scale;
     this.set({ scale: next, x: point.x - (point.x - x) * change, y: point.y - (point.y - y) * change });
   }
   moveBy(dx: number, dy: number): void {
+    this.#focus = undefined;
     const { scale, x, y } = this.view;
     this.set({ scale, x: x + dx, y: y + dy });
   }
@@ -91,6 +151,7 @@ export class MapZoom {
 
   /** Listens to fingers, mouse and trackpad. One finger scrolls the page until the reader has zoomed in. */
   listen(element: HTMLElement, isAnimated: () => boolean): () => void {
+    this.#isAnimated = isAnimated;
     const pointers = new Map<number, Point>();
     let travelled = 0;
     const read = ({ clientX, clientY }: MouseEvent): Point => {

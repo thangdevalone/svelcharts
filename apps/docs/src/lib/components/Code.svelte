@@ -44,7 +44,7 @@
     right: 0.5rem;
     border: 1px solid var(--line);
     border-radius: 6px;
-    background: #fff;
+    background: var(--page);
     color: var(--muted);
     font-family: inherit;
     font-size: 12px;

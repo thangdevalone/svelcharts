@@ -11,7 +11,8 @@ import {
   type Region,
 } from '../../src/lib/map/geography.js';
 import { createTurn, followGreatCircle, placeDotsOnBall } from '../../src/lib/map/globe.js';
-import { areas, createProject, projections } from '../../src/lib/map/projection.js';
+import { placeLabels, toGround } from '../../src/lib/map/labels.js';
+import { areas, createProject, projections, unproject } from '../../src/lib/map/projection.js';
 import { getArc, placeDots, projectRegions, toCirclePath, toPath } from '../../src/lib/map/shapes.js';
 
 const box = { x: 0, y: 0, width: 800, height: 400 };
@@ -154,14 +155,91 @@ describe('borders', () => {
   it('have Hoàng Sa and Trường Sa with Vietnam, and with nobody else', async () => {
     for (const world of [getWorld(), await loadDetailedWorld()]) {
       const vietnam = world.find(({ id }) => id === 'VNM')!;
-      expect(vietnam.islands!.filter(([x, y]) => x > 111 && x < 113 && y > 15 && y < 18)).toHaveLength(2);
-      expect(vietnam.islands!.filter(([x, y]) => x > 111 && x < 115 && y > 6 && y < 12)).toHaveLength(4);
+      expect(vietnam.islands!.filter(([x, y]) => x > 111 && x < 113 && y > 15 && y < 18)).toHaveLength(5);
+      expect(vietnam.islands!.filter(([x, y]) => x > 111 && x < 116 && y > 6 && y < 12)).toHaveLength(9);
       for (const region of world) {
         if (region.id === 'VNM') continue;
         expect(inBox(region, [110.8, 15.4, 113.2, 17.4]), region.id).toEqual([]);
         expect(inBox(region, [111, 6.5, 116.5, 12]), region.id).toEqual([]);
       }
     }
+  });
+});
+
+describe('a flat map', () => {
+  it('has every country upright, also far from the middle', () => {
+    const lean = (flatness: number) => {
+      const project = createProject('equalEarth', areas.world, box, flatness);
+      return Math.abs(project([140, 45])[0] - project([140, 30])[0]);
+    };
+    expect(lean(0)).toBeGreaterThan(20);
+    expect(lean(1)).toBeLessThan(1e-9);
+  });
+  it('shows a part of the world around its own middle', () => {
+    const project = createProject('naturalEarth', areas.southeastAsia, box);
+    expect(project([117, 25])[0]).toBeCloseTo(project([117, -5])[0], 9);
+    expect(project([117, 25])[0]).toBeCloseTo(400, 9);
+  });
+  it.each([0, 0.4, 1])('finds the place at a pixel, at a flatness of %s', (flatness) => {
+    const project = createProject('naturalEarth', areas.world, box, flatness);
+    const [longitude, latitude] = unproject(project, project([105.8, 21]));
+    expect(longitude).toBeCloseTo(105.8, 6);
+    expect(latitude).toBeCloseTo(21, 6);
+  });
+});
+
+describe('names on a map', () => {
+  const size = { width: 40, height: 12 };
+  const place = (circles: Array<{ x: number; y: number; r: number }>, names = 1) =>
+    placeLabels(
+      circles.slice(0, names).map((circle) => ({ ...circle, ...size })),
+      circles,
+      box,
+    );
+  const marker = { x: 100, y: 100, r: 4 };
+  it('are to the right, or where there is room', () => {
+    expect(place([marker])[0]).toMatchObject({ x: 109, y: 100, textAnchor: 'start' });
+    expect(place([marker, { x: 120, y: 100, r: 4 }])[0]).toMatchObject({ x: 91, textAnchor: 'end' });
+    expect(place([{ ...marker, x: 790 }])[0]).toMatchObject({ textAnchor: 'end' });
+    const beside = [marker, { x: 120, y: 100, r: 4 }, { x: 80, y: 100, r: 4 }];
+    expect(place(beside)[0]).toMatchObject({ x: 100, textAnchor: 'middle' });
+  });
+  it('are beside a coloured area and not on it', () => {
+    const ground = toGround([
+      [
+        [60, 60],
+        [180, 60],
+        [180, 140],
+        [60, 140],
+      ],
+    ]);
+    const left = { x: 64, y: 100, r: 4 };
+    const [found] = placeLabels([{ ...left, ...size }], [left], box, [ground]);
+    expect(found).toMatchObject({ x: 55, textAnchor: 'end' });
+  });
+  it('never cover each other, and are left out without room', () => {
+    const crowd = Array.from({ length: 30 }, (_, i) => ({
+      x: 100 + (i % 6) * 12,
+      y: 100 + Math.floor(i / 6) * 12,
+      r: 4,
+    }));
+    const places = place(crowd, 30);
+    expect(places.some((found) => found === undefined)).toBe(true);
+    expect(places.some((found) => found !== undefined)).toBe(true);
+  });
+});
+
+describe('a dot map', () => {
+  it.each([400, 1140])('has a dot for every country, however small, at a width of %s', (width) => {
+    const area = { x: 0, y: 0, width, height: width / 2.1 };
+    const regions = projectRegions(getWorld(), createProject('naturalEarth', areas.world, area), area);
+    const dots = placeDots(regions, area, width / 200, true);
+    const missing = regions.filter((region) => dots.get(region)!.length === 0).map(({ region }) => region.name);
+    expect(missing).toEqual([]);
+  });
+  it('knows every country with an ISO code, except for the ice', () => {
+    const ids = new Set(getWorld().map(({ id }) => id));
+    for (const id of ['GIB', 'TUV', 'REU', 'MYT', 'GLP', 'MTQ', 'TKL', 'BES', 'CXR', 'CCK']) expect(ids).toContain(id);
   });
 });
 
@@ -271,7 +349,7 @@ describe('map', () => {
     expect(new Set(all.map(String)).size).toBe(all.length);
     // 29% of the earth is land, more on a map without the Antarctic.
     expect(all.length / ((800 / 5) * (400 / 4.33))).toBeGreaterThan(0.2);
-    const [x, y] = project([-150, 0]);
+    const [x, y] = project([-135, 25]);
     expect(all.some(([a, b]) => Math.hypot(a - x, b - y) < 35)).toBe(false);
     const chile = regions.find(({ region }) => region.id === 'CHL')!;
     const xs = chile.polygons
@@ -285,11 +363,11 @@ describe('map', () => {
     const place = createProject('mercator', areas.southeastAsia, box);
     const regions = projectRegions(world, place, box);
     const vietnam = regions.find(({ region }) => region.id === 'VNM')!;
-    expect(vietnam.islands).toHaveLength(6);
+    expect(vietnam.islands).toHaveLength(14);
     const dots = placeDots(regions, box, 5, true).get(vietnam)!;
     for (const position of [
-      [112, 16.6],
-      [114.3, 11.1],
+      [111.6, 16.53],
+      [114.28, 11.05],
       [111.9, 8.6],
     ] as const) {
       const [x, y] = place(position);

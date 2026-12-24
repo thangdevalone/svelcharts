@@ -118,7 +118,7 @@
       top: calc(3.25rem + 1px);
       margin-inline: -1.25rem;
       border-bottom: 1px solid var(--line);
-      background: #fff;
+      background: var(--page);
     }
     summary {
       display: flex;
@@ -137,7 +137,7 @@
     summary span::after {
       content: '/' / '';
       margin-left: 0.5rem;
-      color: #c5c9d3;
+      color: var(--edge);
     }
     strong {
       overflow: hidden;
@@ -160,7 +160,7 @@
       position: fixed;
       z-index: -1;
       inset: calc(6.15rem + 2px) 0 0;
-      background: #14161f59;
+      background: #00000066;
     }
     .small nav {
       position: absolute;
@@ -171,7 +171,7 @@
       padding: 1.1rem 1.25rem 0.25rem;
       border-top: 1px solid var(--line);
       border-radius: 0 0 14px 14px;
-      background: #fff;
+      background: var(--page);
     }
     .small ul {
       columns: 2;

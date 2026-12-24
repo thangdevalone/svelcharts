@@ -1,6 +1,6 @@
 <script lang="ts">
   import { categories } from '#lib/blocks/index.js';
-  import { palettes, toCss } from '#lib/blocks/palettes.js';
+  import { palettes, toPageCss } from '#lib/blocks/palettes.js';
   import Block from '#lib/components/Block.svelte';
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
@@ -10,7 +10,6 @@
   import InView from '#lib/landing/InView.svelte';
   import Orders from '#lib/landing/Orders.svelte';
   import Playground from '#lib/landing/Playground.svelte';
-  import { github } from '#lib/links.js';
 
   let { data } = $props();
 
@@ -43,7 +42,7 @@
   />
 </svelte:head>
 
-<div class="landing" style={toCss(palettes[palette]!.colours).join('')}>
+<div class="landing" style={toPageCss(palettes[palette]!.colours).join('')}>
   <section class="hero">
     <div class="container">
       <div>
@@ -105,16 +104,16 @@
     <div class="sides">
       <div>
         <h3>Drawing 10,000 points</h3>
-        <Compare title="Main thread time" unit="ms" svelcharts={47} recharts={502} />
+        <Compare title="Main thread time" unit="ms" svelcharts={28} recharts={208} />
       </div>
       <div>
         <h3>Download size of a line chart</h3>
-        <Compare title="Size with gzip" unit="KB" svelcharts={61.5} recharts={117.7} />
+        <Compare title="Size with gzip" unit="KB" svelcharts={62.3} recharts={117.7} />
       </div>
     </div>
     <p class="note">
       Recharts 3.11.3 in Chrome 159 on a desktop, svelcharts with Svelte 5. Sizes are with gzip, without the framework.
-      <a href="{github}/tree/main/packages/parity/bench">See the benchmark</a>
+      <a href="/docs/performance/#compared-with-recharts">See all measurements</a>
     </p>
   </section>
 </div>
@@ -173,7 +172,7 @@
   /* White like the page. The colour is in the charts. */
   .board > :global(article) {
     border-radius: 18px;
-    background: #fff;
+    background: var(--page);
     box-shadow: inset 0 0 0 1px var(--line);
   }
   .board > :global(*) {
@@ -229,7 +228,7 @@
     cursor: pointer;
   }
   .versions button[aria-pressed='true'] {
-    color: #fff;
+    color: var(--page);
     background: var(--ink);
   }
   .versions + :global(.code) {

@@ -38,6 +38,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <SunburstChart
+    stroke="#fff"
     {data}
     innerRadius={40}
     outerRadius={135}

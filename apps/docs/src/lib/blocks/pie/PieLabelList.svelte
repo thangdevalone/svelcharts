@@ -3,9 +3,9 @@
 
   const data = [
     { team: 'Product', people: 44, fill: 'var(--chart-3)', text: '#fff' },
-    { team: 'Sales', people: 32, fill: 'var(--chart-2)', text: '#14161f' },
-    { team: 'Support', people: 26, fill: 'var(--chart-5)', text: '#14161f' },
-    { team: 'Finance', people: 18, fill: 'var(--chart-4)', text: '#14161f' },
+    { team: 'Sales', people: 32, fill: 'var(--chart-2)', text: '#101218' },
+    { team: 'Support', people: 26, fill: 'var(--chart-5)', text: '#101218' },
+    { team: 'Finance', people: 18, fill: 'var(--chart-4)', text: '#101218' },
   ];
 </script>
 

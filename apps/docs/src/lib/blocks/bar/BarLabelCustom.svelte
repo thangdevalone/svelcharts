@@ -16,7 +16,7 @@
     <YAxis type="category" dataKey="city" hide />
     <Tooltip variant="card" indicator="line" />
     <Bar dataKey="guests" name="Guests" fill="var(--chart-2)" radius={6}>
-      <LabelList dataKey="city" position="insideLeft" offset={12} fill="#14161f" />
+      <LabelList dataKey="city" position="insideLeft" offset={12} fill="#101218" />
       <LabelList dataKey="guests" position="right" offset={8} fill="#14161f" fontWeight={600} />
     </Bar>
   </BarChart>

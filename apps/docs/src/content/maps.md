@@ -23,6 +23,22 @@ Put the same parts into a `GlobeChart`, and they are on a ball that turns by its
 
 `rotate` is the place in front at the start, `autoRotate` the speed in degrees per second, and 0 keeps the globe still. It also stands still below the mouse, out of sight, and for readers who prefer less motion.
 
+## Let data travel
+
+With `flow`, something travels along the lines from the start to the end, such as parcels, money or data:
+
+```svelte
+<MapLines data={routes} flow="comet" />
+```
+
+| Prop            | Values                                                                       |
+| --------------- | ---------------------------------------------------------------------------- |
+| `flow`          | `'comet'` has a tail, `'dots'` is a stream, `'dashes'` moves the line itself |
+| `flowDirection` | `'forward'`, `'back'` or `'both'`                                            |
+| `flowSpeed`     | Pixels per second, 90 by default                                             |
+
+The browser moves it without running any of your code, also while the map is zoomed or the globe turns. It stops out of sight. Readers who prefer reduced motion see the lines alone. [Try all of them](/charts/maps/#MapFlow)
+
 ## Colour countries by value
 
 Both `MapRegions` and `MapDots` take `data`. An entry names its country with `id`: the ISO code with three or two letters, or the English name. `colors` is one colour, which gets lighter for lower values, or a list from low to high.
@@ -41,7 +57,7 @@ Both `MapRegions` and `MapDots` take `data`. An entry names its country with `id
 
 ## Close to the coast
 
-A map of the world has simple borders. As soon as a country is large, because of `area` or because the reader has zoomed in, the map gets borders that are ten times finer, down to small bays and islands. They are a file of their own with 230 KB, which nobody loads who does not come close. Until it is there, the simple borders stay.
+A map of the world has simple borders. As soon as the reader zooms, or a country is large because of `area`, the map gets borders that are ten times finer, down to small bays and islands. They are a file of their own with 230 KB, which nobody loads who does not come close. Until it is there, the simple borders stay.
 
 ## Zoom and move
 
@@ -52,6 +68,12 @@ A map of the world has simple borders. As soon as a country is large, because of
 ```
 
 Dots and borders get finer the closer one looks. Markers and lines keep their size.
+
+On a map of the whole world, countries at the sides lean, because the world is round. While the reader zooms, the map becomes flat like a street map, and every country stands upright. A projection of your own stays as it is.
+
+## Names
+
+`<MapMarkers label>` writes the names next to the markers: to the right, or else to the left, below or above, where they cover no marker and no other name. In a crowd, large markers go first, and the names of small ones come when the reader zooms in.
 
 ## Provinces, or any other borders
 

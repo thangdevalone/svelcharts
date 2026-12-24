@@ -100,7 +100,7 @@
       >
         <defs>
           <pattern id="{id}-stripes" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="7" height="7" fill="#fff" />
+            <rect width="7" height="7" fill="#ffffff" />
             <rect width="7" height="7" fill="var(--chart-1)" fill-opacity="0.16" />
             <rect width="2.5" height="7" fill="var(--chart-1)" />
           </pattern>

@@ -14,7 +14,10 @@ export interface Region {
   aliases: ReadonlyArray<string>;
   /** Outlines, each with the holes in it. */
   polygons: ReadonlyArray<ReadonlyArray<Ring>>;
-  /** Places of islands that are too small for an outline. They are drawn as points in the colour of the region. */
+  /**
+   * Places of islands that are too small for an outline. They are drawn as points in the colour of the region,
+   * large enough to be found on every map.
+   */
   islands?: ReadonlyArray<Position>;
   /** Stands for a region that is too small to have an outline. */
   point?: Position;
@@ -35,13 +38,21 @@ export interface GeoJson {
 const islands: Record<string, ReadonlyArray<Position>> = {
   VNM: [
     // Hoàng Sa, the Paracel Islands
-    [111.6, 16.5],
-    [112.4, 16.8],
+    [111.2, 15.78],
+    [111.6, 16.53],
+    [111.76, 16.04],
+    [112.33, 16.85],
+    [112.73, 16.66],
     // Trường Sa, the Spratly Islands
-    [111.9, 8.6],
-    [112.9, 7.9],
-    [114.3, 9.9],
-    [114.3, 11.1],
+    [111.92, 8.65],
+    [112.92, 7.89],
+    [112.9, 8.85],
+    [114.03, 10.0],
+    [114.28, 11.05],
+    [114.36, 9.73],
+    [114.4, 10.38],
+    [115.02, 11.11],
+    [115.83, 10.77],
   ],
 };
 

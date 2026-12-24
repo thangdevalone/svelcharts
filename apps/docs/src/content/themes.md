@@ -43,7 +43,7 @@ A `theme` on a chart replaces the one around it, and `theme={null}` turns it off
 }
 ```
 
-For a switch of your own, set `color-scheme` to `light` or `dark` on `<html>`. [See dark charts](/charts/dark/)
+For a switch of your own, set `color-scheme` to `light` or `dark` on `<html>`. The button in the header of this website does that.
 
 ## What there is
 

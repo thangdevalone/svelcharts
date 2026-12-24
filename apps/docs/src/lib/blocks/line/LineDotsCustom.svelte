@@ -20,7 +20,7 @@
     <Line type="monotone" dataKey="hours" name="Sunshine" stroke="var(--chart-2)" strokeWidth={2} activeDot={false}>
       {#snippet dot({ cx, cy })}
         <g transform="translate({cx} {cy})" stroke="var(--chart-1)" stroke-width="2" stroke-linecap="round">
-          <circle r="12" fill="#fff" stroke="none" />
+          <circle r="12" fill="#ffffff" stroke="none" />
           <circle r="3.5" fill="var(--chart-1)" />
           <path d="M0-7v-1M0 7v1M-7 0h-1M7 0h1M-5-5l-.7-.7M5 5l.7.7M-5 5l-.7.7M5-5l.7-.7" />
         </g>

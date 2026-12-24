@@ -2,7 +2,7 @@ import { marked, type Token, type Tokens } from 'marked';
 import { createHighlighter } from 'shiki';
 
 const highlighter = createHighlighter({
-  themes: ['github-light'],
+  themes: ['github-light', 'github-dark'],
   langs: ['svelte', 'tsx', 'bash', 'ts', 'css', 'js', 'json'],
 });
 
@@ -14,7 +14,14 @@ export interface Snippet {
 
 export async function highlight(source: string, lang: Language = 'svelte'): Promise<Snippet> {
   const code = source.trim();
-  return { code, html: (await highlighter).codeToHtml(code, { lang, theme: 'github-light' }) };
+  return {
+    code,
+    html: (await highlighter).codeToHtml(code, {
+      lang,
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: 'light-dark()',
+    }),
+  };
 }
 
 const sources = import.meta.glob('./examples/*.svelte', { query: '?raw', import: 'default', eager: true });

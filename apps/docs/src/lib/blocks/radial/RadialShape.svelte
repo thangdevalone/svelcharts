@@ -10,7 +10,7 @@
     <RadialBar
       dataKey="share"
       fill="var(--chart-1)"
-      background={{ fill: 'color-mix(in srgb, var(--chart-5) 40%, #fff)' }}
+      background={{ fill: 'color-mix(in srgb, var(--chart-5) 40%, #ffffff)' }}
       cornerRadius={19}
     />
     <Label value="{data[0]!.share}%" position="center" dy={-8} fill="#14161f" fontSize={32} fontWeight={700} />

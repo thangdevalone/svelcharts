@@ -29,7 +29,15 @@
 </script>
 
 <ResponsiveContainer width="100%" height={300}>
-  <SunburstChart {data} innerRadius={45} ringPadding={3} padding={3} cornerRadius={4} title="Sales per region">
+  <SunburstChart
+    stroke="#fff"
+    {data}
+    innerRadius={45}
+    ringPadding={3}
+    padding={3}
+    cornerRadius={4}
+    title="Sales per region"
+  >
     <Tooltip formatter={(value) => `${value}%`} />
   </SunburstChart>
 </ResponsiveContainer>

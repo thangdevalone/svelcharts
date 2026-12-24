@@ -30,6 +30,19 @@ const leftOut = new Set([
   'Gibraltar',
   'Tuvalu',
 ]);
+/** Places with a code of their own that the source leaves out, or draws as a part of a country far away. */
+const morePoints = {
+  BES: [-68.27, 12.18],
+  CCK: [96.85, -12.17],
+  CXR: [105.65, -10.48],
+  GIB: [-5.35, 36.14],
+  GLP: [-61.5, 16.25],
+  MTQ: [-61, 14.65],
+  MYT: [45.15, -12.82],
+  REU: [55.53, -21.12],
+  TKL: [-171.8, -9.2],
+  TUV: [179.2, -8.52],
+};
 /** Bases and zones that the finer source has cut out of a country. */
 const partsOf = {
   Cyprus: ['Akrotiri', 'Dhekelia', 'Cyprus U.N. Buffer Zone'],
@@ -163,6 +176,12 @@ async function build({ source, file, detail, smallestIsland, smallestCountry, pe
       const kept = outlines.filter(({ size }, i) => i === 0 || size >= smallestIsland);
       return [alpha3, alpha2, label, kept.map(({ rings }) => rings.map((ring) => ring.map(useArc)))];
     })
+    .concat(
+      Object.entries(morePoints).map(([alpha3, position]) => {
+        const alpha2 = iso.alpha3ToAlpha2(alpha3);
+        return [alpha3, alpha2, names.of(alpha2), position.map(round)];
+      }),
+    )
     .sort(([a], [b]) => a.localeCompare(b));
 
   const twice = countries.filter(([id], i) => id === countries[i - 1]?.[0]);

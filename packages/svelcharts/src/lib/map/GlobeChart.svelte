@@ -20,12 +20,13 @@
 
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion';
+  import { SvelteSet } from 'svelte/reactivity';
   import ChartRoot from '../chart/ChartRoot.svelte';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
   import { readGeography } from './geography.js';
   import GlobeBall from './GlobeBall.svelte';
   import { GlobeSpin } from './GlobeSpin.svelte.js';
-  import { setMapSettings } from './mapContext.svelte.js';
+  import { setMapSettings, type MapSettings } from './mapContext.svelte.js';
   import { areas } from './projection.js';
 
   let {
@@ -64,7 +65,11 @@
   });
 
   const geography = $derived(readGeography(ownGeography));
+  const circles: MapSettings['circles'] = new SvelteSet();
+  const grounds: MapSettings['grounds'] = new SvelteSet();
   setMapSettings({
+    circles,
+    grounds,
     get geography() {
       return geography;
     },

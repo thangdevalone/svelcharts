@@ -10,11 +10,16 @@
     { id: 'Philippines', value: 15 },
     { id: 'Singapore', value: 9 },
   ];
+  let width = $state(1100);
+  /** Pixels from dot to dot: finer on a phone. */
+  const spacing = $derived(width < 600 ? 3 : 5);
 </script>
 
-<ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <MapChart area="southeastAsia" title="New shops in Southeast Asia">
-    <MapDots {data} pattern="grid" square spacing={5} colors="var(--chart-1)" />
-    <Tooltip variant="card" />
-  </MapChart>
-</ResponsiveContainer>
+<div bind:clientWidth={width}>
+  <ResponsiveContainer width="100%" aspect={2} minHeight={260} initialDimension={{ width: 1100, height: 550 }}>
+    <MapChart area={[78, -12, 152, 29]} title="New shops in Southeast Asia">
+      <MapDots {data} pattern="grid" square {spacing} colors="var(--chart-1)" />
+      <Tooltip variant="card" />
+    </MapChart>
+  </ResponsiveContainer>
+</div>

@@ -37,6 +37,7 @@
   import { faint } from '../color/colorScale.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getPageBackground } from '../theme/looks.js';
+  import { toGround } from './labels.js';
   import { MapState } from './mapContext.svelte.js';
   import { useMapItem } from './mapItem.svelte.js';
   import { RegionData } from './regionData.svelte.js';
@@ -57,6 +58,8 @@
   const map = new MapState('MapRegions');
   map.followDetails();
   const regions = new RegionData(map, () => data);
+  /** Islands grow with the map, and are never so small that they get lost. */
+  const islandRadius = $derived(Math.max(pointRadius * 0.8, Math.min(Math.max(map.density * 0.2, 1.7), 4.5)));
   const drawn = $derived(
     map.getRegions().map(({ region, polygons, islands, center, isPoint }) => ({
       // Not by their number: a globe that turns shows others all the time.
@@ -64,9 +67,14 @@
       region,
       x: center[0],
       y: center[1],
-      d: toPath(polygons) + toCirclePath(islands, pointRadius * 0.7),
+      land: toPath(polygons),
+      islands: toCirclePath(islands, islandRadius),
       isPoint,
+      polygons,
     })),
+  );
+  map.addGrounds(() =>
+    drawn.flatMap(({ region, polygons }) => (regions.values.has(region) ? polygons.map(toGround) : [])),
   );
   // Small countries come last, so that nothing covers them.
   const sorted = $derived([...drawn.filter(({ isPoint }) => !isPoint), ...drawn.filter(({ isPoint }) => isPoint)]);
@@ -81,13 +89,13 @@
     view: shapes,
   });
   const border = $derived(stroke ?? getPageBackground(item.chart.theme) ?? '#fff');
-  const toShape = ({ region, d, x, y }: (typeof drawn)[number]): MapRegionShape => {
+  const toShape = ({ region, land, islands, x, y }: (typeof drawn)[number]): MapRegionShape => {
     const { value, fill, payload } = regions.values.get(region) ?? {
       value: undefined,
       fill: emptyFill,
       payload: undefined,
     };
-    return { id: region.id, name: regions.nameOf(region), value, payload, d, x, y, fill };
+    return { id: region.id, name: regions.nameOf(region), value, payload, d: land + islands, x, y, fill };
   };
   const clipId = $derived(`${item.id}-clip`);
 </script>
@@ -117,16 +125,23 @@
               stroke={isActive ? 'currentColor' : undefined}
               style="transition:fill .3s"
             />
-          {:else if entry.d}
-            <path
-              class="svelcharts-map-region"
-              d={entry.d}
-              fill={place.fill}
-              stroke={border}
-              stroke-width={strokeWidth}
-              stroke-linejoin="round"
-              style="transition:fill .3s,filter .2s{isActive ? ';filter:brightness(0.9)' : ''}"
-            />
+          {:else}
+            {const style = $derived(`transition:fill .3s,filter .2s${isActive ? ';filter:brightness(0.9)' : ''}`)}
+            {#if entry.land}
+              <path
+                class="svelcharts-map-region"
+                d={entry.land}
+                fill={place.fill}
+                stroke={border}
+                stroke-width={strokeWidth}
+                stroke-linejoin="round"
+                {style}
+              />
+            {/if}
+            {#if entry.islands}
+              <!-- Without a border, which would take away most of them. -->
+              <path class="svelcharts-map-islands" d={entry.islands} fill={place.fill} {style} />
+            {/if}
           {/if}
         </g>
       {/each}

@@ -24,8 +24,8 @@
   <ResponsiveContainer width="100%" aspect={2.1} initialDimension={{ width: 1100, height: 524 }}>
     <MapChart zoomable title="Routes from Hanoi to seven cities">
       <MapDots />
-      <MapLines data={routes} stroke="var(--chart-1)" />
-      <MapMarkers data={cities} radius={width < 600 ? 3 : 5} fill="var(--chart-3)" />
+      <MapLines data={routes} stroke="var(--chart-1)" flow="comet" />
+      <MapMarkers data={cities} radius={width < 600 ? 3 : 5} fill="var(--chart-1)" />
       <MapMarkers data={[hanoi]} radius={width < 600 ? 4 : 7} fill="var(--chart-1)" pulse />
       <Tooltip variant="card" />
     </MapChart>

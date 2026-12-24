@@ -1,7 +1,11 @@
 <script lang="ts">
   import '../app.css';
+  import 'virtual:dark.css';
   import { afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
+  import { ThemeProvider } from 'svelcharts';
+  import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+  import { siteTheme } from '#lib/siteTheme.js';
   import Logo from '#lib/components/Logo.svelte';
   import { github, npm } from '#lib/links.js';
 
@@ -73,6 +77,7 @@
     </nav>
     <div class="tools">
       <a class="version" href="/docs/changelog/" aria-label="Version {data.version}, changelog">v{data.version}</a>
+      <ThemeToggle />
       <a class="icon" href={github} aria-label="GitHub">
         <svg viewBox="0 0 16 16" width="19" height="19" fill="currentColor" aria-hidden="true">
           <path
@@ -118,7 +123,7 @@
 </header>
 <svelte:window onkeydown={({ key }) => key === 'Escape' && (isMenuOpen = false)} />
 
-<main id="content">{@render children()}</main>
+<main id="content"><ThemeProvider theme={siteTheme}>{@render children()}</ThemeProvider></main>
 
 <footer>
   <div class="container">
@@ -156,14 +161,14 @@
     left: 1rem;
     top: 0.5rem;
     z-index: 20;
-    background: #fff;
+    background: var(--page);
     padding: 0.5rem 1rem;
   }
   header {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: #fffffff2;
+    background: color-mix(in srgb, var(--page) 95%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
@@ -217,7 +222,7 @@
     text-decoration: none;
   }
   .version:hover {
-    border-color: #cfd3dd;
+    border-color: var(--edge);
     color: var(--ink);
   }
   .icon {

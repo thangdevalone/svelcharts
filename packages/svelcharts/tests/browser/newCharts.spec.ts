@@ -190,6 +190,8 @@ describe('a map that can be zoomed', () => {
     await pointer('pointerup', 1, 250 - to, 150);
     await pointer('pointerup', 2, 250 + to, 150);
   };
+  /** Until the map has become flat, or is bent again. */
+  const bend = () => new Promise((resolve) => setTimeout(resolve, 700));
   const land = () => target.querySelector('.svelcharts-map-land')!.getAttribute('d')!;
 
   it('zooms with two fingers around the point between them, and draws finer dots afterwards', async () => {
@@ -206,6 +208,31 @@ describe('a map that can be zoomed', () => {
     expect(wrapper().style.touchAction).toBe('none');
     await vi.waitFor(() => expect(land()).not.toBe(dots));
     expect(target.querySelector('.svelcharts-map-dots')!.getAttribute('transform')).toBeNull();
+  });
+  it('becomes flat when the reader zooms, and is bent again as a whole', async () => {
+    await start({ kind: 'regions', zoomable: true });
+    const first = marker();
+    await pinch(30, 60);
+    const zoomed = marker();
+    // Hanoi is far from the middle, where the sides lean. In a flat map it is somewhere else.
+    await vi.waitFor(() => expect(Math.abs(marker().x - zoomed.x)).toBeGreaterThan(5));
+    await pinch(100, 10);
+    await bend();
+    expect(marker().x).toBeCloseTo(first.x, 0);
+    expect(marker().y).toBeCloseTo(first.y, 0);
+  });
+  it('keeps the place below the pointer while it becomes flat', async () => {
+    await start({ kind: 'dots', zoomable: true });
+    const { x, y } = marker();
+    const { left, top } = wrapper().getBoundingClientRect();
+    for (let i = 0; i < 2; i++)
+      wrapper().dispatchEvent(
+        new WheelEvent('wheel', { cancelable: true, ctrlKey: true, deltaY: -60, clientX: left + x, clientY: top + y }),
+      );
+    await bend();
+    // The pointer is at whole pixels, which the zoom of 6 makes larger.
+    expect(Math.abs(marker().x - x)).toBeLessThan(7);
+    expect(Math.abs(marker().y - y)).toBeLessThan(7);
   });
   it('gets finer borders when the reader comes close, and forgets a tooltip whose country is gone', async () => {
     await start({ kind: 'regions', zoomable: true });
@@ -245,25 +272,28 @@ describe('a map that can be zoomed', () => {
     await swipe(-60);
     expect(marker()).toEqual(first);
     await pinch(30, 60);
+    await bend();
     const zoomed = marker();
-    await swipe(-60);
-    expect(marker().x).toBeCloseTo(zoomed.x - 60);
+    await swipe(-30);
+    expect(marker().x).toBeCloseTo(zoomed.x - 30);
     await swipe(-5000);
     const edge = marker();
     await swipe(-5000);
     expect(marker()).toEqual(edge);
     // All the way out, everything is where it was.
     await pinch(100, 10);
+    await bend();
     expect(marker().x).toBeCloseTo(first.x);
     expect(wrapper().style.touchAction).toBe('pan-y');
   });
   it('does not take a drag for a click', async () => {
     const onclick = vi.fn();
     await start({ kind: 'regions', zoomable: true, onclick });
-    const country = all('[data-recharts-item-index^="region-"]')[0]!;
-    await send(country, 'click');
+    await send(all('[data-recharts-item-index^="region-"]')[0]!, 'click');
     expect(onclick).toHaveBeenCalledTimes(1);
     await pinch(30, 60);
+    await bend();
+    const country = all('[data-recharts-item-index^="region-"]')[0]!;
     await pointer('pointerdown', 1, 250, 150);
     await pointer('pointermove', 1, 200, 150);
     await pointer('pointerup', 1, 200, 150);
@@ -342,4 +372,68 @@ describe('Globe', () => {
     const before = marker()!.x;
     await vi.waitFor(() => expect(Math.abs((marker()?.x ?? 999) - before)).toBeGreaterThan(3));
   });
+});
+
+describe('what travels along the lines of a map', () => {
+  const flows = () => [...target.querySelectorAll<SVGGElement>('.svelcharts-map-flow')];
+  /** Where the head of a comet or the first dot is, as a share of the line or in pixels. */
+  const offsets = (group: SVGGElement) =>
+    [...group.children].map((path) => {
+      const { strokeDashoffset, strokeDasharray } = getComputedStyle(path);
+      return parseFloat(strokeDasharray) - parseFloat(strokeDashoffset);
+    });
+  const freeze = (group: SVGGElement, share: number) => {
+    for (const animation of group.getAnimations({ subtree: true })) {
+      const { iterations, duration, delay } = animation.effect!.getComputedTiming();
+      if (iterations !== Infinity) continue;
+      animation.pause();
+      // One round later, because a time below 0 is before the beginning.
+      animation.currentTime = delay! + (1 + share) * Number(duration);
+    }
+  };
+
+  it.each(['comet', 'dots', 'dashes'] as const)('is hidden until it moves, and stays on its line: %s', async (flow) => {
+    await start({ kind: 'dots', animate: true, flow });
+    expect(flows()).toHaveLength(1);
+    const line = target.querySelector('.svelcharts-map-line')!.getAttribute('d');
+    for (const path of flows()[0]!.children) expect(path.getAttribute('d')).toBe(line);
+    await vi.waitFor(() => expect(Number(getComputedStyle(flows()[0]!).opacity)).toBe(1));
+  });
+  it('a comet keeps its tail behind its head, from the start to beyond the end', async () => {
+    await start({ kind: 'regions', animate: true, flow: true });
+    const [group] = flows();
+    freeze(group!, 0);
+    for (const head of offsets(group!)) expect(head).toBeCloseTo(0, 3);
+    freeze(group!, 0.5);
+    const heads = offsets(group!);
+    expect(heads[0]).toBeGreaterThan(0.4);
+    for (const head of heads) expect(head).toBeCloseTo(heads[0]!, 2);
+  });
+  it('goes back, or both ways', async () => {
+    await start({ kind: 'regions', animate: true, flow: 'comet', flowDirection: 'both' });
+    const [, back] = flows();
+    expect(flows()).toHaveLength(2);
+    const starts = () => [...back!.children].map((path) => -parseFloat(getComputedStyle(path).strokeDashoffset));
+    freeze(back!, 0.0001);
+    for (const at of starts()) expect(at).toBeCloseTo(1, 2);
+    freeze(back!, 0.999);
+    for (const at of starts()) expect(at).toBeLessThan(0);
+  });
+  it('there is nothing without animation', async () => {
+    await start({ kind: 'dots', animate: false, flow: true });
+    expect(flows()).toHaveLength(0);
+    expect(target.querySelector('.svelcharts-map-line')).not.toBeNull();
+  });
+});
+
+it('shows Hoàng Sa and Trường Sa on every kind of map, large enough to be seen', async () => {
+  for (const kind of ['regions', 'globe'] as const) {
+    await start({ kind });
+    const islands = all('.svelcharts-map-islands')[0]!;
+    const d = islands.getAttribute('d')!;
+    expect(d.match(/M/g)).toHaveLength(14);
+    expect(Number(/a([\d.]+),/.exec(d)![1])).toBeGreaterThanOrEqual(1.7);
+    unmount(app!);
+    app = undefined;
+  }
 });

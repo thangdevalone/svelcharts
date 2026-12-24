@@ -6,7 +6,10 @@
   import type { MapRegionHandler, MapRegionShape } from './MapRegions.svelte';
 
   export interface MapDotsProps extends RegionDataProps {
-    /** Distance between two dots in pixels. By default as many as make a detailed map of this width. */
+    /**
+     * Distance between two dots in pixels. By default as many as make a detailed map of this width,
+     * and more when the reader zooms.
+     */
     spacing?: number;
     /** Size of a dot as a share of that distance. */
     size?: number;
@@ -14,6 +17,8 @@
     pattern?: 'staggered' | 'grid';
     /** Square dots. */
     square?: boolean;
+    /** Hairlines between countries. By default as soon as the reader zooms. */
+    borders?: boolean;
     onclick?: MapRegionHandler;
     onmouseenter?: MapRegionHandler;
     onmouseleave?: MapRegionHandler;
@@ -27,13 +32,14 @@
   import { useMapItem } from './mapItem.svelte.js';
   import { RegionData } from './regionData.svelte.js';
   import { placeDotsOnBall } from './globe.js';
-  import { placeDots, toDotPath, type ProjectedRegion } from './shapes.js';
+  import { placeDots, toDotPath, toPath, type ProjectedRegion } from './shapes.js';
 
   let {
     spacing: ownSpacing,
     size = 0.64,
     pattern = 'staggered',
     square = false,
+    borders,
     emptyFill = faint(20),
     onclick,
     onmouseenter,
@@ -42,9 +48,19 @@
   }: MapDotsProps = $props();
 
   const map = new MapState('MapDots');
+  map.followDetails();
   const regions = new RegionData(map, () => data);
-  /** Around 200 dots across the world, but none that are too small to be seen, nor large ones on a wide map. */
-  const spacing = $derived(Math.max(ownSpacing ?? Math.min(Math.max(map.box.width / 200, 2.8), 6), 2));
+  /**
+   * Around 200 dots across the world, but none that are too small to be seen, nor large ones on a wide map. Whoever
+   * comes closer sees finer ones.
+   */
+  const spacing = $derived(
+    Math.max(
+      ownSpacing ??
+        Math.min(Math.max(map.box.width / 200, 2.8), 6) / Math.min(1 + Math.max(map.scale - 1, 0) * 0.2, 1.6),
+      2,
+    ),
+  );
   /** On a globe, the dots are placed once and then turned. The distance is in degrees there. */
   const step = $derived(
     ownSpacing === undefined
@@ -57,6 +73,10 @@
     if (!onBall) return map.getRegions();
     return map.geography.map((region) => ({ region, polygons: [], islands: [], center: [0, 0], isPoint: false }));
   });
+  /** Without them, neighbours in the same colour have no shape. */
+  const borderPath = $derived(
+    (borders ?? map.scale > 1) && !onBall ? toPath(projected.flatMap(({ polygons }) => polygons)) : '',
+  );
   /** Dots near the edge of a globe are smaller and paler, which makes it round. */
   const EDGE = 0.45;
   const dots = $derived.by((): Map<ProjectedRegion, [number, number][]> => {
@@ -110,6 +130,7 @@
     handlers: () => ({ onclick, onmouseenter, onmouseleave }),
     view: layer,
   });
+  const borderStroke = faint(26);
   const cap = $derived(square ? 'square' : 'round');
   const width = $derived(distance * size);
 </script>
@@ -118,6 +139,15 @@
 
 {#snippet layer()}
   <g class="recharts-layer svelcharts-map-dots" fill="none" stroke-linecap={cap} transform={map.transform}>
+    {#if borderPath}
+      <path
+        class="svelcharts-map-borders"
+        d={borderPath}
+        stroke={borderStroke}
+        stroke-width="0.7"
+        pointer-events="none"
+      />
+    {/if}
     <path class="svelcharts-map-land" d={land.front} stroke={emptyFill} stroke-width={width} pointer-events="none" />
     {#if land.edge}
       <path d={land.edge} stroke={emptyFill} stroke-width={width * 0.75} opacity="0.6" pointer-events="none" />

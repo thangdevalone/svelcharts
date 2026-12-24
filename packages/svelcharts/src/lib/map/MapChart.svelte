@@ -25,20 +25,21 @@
 
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion';
+  import { SvelteSet } from 'svelte/reactivity';
   import ChartRoot from '../chart/ChartRoot.svelte';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
   import { findTheme } from '../theme/context.js';
   import { loadDetailedWorld, readGeography, type Geography as Regions } from './geography.js';
-  import { setMapSettings } from './mapContext.svelte.js';
+  import { setMapSettings, type MapSettings } from './mapContext.svelte.js';
   import { MapZoom } from './MapZoom.svelte.js';
-  import { areas, getBounds } from './projection.js';
+  import { areas, createProject, getBounds } from './projection.js';
 
   let {
     geography: ownGeography,
     projection = 'naturalEarth',
     area,
     zoomable = false,
-    maxZoom = 8,
+    maxZoom = 20,
     zoomLabels,
     theme: ownTheme,
     style,
@@ -65,6 +66,8 @@
   const zoom = new MapZoom(
     () => box,
     () => maxZoom,
+    // Nobody can say how a projection of your own becomes flat.
+    (flatness) => createProject(projection, bounds, box, typeof projection === 'function' ? 0 : flatness),
   );
   /** Puts the listeners on the element around the svg. */
   function listen(controls: HTMLElement) {
@@ -95,7 +98,11 @@
   const isZoomed = $derived(zoom.view.scale > 1);
   const press = (factor: number) =>
     zoom.glideAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, factor, !prefersReducedMotion.current);
+  const circles: MapSettings['circles'] = new SvelteSet();
+  const grounds: MapSettings['grounds'] = new SvelteSet();
   setMapSettings({
+    circles,
+    grounds,
     get geography() {
       return geography;
     },

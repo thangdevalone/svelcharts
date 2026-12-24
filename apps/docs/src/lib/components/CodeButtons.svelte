@@ -82,6 +82,7 @@
     border: 1px solid var(--line);
     border-radius: 14px;
     color: var(--text);
+    background: var(--page);
   }
   dialog[open] {
     display: flex;

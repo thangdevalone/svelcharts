@@ -7,7 +7,10 @@ export const palettes = [
   { name: 'Blue', colours: ['#2f6bff', '#6ccfba', '#14264d', '#ffb74a', '#dee4ef'] },
   { name: 'Green', colours: ['#0c9a6f', '#f0bf4c', '#143d38', '#6fb7e8', '#dce7e2'] },
   { name: 'Violet', colours: ['#7a4dff', '#ff9f85', '#2a1a59', '#45bfc4', '#e4e0ee'] },
-  { name: 'Neutral', colours: ['#3f4452', '#a9aebb', '#14161f', '#737988', '#dcdfe6'] },
+  { name: 'Neutral', colours: ['#3f4452', '#a9aebb', '#15171f', '#737988', '#dcdfe6'] },
 ];
 
 export const toCss = (colours: readonly string[]) => colours.map((colour, i) => `--chart-${i + 1}: ${colour};`);
+/** For this website, where the dark and the pale colours change on a dark page. See dark.ts. */
+export const toPageCss = (colours: readonly string[]) =>
+  toCss(colours.map((colour) => `var(--c-${colour.slice(1)}, ${colour})`));

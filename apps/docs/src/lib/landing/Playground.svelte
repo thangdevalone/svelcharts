@@ -61,13 +61,15 @@
   let isStacked = $state(false);
 
   const { main, light } = $derived(colours[colour]!);
+  /** The code says black. On a dark page it is drawn in white. */
+  const shown = $derived(main === '#14161f' ? 'var(--ink)' : main);
   const template = $derived(
     templates[kind === 'line' || kind === 'pie' || !isStacked ? kind : kind === 'bar' ? 'stackedBar' : 'stackedArea'],
   );
   const shares = $derived([
-    { name: 'online', value: 372, fill: main },
+    { name: 'online', value: 372, fill: shown },
     { name: 'shops', value: 345, fill: light },
-    { name: 'partners', value: 120, fill: '#e4e5ea' },
+    { name: 'partners', value: 120, fill: 'var(--line)' },
   ]);
   const fillIn = (text: string, show: (value: string) => string) =>
     text
@@ -80,7 +82,7 @@
 </script>
 
 {#snippet frame()}
-  <CartesianGrid vertical={false} stroke="#e6e7eb" />
+  <CartesianGrid vertical={false} stroke="var(--line)" />
   <XAxis dataKey="month" tickLine={false} />
   <YAxis width={36} axisLine={false} tickLine={false} />
   <Tooltip variant="card" />
@@ -96,18 +98,18 @@
             {@render frame()}
             {#if isStacked}
               <BarStack radius={[radius, radius, 0, 0]}>
-                <Bar dataKey="online" fill={main} />
+                <Bar dataKey="online" fill={shown} />
                 <Bar dataKey="shops" fill={light} />
               </BarStack>
             {:else}
-              <Bar dataKey="online" fill={main} radius={[radius, radius, 0, 0]} />
+              <Bar dataKey="online" fill={shown} radius={[radius, radius, 0, 0]} />
               <Bar dataKey="shops" fill={light} radius={[radius, radius, 0, 0]} />
             {/if}
           </BarChart>
         {:else if kind === 'line'}
           <LineChart {data} title="Orders per month">
             {@render frame()}
-            <Line type={curve} dataKey="online" stroke={main} strokeWidth={2} />
+            <Line type={curve} dataKey="online" stroke={shown} strokeWidth={2} />
             <Line type={curve} dataKey="shops" stroke={light} strokeWidth={2} />
           </LineChart>
         {:else if kind === 'pie'}
@@ -127,10 +129,10 @@
           <AreaChart {data} title="Orders per month">
             {@render frame()}
             {#if isStacked}
-              <Area type={curve} stackId="all" dataKey="online" stroke={main} fill={main} />
+              <Area type={curve} stackId="all" dataKey="online" stroke={shown} fill={shown} />
               <Area type={curve} stackId="all" dataKey="shops" stroke={light} fill={light} />
             {:else}
-              <Area type={curve} dataKey="online" stroke={main} fill={main} />
+              <Area type={curve} dataKey="online" stroke={shown} fill={shown} />
               <Area type={curve} dataKey="shops" stroke={light} fill={light} />
             {/if}
           </AreaChart>
@@ -166,7 +168,7 @@
         <legend>Colour</legend>
         <div class="swatches">
           {#each colours as { title, main: background }, i (title)}
-            <label style:background {title}>
+            <label style:background={background === '#14161f' ? 'var(--ink)' : background} {title}>
               <input type="radio" name="colour" value={i} aria-label={title} bind:group={colour} />
             </label>
           {/each}
@@ -187,7 +189,7 @@
     min-height: 28rem;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--page);
   }
   .left {
     display: flex;
@@ -258,7 +260,7 @@
     color: var(--ink);
   }
   .segments label:has(:checked) {
-    color: #fff;
+    color: var(--page);
     background: var(--ink);
     box-shadow: 0 1px 2px rgb(20 33 61 / 0.2);
   }
@@ -284,7 +286,7 @@
   }
   .swatches label:has(:checked) {
     box-shadow:
-      0 0 0 2px #fff,
+      0 0 0 2px var(--page),
       0 0 0 4px var(--ink);
   }
   .segments label:has(:focus-visible),
@@ -332,7 +334,7 @@
   }
   .source :global(mark) {
     color: inherit;
-    background: #ffe3d9;
+    background: color-mix(in srgb, #ff5a1f 22%, transparent);
     border-radius: 3px;
     padding: 1px 0;
   }

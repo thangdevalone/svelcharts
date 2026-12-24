@@ -1,0 +1,101 @@
+{
+  "slowdown": 1,
+  "sizes": {
+    "LineChart + Line": {
+      "svelcharts": "47.0 KB",
+      "recharts": "95.2 KB"
+    },
+    "typical": {
+      "svelcharts": "62.3 KB",
+      "recharts": "117.7 KB"
+    }
+  },
+  "results": {
+    "Line, 1,000 points": {
+      "svelcharts": 13.2,
+      "recharts": 24.2,
+      "times faster": 1.8
+    },
+    "Line with dots, 1,000 points": {
+      "svelcharts": 30.4,
+      "recharts": 38.8,
+      "times faster": 1.3
+    },
+    "Line, 10,000 points": {
+      "svelcharts": 27.7,
+      "recharts": 207.5,
+      "times faster": 7.5
+    },
+    "Bars, 500": {
+      "svelcharts": 21.5,
+      "recharts": 36.2,
+      "times faster": 1.7
+    },
+    "3 stacked areas, 1,000 points each": {
+      "svelcharts": 17.1,
+      "recharts": 30.1,
+      "times faster": 1.8
+    },
+    "Scatter, 1,000 points": {
+      "svelcharts": 38.3,
+      "recharts": 61.2,
+      "times faster": 1.6
+    },
+    "Pie, 60 slices": {
+      "svelcharts": 9.8,
+      "recharts": 9.7,
+      "times faster": 1
+    },
+    "New data for a line, 1,000 points": {
+      "svelcharts": 11.3,
+      "recharts": 18.2,
+      "times faster": 1.6
+    },
+    "New data for 200 bars": {
+      "svelcharts": 9,
+      "recharts": 20.5,
+      "times faster": 2.3
+    },
+    "Pointer over 1,000 points, per frame": {
+      "svelcharts": 1.5,
+      "recharts": 2.8,
+      "times faster": 1.9
+    },
+    "Pointer over 10,000 points, per frame": {
+      "svelcharts": 1.8,
+      "recharts": 3.5,
+      "times faster": 1.9
+    },
+    "Entrance of 10,000 points, per frame": {
+      "svelcharts": 3.5,
+      "recharts": 7.6,
+      "times faster": 2.2
+    }
+  },
+  "own": {
+    "Dot map of the world": {
+      "svelcharts": 14.9
+    },
+    "Map of all countries": {
+      "svelcharts": 11.1
+    },
+    "Globe": {
+      "svelcharts": 7.1
+    },
+    "Globe that turns, per frame": {
+      "svelcharts": 3.5
+    },
+    "Map with 12 comets, per frame": {
+      "svelcharts": 1.8
+    },
+    "Heatmap, 1,000 fields": {
+      "svelcharts": 43.3
+    },
+    "On a server: line with 1,000 points": {
+      "svelcharts": 1.6
+    },
+    "On a server: dot map": {
+      "svelcharts": 6.9
+    }
+  }
+}

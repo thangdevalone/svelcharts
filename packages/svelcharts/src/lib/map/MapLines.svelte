@@ -3,6 +3,7 @@
 
 <script lang="ts" module>
   import type { DataKey } from '../core/util/types.js';
+  import type { MapFlowDirection, MapFlowKind } from './MapFlow.svelte';
 
   export interface MapLineShape {
     d: string;
@@ -24,7 +25,17 @@
     curvature?: number;
     stroke?: string;
     strokeWidth?: number;
+    /** 0.8, and 0.25 below a flow. */
     strokeOpacity?: number;
+    /**
+     * Lets something travel along the lines, such as data: `'comet'` with a tail, which is `true` as well, a stream of
+     * `'dots'`, or `'dashes'`. Readers who prefer reduced motion see the lines alone.
+     */
+    flow?: boolean | MapFlowKind;
+    /** Pixels per second. */
+    flowSpeed?: number;
+    /** `'forward'` goes from the start to the end. */
+    flowDirection?: MapFlowDirection;
     /** `'auto'`: animate unless the user prefers reduced motion. */
     isAnimationActive?: boolean | 'auto';
     animationBegin?: number;
@@ -44,6 +55,7 @@
   import type { Position } from './geography.js';
   import { MapState } from './mapContext.svelte.js';
   import { useMapItem } from './mapItem.svelte.js';
+  import MapFlow from './MapFlow.svelte';
   import { followGreatCircle } from './globe.js';
   import { getArc } from './shapes.js';
 
@@ -55,7 +67,10 @@
     curvature = 0.25,
     stroke: ownStroke,
     strokeWidth = 1.5,
-    strokeOpacity = 0.8,
+    flow = false,
+    flowSpeed = 90,
+    flowDirection = 'forward',
+    strokeOpacity = flow ? 0.25 : 0.8,
     isAnimationActive = 'auto',
     animationBegin = 0,
     animationDuration = 900,
@@ -135,6 +150,12 @@
     ownStroke ?? (getIndexedLooks(item.chart.theme, {})?.(0).look.fill as string | undefined) ?? '#2373e6',
   );
 
+  const flowKind = $derived(flow === true ? 'comet' : flow);
+  const canFlow = $derived(
+    flowSpeed > 0 && (isAnimationActive === 'auto' ? !prefersReducedMotion.current : isAnimationActive),
+  );
+  const getDelay = (index: number) => animationBegin + (index / Math.max(lines.length, 1)) * animationDuration * 0.5;
+
   /** Every line grows from its start. The browser does that by itself. */
   function draw(element: SVGPathElement, index: number) {
     const isOn = isAnimationActive === 'auto' ? !prefersReducedMotion.current : isAnimationActive;
@@ -146,7 +167,7 @@
       ],
       {
         duration: animationDuration,
-        delay: animationBegin + (index / Math.max(lines.length, 1)) * animationDuration * 0.5,
+        delay: getDelay(index),
         easing: 'ease-in-out',
         fill: 'backwards',
       },
@@ -176,6 +197,18 @@
           pointer-events="none"
           style="transition:stroke-opacity .2s"
         />
+        {#if flowKind && canFlow}
+          <MapFlow
+            {d}
+            {stroke}
+            {strokeWidth}
+            kind={flowKind}
+            direction={flowDirection}
+            speed={flowSpeed}
+            delay={getDelay(index) + animationDuration * 0.7}
+            {index}
+          />
+        {/if}
       </g>
     {/each}
   </g>

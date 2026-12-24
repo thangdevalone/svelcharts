@@ -1,5 +1,7 @@
 <!-- The charts that Recharts does not have, chosen by `kind`. -->
 <script lang="ts" module>
+  import type { MapLinesProps } from 'svelcharts-src/map/index.js';
+
   export const kinds = [
     'candles',
     'boxes',
@@ -17,6 +19,8 @@
     data?: unknown[];
     animate?: boolean;
     zoomable?: boolean;
+    flow?: MapLinesProps['flow'];
+    flowDirection?: MapLinesProps['flowDirection'];
     names?: Record<string, string>;
     onclick?: (...args: unknown[]) => void;
   }
@@ -37,7 +41,16 @@
   } from 'svelcharts-src/index.js';
   import { GlobeChart, MapChart, MapDots, MapLines, MapMarkers, MapRegions } from 'svelcharts-src/map/index.js';
 
-  let { kind, data, animate = false, zoomable = false, names, onclick }: NewChartsAppProps = $props();
+  let {
+    kind,
+    data,
+    animate = false,
+    zoomable = false,
+    flow,
+    flowDirection,
+    names,
+    onclick,
+  }: NewChartsAppProps = $props();
 
   const size = { width: 500, height: 300 };
   const motion = $derived({ isAnimationActive: animate, animationDuration: 60 });
@@ -100,7 +113,12 @@
     {:else}
       <MapDots data={data ?? countries} colors="red" />
     {/if}
-    <MapLines data={data ?? [{ name: 'Route', from: [105.8, 21], to: [13.4, 52.5] }, {}]} {...motion} />
+    <MapLines
+      data={data ?? [{ name: 'Route', from: [105.8, 21], to: [13.4, 52.5] }, {}]}
+      {...motion}
+      {flow}
+      {flowDirection}
+    />
     <MapMarkers data={data ?? places} {...motion} />
     <Tooltip />
   </GlobeChart>
@@ -111,7 +129,12 @@
     {:else}
       <MapDots data={data ?? countries} colors="red" onclick={onclick as never} />
     {/if}
-    <MapLines data={data ?? [{ name: 'Route', from: [105.8, 21], to: [13.4, 52.5] }, {}]} {...motion} />
+    <MapLines
+      data={data ?? [{ name: 'Route', from: [105.8, 21], to: [13.4, 52.5] }, {}]}
+      {...motion}
+      {flow}
+      {flowDirection}
+    />
     <MapMarkers data={data ?? places} dataKey="people" label pulse {...motion} />
     <Tooltip />
   </MapChart>

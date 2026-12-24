@@ -22,8 +22,8 @@
 <ResponsiveContainer width="100%" height={300} initialDimension={{ width: 340, height: 300 }}>
   <GlobeChart rotate={[95, 18]} title="Routes from Hanoi on a globe">
     <MapDots />
-    <MapLines data={routes} stroke="var(--chart-1)" />
-    <MapMarkers data={cities} radius={3.5} fill="var(--chart-3)" />
+    <MapLines data={routes} stroke="var(--chart-1)" flow="comet" />
+    <MapMarkers data={cities} radius={3.5} fill="var(--chart-1)" />
     <MapMarkers data={[hanoi]} radius={5} fill="var(--chart-1)" pulse />
     <Tooltip variant="card" />
   </GlobeChart>

@@ -1,7 +1,7 @@
 <!-- Lets the reader choose the colour of all charts inside. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { palettes, toCss } from '#lib/blocks/palettes.js';
+  import { palettes, toPageCss } from '#lib/blocks/palettes.js';
 
   let {
     children,
@@ -15,7 +15,7 @@
   } = $props();
 </script>
 
-<div style={toCss(palettes[selected]!.colours).join('')}>
+<div style={toPageCss(palettes[selected]!.colours).join('')}>
   <div class="top">
     {@render start?.()}
     <div class="choices" role="group" aria-label="Colour of the charts">
@@ -28,7 +28,7 @@
           onclick={() => (selected = i)}
         >
           <span>
-            {#each [0, 2, 3] as c (c)}<i style:background={colours[c]}></i>{/each}
+            {#each [0, 2, 3] as c (c)}<i style:background="var(--c-{colours[c]!.slice(1)}, {colours[c]})"></i>{/each}
           </span>
         </button>
       {/each}
@@ -72,7 +72,7 @@
   button[aria-pressed='true'] {
     border-color: var(--line);
     color: var(--ink);
-    background: #fff;
+    background: var(--page);
   }
   span {
     display: flex;

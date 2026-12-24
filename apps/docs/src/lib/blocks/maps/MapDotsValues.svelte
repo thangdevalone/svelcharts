@@ -17,7 +17,7 @@
   ];
 </script>
 
-<ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
+<ResponsiveContainer width="100%" aspect={2.1} initialDimension={{ width: 1100, height: 524 }}>
   <MapChart title="Visitors by country">
     <MapDots {data} colors="var(--chart-1)" formatter={(value) => `${value}%`} />
     <Tooltip variant="card" />

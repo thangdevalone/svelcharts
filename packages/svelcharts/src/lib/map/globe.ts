@@ -83,7 +83,11 @@ export function placeDotsOnBall(geography: Geography, step: number): Map<Region,
         }
       }
     }
-    if (region.islands) dots.push(...region.islands);
+    // Islands that are closer together than two dots share one.
+    const shown: Position[] = [];
+    for (const island of region.islands ?? [])
+      if (shown.every(([x, y]) => Math.hypot(x - island[0], y - island[1]) >= step * 0.8)) shown.push(island);
+    dots.push(...shown);
     // Every country can be found, however small it is.
     if (dots.length === 0 && region.point) dots.push(region.point);
   }

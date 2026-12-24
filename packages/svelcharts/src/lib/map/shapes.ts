@@ -56,6 +56,20 @@ function getCrossings(rings: Point[][], y: number): number[] {
   return crossings.sort((a, b) => a - b);
 }
 
+/** Points closer than that to the one before, in pixels, cannot be seen. Fine borders have many of them. */
+const STEP = 0.5;
+function projectRing(ring: ReadonlyArray<Position>, project: Project): Point[] {
+  const result: Point[] = [];
+  let [lastX, lastY] = [Infinity, Infinity];
+  for (const position of ring) {
+    const point = project(position);
+    if (Math.abs(point[0] - lastX) < STEP && Math.abs(point[1] - lastY) < STEP) continue;
+    [lastX, lastY] = point;
+    result.push(point);
+  }
+  return result;
+}
+
 /** Leaves out what is outside of the box. */
 export function projectRegions(geography: Geography, project: Project, box: CartesianViewBoxRequired) {
   const right = box.x + box.width;
@@ -77,7 +91,7 @@ export function projectRegions(geography: Geography, project: Project, box: Cart
       return isInside(center) ? [{ region, polygons: [], islands: [], center, isPoint: true }] : [];
     }
     const polygons = region.polygons
-      .map((rings) => rings.map((ring) => ring.map(project)))
+      .map((rings) => rings.map((ring) => projectRing(ring, project)))
       .filter(([outline]) => outline && outline.length > 2 && canBeSeen(outline));
     const islands = (region.islands ?? []).map(project).filter(isInside);
     if (polygons.length === 0) {
@@ -170,6 +184,28 @@ export const toCirclePath = (points: readonly Point[], radius: number) =>
     })
     .join('');
 
+/**
+ * Where many lines at the same distance from each other cross the borders. Goes through every border only once, which
+ * matters for fine ones.
+ */
+function getAllCrossings(rings: Point[][], top: number, distance: number, first: number, end: number): number[][] {
+  const lines = Array.from({ length: Math.max(end - first, 0) }, (): number[] => []);
+  for (const ring of rings) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [x1, y1] = ring[j]!;
+      const [x2, y2] = ring[i]!;
+      if (y1 === y2) continue;
+      const from = Math.max(Math.ceil((Math.min(y1, y2) - top) / distance - 0.5), first);
+      const to = Math.min(Math.ceil((Math.max(y1, y2) - top) / distance - 0.5), end);
+      const slope = (x2 - x1) / (y2 - y1);
+      for (let line = from; line < to; line++)
+        lines[line - first]!.push(x1 + (top + (line + 0.5) * distance - y1) * slope);
+    }
+  }
+  for (const line of lines) line.sort((a, b) => a - b);
+  return lines;
+}
+
 /** How much of its field has to be land for a dot. Below a half, so that narrow land such as Italy stays in one piece. */
 const ENOUGH_LAND = 0.4;
 /** Lines through a field that measure its land. */
@@ -213,6 +249,8 @@ export function placeDots(
     const column = Math.min(Math.max(Math.floor((x - startOf(row)) / spacing), 0), columnCount - 1);
     return keyOf(row, column);
   };
+  /** The field with most land of every country, for those that would have no dot. */
+  const best = new Map<ProjectedRegion, { key: number; land: number }>();
   /** Islands that are smaller than a field, by the field they are in. */
   const small = new Map<number, ProjectedRegion>();
 
@@ -227,10 +265,11 @@ export function placeDots(
       const firstRow = Math.max(0, Math.floor((top - box.y) / rowHeight));
       const lastRow = Math.min(rowCount - 1, Math.floor((bottom - box.y) / rowHeight));
       const own = new Map<number, number>();
+      const lines = getAllCrossings(rings, box.y, rowHeight / SAMPLES, firstRow * SAMPLES, (lastRow + 1) * SAMPLES);
       for (let row = firstRow; row <= lastRow; row++) {
         const start = startOf(row);
         for (let sample = 0; sample < SAMPLES; sample++) {
-          const crossings = getCrossings(rings, box.y + (row + (sample + 0.5) / SAMPLES) * rowHeight);
+          const crossings = lines[(row - firstRow) * SAMPLES + sample]!;
           for (let i = 0; i + 1 < crossings.length; i += 2) {
             const from = Math.max((crossings[i]! - start) / spacing, 0);
             const to = Math.min((Math.min(crossings[i + 1]!, right) - start) / spacing, columnCount);
@@ -249,25 +288,43 @@ export function placeDots(
         total += land;
         if (land > most) [fullest, most] = [key, land];
       }
+      if (most > (best.get(projected)?.land ?? 0)) best.set(projected, { key: fullest, land: most });
       // An island between the dots gets one, unless it is only a speck.
       if (most < ENOUGH_LAND && total > ENOUGH_LAND / 2) small.set(fullest, projected);
     }
   }
 
+  const owners = new Map<number, ProjectedRegion>();
+  const counts = new Map<ProjectedRegion, number>();
+  const count = (owner: ProjectedRegion, change: number) => counts.set(owner, (counts.get(owner) ?? 0) + change);
+  const give = (key: number, owner: ProjectedRegion) => {
+    owners.set(key, owner);
+    count(owner, 1);
+  };
+  for (const [key, { land, owner }] of fields) if (land >= ENOUGH_LAND) give(key, owner);
+  for (const [key, owner] of small) if (!owners.has(key)) give(key, owner);
+  // Nobody is left out: the smallest countries get a dot too, from a neighbour that has others.
+  for (const region of regions) {
+    if (counts.get(region)) continue;
+    // One can be so flat that it lies between the lines that measure.
+    const home = best.get(region)?.key ?? findField(region.center);
+    // Two of them can be in the same field. Then one goes next to it.
+    const around = [0, 1, -1, columnCount, -columnCount, columnCount + 1, columnCount - 1, 1 - columnCount];
+    const isFree = (key: number) =>
+      key >= 0 && key < rowCount * columnCount && (counts.get(owners.get(key)!) ?? 3) >= 3;
+    const step = around.find((change) => isFree(home + change));
+    if (step === undefined) continue;
+    const neighbour = owners.get(home + step);
+    if (neighbour) count(neighbour, -1);
+    give(home + step, region);
+  }
+
   const result = new Map<ProjectedRegion, Point[]>(regions.map((region) => [region, []]));
-  const add = (key: number, owner: ProjectedRegion) => {
+  for (const [key, owner] of [...owners].sort(([a], [b]) => a - b)) {
     const row = Math.floor(key / columnCount);
     const x = startOf(row) + ((key % columnCount) + 0.5) * spacing;
     if (x <= right) result.get(owner)!.push([x, box.y + (row + 0.5) * rowHeight]);
-  };
-  const taken = new Set<number>();
-  for (const key of [...fields.keys()].sort((a, b) => a - b)) {
-    const { land, owner } = fields.get(key)!;
-    if (land < ENOUGH_LAND) continue;
-    taken.add(key);
-    add(key, owner);
   }
-  for (const [key, owner] of small) if (!taken.has(key)) add(key, owner);
   return result;
 }
 

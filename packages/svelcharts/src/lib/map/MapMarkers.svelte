@@ -35,7 +35,10 @@
     strokeWidth?: number;
     /** A ring that spreads from every marker, unless the user prefers reduced motion. */
     pulse?: boolean;
-    /** Writes the names next to the markers. */
+    /**
+     * Writes the names next to the markers. A name goes where it covers nothing. Where there is no room, the ones of
+     * small markers are left out until the reader zooms in.
+     */
     label?: boolean;
     /** Formats the value in the tooltip. */
     formatter?: (value: number) => string;
@@ -58,6 +61,9 @@
   import Text from '../component/Text.svelte';
   import { getValueByDataKey } from '../core/util/ChartUtils.js';
   import { MARKER } from '../state/documentOrder.js';
+  import { getStringSize } from '../core/util/DOMUtils.js';
+  import { createTextEstimator } from '../core/util/textMeasurer.js';
+  import { placeLabels } from './labels.js';
   import { getIndexedLooks, getPageBackground } from '../theme/looks.js';
   import { MapState } from './mapContext.svelte.js';
   import { useMapItem } from './mapItem.svelte.js';
@@ -70,9 +76,9 @@
     nameKey = 'name',
     radius = dataKey === undefined ? 5 : [4, 20],
     fill: ownFill,
-    fillOpacity = dataKey === undefined ? 1 : 0.6,
+    fillOpacity = dataKey === undefined ? 1 : 0.7,
     stroke: ownStroke,
-    strokeWidth = 1.5,
+    strokeWidth = 1,
     pulse = false,
     label = false,
     formatter,
@@ -147,6 +153,29 @@
     ownFill ?? (getIndexedLooks(item.chart.theme, {})?.(0).look.fill as string | undefined) ?? '#2373e6',
   );
   const stroke = $derived(ownStroke ?? getPageBackground(item.chart.theme) ?? '#fff');
+  /** Keeps names readable on top of lines. Only a theme knows what is behind them. */
+  const hasHalo = $derived(getPageBackground(item.chart.theme) !== undefined);
+
+  map.addCircles(() => markers);
+  const fontSize = $derived((item.chart.theme?.typography?.fontSize as number | string | undefined) ?? 11);
+  // On the server, and in the first render that has to match it, text cannot be measured.
+  const estimator = createTextEstimator(11);
+  const measure = (text: string) =>
+    item.chart.live
+      ? getStringSize(text, { ...item.chart.font, fontSize: typeof fontSize === 'number' ? `${fontSize}px` : fontSize })
+      : estimator.size(text);
+  const labels = $derived.by(() => {
+    if (!label) return [];
+    const named = markers.filter(({ name }) => name !== '');
+    const places = placeLabels(
+      named.map(({ x, y, r, name }) => ({ x, y, r, ...measure(name) })),
+      map.circles,
+      map.box,
+      // While the map moves, these are still where they were drawn. That is good enough.
+      map.transform ? [] : map.grounds,
+    );
+    return named.flatMap(({ key, name }, i) => (places[i] ? [{ key, name, ...places[i] }] : []));
+  });
 
   function enter(element: SVGGElement) {
     if (item.chart.isHydrating) return;
@@ -218,13 +247,15 @@
   </g>
   {#if label}
     <g class="svelcharts-map-labels" pointer-events="none">
-      {#each markers as { key, x, y, r, name } (key)}
+      {#each labels as { key, x, y, textAnchor, isCovered, name } (key)}
         <Text
-          x={x + r + 5}
+          {x}
           {y}
+          {textAnchor}
           verticalAnchor="middle"
-          fontSize={item.chart.theme?.typography?.fontSize ?? 12}
+          {fontSize}
           fill="currentColor"
+          halo={hasHalo && { strokeWidth: 2.5, strokeOpacity: isCovered ? 0.95 : 0.7 }}
           value={name}
         />
       {/each}

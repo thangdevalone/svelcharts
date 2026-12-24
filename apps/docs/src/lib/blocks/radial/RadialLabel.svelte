@@ -20,7 +20,7 @@
       formatter={(value, _name, { payload }) => [value, payload.browser]}
     />
     <RadialBar dataKey="visitors" fill="var(--chart-2)" background={{ fill: '#f4f4f5' }}>
-      <LabelList dataKey="browser" position="insideStart" fill="#14161f" fontSize={11} />
+      <LabelList dataKey="browser" position="insideStart" fill="#101218" fontSize={11} />
     </RadialBar>
   </RadialBarChart>
 </ResponsiveContainer>

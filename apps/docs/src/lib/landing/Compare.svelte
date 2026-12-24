@@ -6,7 +6,7 @@
 
   const data = $derived([
     { library: 'svelcharts', value: svelcharts, fill: 'var(--chart-1)' },
-    { library: 'Recharts', value: recharts, fill: 'color-mix(in oklab, var(--chart-1) 28%, #fff)' },
+    { library: 'Recharts', value: recharts, fill: 'color-mix(in oklab, var(--chart-1) 28%, #ffffff)' },
   ]);
 </script>
 

@@ -6,14 +6,18 @@
   --text: #434857;
   --muted: #676c7a;
   --line: #e6e7eb;
-  --soft: #fff;
+  --page: #fff;
+  --soft: var(--page);
+  /* Borders of what can be pressed. */
+  --edge: #cfd3dd;
+  color-scheme: light;
   --tint: #eceef3;
   --accent: #c93400;
   /* Room for the header above the target of a link. */
   --above: 5rem;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
-  background: #fff;
+  background: var(--page);
   font:
     16px/1.6 'Geist Variable',
     system-ui,
@@ -21,6 +25,22 @@
     'Segoe UI',
     Roboto,
     sans-serif;
+}
+:root.dark {
+  --page: #121317;
+  --ink: #f4f5f7;
+  --text: #b9bdc9;
+  --muted: #9297a5;
+  --line: #2a2c35;
+  --edge: #454955;
+  --tint: #23252d;
+  --accent: #ff7f50;
+  /* For the tooltips of the charts. */
+  --tooltip-background: #1c1e25;
+  --tooltip-color: #f4f5f7;
+  --tooltip-border: #363944;
+  --tooltip-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -76,10 +96,10 @@ code {
 .button {
   display: inline-block;
   padding: 0.6rem 1.1rem;
-  border: 1px solid #cfd3dd;
+  border: 1px solid var(--edge);
   border-radius: 8px;
   color: var(--ink);
-  background: #fff;
+  background: var(--page);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -89,13 +109,13 @@ code {
   border-color: var(--muted);
 }
 .button.primary {
-  color: #fff;
+  color: var(--page);
   background: var(--ink);
   border-color: var(--ink);
 }
 .button.primary:hover {
-  background: #33363f;
-  border-color: #33363f;
+  background: var(--text);
+  border-color: var(--text);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -149,4 +169,16 @@ th {
     /* There, a bar with the menu is below the header. */
     --above: 7.25rem;
   }
+}
+/* The theme of this website gives axes a colour, but the ends of a round one have none without a theme. */
+:is(.recharts-polar-angle-axis-tick-line, .recharts-polar-angle-axis-line) {
+  stroke: none;
+}
+/* Small dots need more light on a dark page. */
+:root.dark .svelcharts-map-land:not(.globe *) {
+  stroke: color-mix(in srgb, currentColor 36%, transparent);
+}
+/* Pale land would shine there. */
+:root.dark #MapEurope .svelcharts-map-region {
+  opacity: 0.4;
 }

@@ -23,7 +23,7 @@
   <GlobeChart rotate={[95, 18]} title="Routes from Hanoi on a globe">
     <MapDots />
     <MapLines data={routes} stroke="#ff3e00" />
-    <MapMarkers data={cities} radius={3.5} fill="#2a2e3a" />
+    <MapMarkers data={cities} radius={3.5} fill="#ff3e00" />
     <MapMarkers data={[hanoi]} radius={5} fill="#ff3e00" pulse />
     <Tooltip variant="card" />
   </GlobeChart>

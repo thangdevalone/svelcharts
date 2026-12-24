@@ -25,7 +25,7 @@
     <MapChart zoomable title="Routes from Hanoi to seven cities">
       <MapDots />
       <MapLines data={routes} stroke="#ff3e00" />
-      <MapMarkers data={cities} radius={width < 600 ? 3 : 5} fill="#2a2e3a" />
+      <MapMarkers data={cities} radius={width < 600 ? 3 : 5} fill="#ff3e00" />
       <MapMarkers data={[hanoi]} radius={width < 600 ? 4 : 7} fill="#ff3e00" pulse />
       <Tooltip variant="card" />
     </MapChart>
