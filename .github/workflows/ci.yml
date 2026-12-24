@@ -74,7 +74,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - if: matrix.browser
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        # The download hangs now and then. Usually it takes half a minute.
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            timeout 200 pnpm exec playwright install --with-deps ${{ matrix.browser }} && exit 0
+          done
+          exit 1
       - run: ${{ matrix.run }}
         env:
           BROWSER: ${{ matrix.browser || 'chromium' }}
