@@ -72,7 +72,7 @@
 <g {...{ [MARKER]: item.id }}></g>
 
 {#snippet layer()}
-  <g class="recharts-layer svelcharts-map-dots" fill="none" stroke-linecap={cap}>
+  <g class="recharts-layer svelcharts-map-dots" fill="none" stroke-linecap={cap} transform={map.transform}>
     <path class="svelcharts-map-land" d={land} stroke={emptyFill} stroke-width={width} pointer-events="none" />
     {#each drawn as { key, region, d, x, y, fill, value, payload } (region)}
       <g {...item.listen(key, { id: region.id, name: regions.nameOf(region), value, payload, d, x, y, fill })}>

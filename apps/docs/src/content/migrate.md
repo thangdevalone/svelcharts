@@ -90,6 +90,7 @@ const x = scale?.('Mon');
 - A chart inside a `Brush` has stacks of its own. In Recharts they are added to those of the main chart.
 - Moves of the pointer are always handled once per frame. `throttleDelay` and `throttledEvents` do not exist.
 - `Treemap`, `Sankey` and `SunburstChart` can be used with the arrow keys as well.
+- A `Treemap` appears with its tiles in their place, and round charts and funnels appear faster. `animationBegin` and `animationDuration` change that.
 - The `shape` of an `Area` draws the filling only. The line above it is still drawn by the `Area`.
 - `dataKey` of a `Sankey` reads the link itself, not the entry of the tooltip.
 - `animateNewValues` of `Line` and `clockWise` of `LabelList` do not exist. In Recharts they change nothing that you can see.

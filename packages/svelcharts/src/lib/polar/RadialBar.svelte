@@ -126,7 +126,7 @@
     radiusAxisId = 0,
     isAnimationActive = 'auto',
     animationBegin = 0,
-    animationDuration = 1500,
+    animationDuration = 800,
     animationEasing = 'ease',
     animationMatchBy = matchAppend,
     animationInterpolateFn = defaultRadialBarAnimateItems,

@@ -162,3 +162,98 @@ it('has a frame for the keyboard, and none after a click', async () => {
   // From here on the browser decides. Firefox shows the frame only if the keyboard has brought the focus.
   expect(surface().style.outline).toBe('');
 });
+
+describe('a map that can be zoomed', () => {
+  const wrapper = () => target.querySelector<HTMLElement>('.recharts-wrapper')!;
+  const marker = () => {
+    const { x, y, width, height } = all('.svelcharts-map-marker')[0]!.getBBox();
+    return { x: x + width / 2, y: y + height / 2, size: width };
+  };
+  const pointer = async (type: string, id: number, x: number, y: number) => {
+    const { left, top } = wrapper().getBoundingClientRect();
+    const init = { bubbles: true, pointerId: id, clientX: left + x, clientY: top + y, button: 0, pointerType: 'touch' };
+    wrapper().dispatchEvent(new PointerEvent(type, init));
+    await settle();
+  };
+  const pinch = async (from: number, to: number) => {
+    await pointer('pointerdown', 1, 250 - from, 150);
+    await pointer('pointerdown', 2, 250 + from, 150);
+    for (let i = 1; i <= 4; i++) {
+      await pointer('pointermove', 1, 250 - from - ((to - from) * i) / 4, 150);
+      await pointer('pointermove', 2, 250 + from + ((to - from) * i) / 4, 150);
+    }
+    await pointer('pointerup', 1, 250 - to, 150);
+    await pointer('pointerup', 2, 250 + to, 150);
+  };
+  const land = () => target.querySelector('.svelcharts-map-land')!.getAttribute('d')!;
+
+  it('zooms with two fingers around the point between them, and draws finer dots afterwards', async () => {
+    await start({ kind: 'dots', zoomable: true });
+    expect(wrapper().style.touchAction).toBe('pan-y');
+    const before = marker();
+    const dots = land();
+    await pinch(30, 60);
+    const after = marker();
+    expect((after.x - 250) / (before.x - 250)).toBeCloseTo(2, 1);
+    expect((after.y - 150) / (before.y - 150)).toBeCloseTo(2, 1);
+    expect(after.size).toBeCloseTo(before.size);
+    // From now on a finger moves the map and not the page.
+    expect(wrapper().style.touchAction).toBe('none');
+    await vi.waitFor(() => expect(land()).not.toBe(dots));
+    expect(target.querySelector('.svelcharts-map-dots')!.getAttribute('transform')).toBeNull();
+  });
+  it('moves with one finger only after zooming in, and never beyond its edge', async () => {
+    await start({ kind: 'regions', zoomable: true });
+    const swipe = async (dx: number) => {
+      await pointer('pointerdown', 1, 250, 150);
+      await pointer('pointermove', 1, 250 + dx, 150);
+      await pointer('pointerup', 1, 250 + dx, 150);
+    };
+    const first = marker();
+    await swipe(-60);
+    expect(marker()).toEqual(first);
+    await pinch(30, 60);
+    const zoomed = marker();
+    await swipe(-60);
+    expect(marker().x).toBeCloseTo(zoomed.x - 60);
+    await swipe(-5000);
+    const edge = marker();
+    await swipe(-5000);
+    expect(marker()).toEqual(edge);
+    // All the way out, everything is where it was.
+    await pinch(100, 10);
+    expect(marker().x).toBeCloseTo(first.x);
+    expect(wrapper().style.touchAction).toBe('pan-y');
+  });
+  it('does not take a drag for a click', async () => {
+    const onclick = vi.fn();
+    await start({ kind: 'regions', zoomable: true, onclick });
+    const country = all('[data-recharts-item-index^="region-"]')[0]!;
+    await send(country, 'click');
+    expect(onclick).toHaveBeenCalledTimes(1);
+    await pinch(30, 60);
+    await pointer('pointerdown', 1, 250, 150);
+    await pointer('pointermove', 1, 200, 150);
+    await pointer('pointerup', 1, 200, 150);
+    await send(country, 'click');
+    expect(onclick).toHaveBeenCalledTimes(1);
+    await send(country, 'click');
+    expect(onclick).toHaveBeenCalledTimes(2);
+  });
+  it('has buttons for everybody else, and leaves the wheel to the page', async () => {
+    await start({ kind: 'dots', zoomable: true });
+    const [zoomIn, zoomOut] = all<HTMLButtonElement>('.svelcharts-map-zoom button');
+    expect(zoomOut!.disabled).toBe(true);
+    const before = marker();
+    zoomIn!.click();
+    await vi.waitFor(() => expect(zoomOut!.disabled).toBe(false));
+    await vi.waitFor(() => expect((marker().x - 250) / (before.x - 250)).toBeCloseTo(2, 1));
+    const wheel = (ctrlKey: boolean) => {
+      const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -50, ctrlKey });
+      wrapper().dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(wheel(false)).toBe(false);
+    expect(wheel(true)).toBe(true);
+  });
+});

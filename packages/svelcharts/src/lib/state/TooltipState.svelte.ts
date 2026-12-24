@@ -124,17 +124,26 @@ export class TooltipState {
     return tooltipTicks?.length || displayedData.length;
   }
 
+  /** What the index counts. A funnel can have data of its own, which no axis knows about. */
+  #displayedData = $derived.by(() => {
+    const { displayedData } = this.#chart.tooltipAxis;
+    if (this.eventType === 'axis' || displayedData.length > 0) return displayedData;
+    const { graphicalItemId } = this.#interaction;
+    const active = this.#chart.items.find(({ settings }) => (settings as GraphicalItemSettings).id === graphicalItemId);
+    return (active?.settings as GraphicalItemSettings | undefined)?.data ?? displayedData;
+  });
+
   /** A primitive: while the pointer stays near the same data point, nothing below runs again. */
   index: TooltipIndex = $derived.by(() => {
     const axis = this.#chart.tooltipAxis;
     const index = combineActiveTooltipIndex(
       this.#interaction,
-      axis.displayedData,
+      this.#displayedData as never,
       axis.settings.dataKey as never,
       axis.domain,
     );
     // Data can shrink while the pointer rests on its last point.
-    const count = this.eventType === 'axis' ? this.pointCount : axis.displayedData.length;
+    const count = this.eventType === 'axis' ? this.pointCount : this.#displayedData.length;
     return index != null && Number(index) >= count ? null : index;
   });
 

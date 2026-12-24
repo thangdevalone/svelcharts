@@ -6,6 +6,7 @@
     kind: NewChartKind;
     data?: unknown[];
     animate?: boolean;
+    zoomable?: boolean;
     names?: Record<string, string>;
     onclick?: (...args: unknown[]) => void;
   }
@@ -26,7 +27,7 @@
   } from 'svelcharts-src/index.js';
   import { MapChart, MapDots, MapLines, MapMarkers, MapRegions } from 'svelcharts-src/map/index.js';
 
-  let { kind, data, animate = false, names, onclick }: NewChartsAppProps = $props();
+  let { kind, data, animate = false, zoomable = false, names, onclick }: NewChartsAppProps = $props();
 
   const size = { width: 500, height: 300 };
   const motion = $derived({ isAnimationActive: animate, animationDuration: 60 });
@@ -83,7 +84,7 @@
 {:else if kind === 'calendar'}
   <CalendarHeatmap {...size} data={data ?? days} {...motion}><Tooltip /></CalendarHeatmap>
 {:else}
-  <MapChart {...size}>
+  <MapChart {...size} {zoomable}>
     {#if kind === 'regions'}
       <MapRegions data={data ?? countries} colors="red" onclick={onclick as never} />
     {:else}

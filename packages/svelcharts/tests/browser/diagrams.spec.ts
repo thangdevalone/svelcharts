@@ -66,10 +66,10 @@ describe('Funnel', () => {
   it('opens from the middle of every step, and moves to new values', async () => {
     const advanceTo = clock();
     const model = await start({ animate: true });
-    advanceTo(1000);
+    advanceTo(300);
     const half = steps();
     expect(all('.recharts-label-list')).toHaveLength(0);
-    advanceTo(1900);
+    advanceTo(900);
     expect(steps()[0]).toBeGreaterThan(half[0]!);
     expect(all('.recharts-label-list text').map((text) => text.textContent!.trim())).toEqual(['A', 'B', 'C']);
     model.data = [{ name: 'A', value: 10 }];
@@ -109,15 +109,19 @@ describe('Funnel', () => {
 describe('Treemap', () => {
   const tiles = () => all('.recharts-treemap path.recharts-rectangle');
 
-  it('slides in from the left, and moves tiles to new places', async () => {
+  it('appears in place, one tile after the other, and moves tiles to new places', async () => {
     const advanceTo = clock();
     const model = await start({ kind: 'treemap', animate: true });
-    const left = () => tiles().map((tile) => tile.getBBox().x);
-    expect(left().every((x) => x <= 0)).toBe(true);
-    advanceTo(750);
-    const half = left().at(-1)!;
-    advanceTo(1500);
-    expect(left().at(-1)).toBeGreaterThan(half);
+    const shares = () =>
+      all('[class*="recharts-treemap-depth-"]').map((tile) => Number(tile.getAttribute('opacity') ?? 1));
+    const place = () => tiles().map((tile) => tile.getBBox().x);
+    const start0 = place();
+    expect(shares().every((share) => share === 0)).toBe(true);
+    advanceTo(250);
+    expect(shares()[0]).toBeGreaterThan(shares().at(-1)!);
+    advanceTo(600);
+    expect(shares().every((share) => share === 1)).toBe(true);
+    expect(place()).toEqual(start0);
     expect(all('.recharts-label').map((label) => label.textContent!.trim())).toContain('A');
     model.data = [{ name: 'A', value: 1 }];
     flushSync();
@@ -237,6 +241,24 @@ describe('SunburstChart', () => {
     await press('ArrowRight');
     expect(tooltip()).toBe('B1 : 150');
   });
+
+  it.each([false, true])(
+    'shows the steps of a funnel by pointer, finger and keyboard, with data of its own: %s',
+    async (ownData) => {
+      await start({ kind: 'funnel', ownData });
+      const step = all('.recharts-funnel-trapezoid')[1]!;
+      await send(step, 'mouseenter');
+      expect(tooltip()).toMatch(/B : 200/);
+      await send(step, 'mouseleave');
+      const { left, top, width, height } = all('.recharts-funnel-trapezoid')[2]!.getBoundingClientRect();
+      // Next to the label in the middle.
+      touchMove(step, left + width * 0.3, top + height / 2);
+      await settle();
+      expect(tooltip()).toMatch(/C : 100/);
+      await press('ArrowRight');
+      expect(tooltip()).toMatch(/: \d+/);
+    },
+  );
 
   it('finds the shape under a finger', async () => {
     await start({ kind: 'sunburst' });
