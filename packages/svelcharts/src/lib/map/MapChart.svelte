@@ -28,7 +28,7 @@
   import ChartRoot from '../chart/ChartRoot.svelte';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
   import { findTheme } from '../theme/context.js';
-  import { readGeography } from './geography.js';
+  import { loadDetailedWorld, readGeography, type Geography as Regions } from './geography.js';
   import { setMapSettings } from './mapContext.svelte.js';
   import { MapZoom } from './MapZoom.svelte.js';
   import { areas, getBounds } from './projection.js';
@@ -55,7 +55,9 @@
     tooltipPayloadSearcher: (entries, index) => (entries && index ? (entries as never)[index] : undefined),
   };
 
-  const geography = $derived(readGeography(ownGeography));
+  let isClose = $state(false);
+  let details = $state.raw<Regions>();
+  const geography = $derived(!ownGeography && isClose && details ? details : readGeography(ownGeography));
   const bounds = $derived(
     typeof area === 'string' ? areas[area] : (area ?? (ownGeography ? getBounds(geography) : areas.world)),
   );
@@ -105,6 +107,15 @@
     },
     get zoom() {
       return zoomable ? zoom : undefined;
+    },
+    showDetails(value) {
+      isClose = value;
+      if (!value || ownGeography || details) return;
+      loadDetailedWorld().then(
+        (loaded) => (details = loaded),
+        // The simple borders stay.
+        () => {},
+      );
     },
   });
 </script>

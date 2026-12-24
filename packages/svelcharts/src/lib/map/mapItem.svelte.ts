@@ -49,6 +49,13 @@ export function useMapItem<Item>(options: {
   });
   useView(item.id, () => DefaultZIndexes[options.zIndex ?? 'area'], options.view);
 
+  // What is taken out of the page below the mouse, because the reader has zoomed, never tells that the mouse has left.
+  $effect(() => {
+    const { itemHover } = chart.tooltip;
+    if (itemHover.active && itemHover.graphicalItemId === item.id && !entries.has(String(itemHover.index)))
+      chart.tooltip.leaveItem();
+  });
+
   const target = (key: string) => {
     const entry = entries.get(key);
     return { id: item.id, index: key, dataKey: 'value', coordinate: entry && { x: entry.x, y: entry.y } };

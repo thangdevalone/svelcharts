@@ -55,6 +55,7 @@
   }: MapRegionsProps = $props();
 
   const map = new MapState('MapRegions');
+  map.followDetails();
   const regions = new RegionData(map, () => data);
   const drawn = $derived(
     map.getRegions().map(({ region, polygons, islands, center, isPoint }) => ({

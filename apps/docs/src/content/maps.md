@@ -39,6 +39,10 @@ Both `MapRegions` and `MapDots` take `data`. An entry names its country with `id
 
 `projection` is `naturalEarth` by default, which looks balanced. Choose `equalEarth` when countries have values, because it shows all of them in their true size. `mercator` is what street maps use, and makes the north far too large. There are `miller` and `equirectangular` as well, or give a function.
 
+## Close to the coast
+
+A map of the world has simple borders. As soon as a country is large, because of `area` or because the reader has zoomed in, the map gets borders that are ten times finer, down to small bays and islands. They are a file of their own with 230 KB, which nobody loads who does not come close. Until it is there, the simple borders stay.
+
 ## Zoom and move
 
 `zoomable` lets the reader look closer: with two fingers, a double click, the buttons, or Ctrl and the wheel. After that, one finger or the mouse moves the map. Until then, one finger scrolls the page as usual, so nobody gets stuck on a map.

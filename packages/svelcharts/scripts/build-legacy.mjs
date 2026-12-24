@@ -115,7 +115,7 @@ export { ${others.join(', ')} } from 'svelcharts/legacy/engine';
 await writeFile(
   `${out}/map/index.js`,
   `${mapComponents.map((name) => `export { default as ${name} } from './${name}.svelte';`).join('\n')}
-export { areas, getWorld } from 'svelcharts/legacy/engine';
+export { areas, getWorld, loadDetailedWorld } from 'svelcharts/legacy/engine';
 `,
 );
 const fromLibrary = others.filter((name) => name !== 'html' && name !== 'svg');
@@ -149,7 +149,7 @@ import type * as charts from '../../map/index.js';
 
 type Values<Props> = { [Name in keyof Props]: Props[Name] | OwnPart };
 
-export { areas, getWorld } from '../../map/index.js';
+export { areas, getWorld, loadDetailedWorld } from '../../map/index.js';
 ${mapComponents.map(declare).join('\n')}
 `,
 );

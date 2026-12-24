@@ -207,6 +207,33 @@ describe('a map that can be zoomed', () => {
     await vi.waitFor(() => expect(land()).not.toBe(dots));
     expect(target.querySelector('.svelcharts-map-dots')!.getAttribute('transform')).toBeNull();
   });
+  it('gets finer borders when the reader comes close, and forgets a tooltip whose country is gone', async () => {
+    await start({ kind: 'regions', zoomable: true });
+    const vietnam = () =>
+      all('[data-recharts-item-index="region-VNM"] path, path[data-recharts-item-index="region-VNM"]')[0]!.getAttribute(
+        'd',
+      )!;
+    const simple = vietnam();
+    await send(all('[data-recharts-item-index="region-BRA"]')[0]!, 'mouseenter');
+    const { x, y } = marker();
+    for (let i = 0; i < 8; i++) {
+      const { left, top } = wrapper().getBoundingClientRect();
+      wrapper().dispatchEvent(
+        new WheelEvent('wheel', {
+          bubbles: true,
+          cancelable: true,
+          ctrlKey: true,
+          deltaY: -60,
+          clientX: left + x,
+          clientY: top + y,
+        }),
+      );
+    }
+    await settle();
+    await vi.waitFor(() => expect(vietnam().length).toBeGreaterThan(simple.length * 5), { timeout: 5000 });
+    expect(all('[data-recharts-item-index="region-BRA"]')).toHaveLength(0);
+    expect(rows()).toEqual([]);
+  });
   it('moves with one finger only after zooming in, and never beyond its edge', async () => {
     await start({ kind: 'regions', zoomable: true });
     const swipe = async (dx: number) => {

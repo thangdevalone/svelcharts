@@ -1,3 +1,4 @@
+import type * as WorldData from './worldData.js';
 import { arcs, countries, perDegree } from './worldData.js';
 
 /** Degrees: east and west of Greenwich, then north and south of the equator. */
@@ -44,11 +45,9 @@ const islands: Record<string, ReadonlyArray<Position>> = {
   ],
 };
 
-let known: Geography | undefined;
+type Packed = Pick<typeof WorldData, 'arcs' | 'countries' | 'perDegree'>;
 
-/** All countries, as Natural Earth draws them. Unpacked once, when the first map needs them. */
-export function getWorld(): Geography {
-  if (known) return known;
+function unpack({ arcs, countries, perDegree }: Packed): Geography {
   const lines = arcs.map((steps) => {
     const line: Array<[number, number]> = [];
     let [x, y] = [0, 0];
@@ -65,7 +64,7 @@ export function getWorld(): Geography {
       // Every line starts where the one before has ended.
       return line.slice(1);
     });
-  known = countries.map(([id, alpha2, name, shape]): Region => {
+  return countries.map(([id, alpha2, name, shape]): Region => {
     const base = { id, name, aliases: alpha2 ? [alpha2] : [] };
     if (typeof shape[0] === 'number') {
       const [x, y] = shape as [number, number];
@@ -73,7 +72,19 @@ export function getWorld(): Geography {
     }
     return { ...base, polygons: (shape as number[][][]).map((rings) => rings.map(toRing)), islands: islands[id] };
   });
-  return known;
+}
+
+let world: Geography | undefined;
+/** All countries, as Natural Earth draws them. Unpacked once, when the first map needs them. */
+export const getWorld = (): Geography => (world ??= unpack({ arcs, countries, perDegree }));
+
+let details: Promise<Geography> | undefined;
+/** The same with ten times finer borders, in a file of its own (230 KB with gzip) that is loaded on the first call. */
+export function loadDetailedWorld(): Promise<Geography> {
+  details ??= import('./worldDetails.js').then(unpack);
+  // Without a connection it can be tried again.
+  details.catch(() => (details = undefined));
+  return details;
 }
 
 const idNames = ['id', 'iso_a3', 'ISO_A3', 'adm0_a3', 'ADM0_A3', 'code', 'iso_3166_2'];

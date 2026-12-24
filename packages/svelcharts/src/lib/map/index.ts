@@ -14,7 +14,7 @@ export {
   type MapRegionShape,
   type MapRegionsProps,
 } from './MapRegions.svelte';
-export { getWorld, type GeoJson, type Geography, type Position, type Region } from './geography.js';
+export { getWorld, loadDetailedWorld, type GeoJson, type Geography, type Position, type Region } from './geography.js';
 export type { Rotation } from './globe.js';
 export { useMapProjection, type MapProjection } from './mapContext.svelte.js';
 export { areas, type AreaName, type Bounds, type ProjectionName, type RawProjection } from './projection.js';
