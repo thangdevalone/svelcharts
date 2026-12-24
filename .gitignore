@@ -12,3 +12,4 @@ __screenshots__
 build
 .vercel
 .env*
+packages/mcp/src/content.json

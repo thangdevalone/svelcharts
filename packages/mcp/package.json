@@ -1,0 +1,36 @@
+{
+  "name": "svelcharts-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MCP server that turns data into good-looking charts: as Svelte code or as an SVG for any app.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "svelcharts-mcp": "./dist/stdio.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/build-content.mjs && tsc -p tsconfig.build.json",
+    "check": "node scripts/build-content.mjs && tsc",
+    "test": "node scripts/build-content.mjs && vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "svelcharts": "workspace:^",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "svelte": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

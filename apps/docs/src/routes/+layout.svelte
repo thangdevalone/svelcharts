@@ -25,6 +25,7 @@
         ['Charts to copy', '/charts/'],
         ['Examples', '/examples/'],
         ['Move from Recharts', '/docs/migrate/'],
+        ['For your AI (MCP)', '/docs/mcp/'],
       ],
     },
     {

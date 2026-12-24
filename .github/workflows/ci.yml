@@ -38,6 +38,7 @@ jobs:
               browser: chromium,
             }
           - { name: package in SvelteKit, os: ubuntu-latest, run: pnpm run test:consumer, browser: chromium }
+          - { name: MCP server, os: ubuntu-latest, run: 'pnpm run build && pnpm --filter svelcharts-mcp run test' }
           - { name: Svelte 3 and 4, os: ubuntu-latest, run: pnpm run test:legacy, browser: chromium }
           - {
               name: oldest Svelte 5,
