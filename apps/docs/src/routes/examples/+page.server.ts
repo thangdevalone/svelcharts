@@ -6,6 +6,7 @@ const groups = [
     title: 'Maps and heatmaps',
     examples: [
       ['DotMap', 'A dot map with routes', 'MapDots, MapLines and MapMarkers in one MapChart.'],
+      ['Globe', 'A globe', 'The same parts in a GlobeChart. Turn it by hand.'],
       ['CountryMap', 'Countries by value', 'The data names a country by its code or its name.'],
       ['EuropeMap', 'A part of the world', 'Give the edges in degrees, or a name such as europe.'],
       ['WeekHeatmap', 'A heatmap', 'One field for each weekday and hour.'],

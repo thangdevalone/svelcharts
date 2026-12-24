@@ -45,6 +45,26 @@ export function getLook(theme: ChartTheme | undefined, part: Part, own: Own, leg
   return pick({ ...own, fill: toFillColor(own.fill) }, theme?.graphicalItems ? slice : { ...legacy, ...slice });
 }
 
+/**
+ * The texts of a theme, without what a text says about itself. A theme is written as CSS, which would win over the
+ * attributes of the text.
+ */
+export function getTypography(theme: ChartTheme | undefined, own: Own): StyleObject | undefined {
+  const typography = theme?.typography as Own | undefined;
+  if (!typography) return undefined;
+  const result = { ...typography };
+  for (const key of Object.keys(typography)) {
+    const value = own[key];
+    // `fontSize="28"` is fine as an attribute, but not as CSS.
+    if (value !== undefined) result[key] = typeof value === 'string' && value !== '' && !isNaN(+value) ? +value : value;
+  }
+  return result as StyleObject;
+}
+
+/** Names at an axis have its colour, as in Recharts. A theme without lines at the axes still has names there. */
+export const getAxisTextFill = (theme: ChartTheme | undefined, stroke: string | undefined) =>
+  stroke === 'none' ? ((theme?.typography?.color as string | undefined) ?? stroke) : stroke;
+
 export interface SeriesLook {
   look: Look;
   /** Changes for the active shape. `option` is the prop that describes it, `entry` the data. */

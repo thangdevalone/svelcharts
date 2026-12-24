@@ -6,7 +6,7 @@
   import type { MapRegionHandler, MapRegionShape } from './MapRegions.svelte';
 
   export interface MapDotsProps extends RegionDataProps {
-    /** Distance between two dots in pixels. */
+    /** Distance between two dots in pixels. By default as many as make a detailed map of this width. */
     spacing?: number;
     /** Size of a dot as a share of that distance. */
     size?: number;
@@ -26,11 +26,12 @@
   import { MapState } from './mapContext.svelte.js';
   import { useMapItem } from './mapItem.svelte.js';
   import { RegionData } from './regionData.svelte.js';
-  import { placeDots, toDotPath } from './shapes.js';
+  import { placeDotsOnBall } from './globe.js';
+  import { placeDots, toDotPath, type ProjectedRegion } from './shapes.js';
 
   let {
-    spacing = 7,
-    size = 0.6,
+    spacing: ownSpacing,
+    size = 0.64,
     pattern = 'staggered',
     square = false,
     emptyFill = faint(20),
@@ -42,20 +43,64 @@
 
   const map = new MapState('MapDots');
   const regions = new RegionData(map, () => data);
-  const projected = $derived(map.getRegions());
-  const dots = $derived(placeDots(projected, map.box, Math.max(spacing, 2), pattern === 'staggered'));
-  /** The land without data is one path. */
-  const land = $derived(
-    toDotPath(projected.flatMap((entry) => (regions.values.has(entry.region) ? [] : dots.get(entry)!))),
+  /** Around 200 dots across the world, but none that are too small to be seen, nor large ones on a wide map. */
+  const spacing = $derived(Math.max(ownSpacing ?? Math.min(Math.max(map.box.width / 200, 2.8), 6), 2));
+  /** On a globe, the dots are placed once and then turned. The distance is in degrees there. */
+  const step = $derived(
+    ownSpacing === undefined
+      ? Math.min(Math.max(Math.round((3.2 / Math.max(map.ball.radius, 1)) * 57.3 * 4) / 4, 1.25), 4)
+      : Math.max(Math.round((ownSpacing / Math.max(map.ball.radius, 1)) * 57.3 * 4) / 4, 1),
   );
+  const onBall = $derived(map.turn && placeDotsOnBall(map.geography, step));
+  const distance = $derived(onBall ? (step / 57.3) * map.ball.radius : spacing);
+  const projected = $derived.by((): ProjectedRegion[] => {
+    if (!onBall) return map.getRegions();
+    return map.geography.map((region) => ({ region, polygons: [], islands: [], center: [0, 0], isPoint: false }));
+  });
+  /** Dots near the edge of a globe are smaller and paler, which makes it round. */
+  const EDGE = 0.45;
+  const dots = $derived.by((): Map<ProjectedRegion, [number, number][]> => {
+    if (!onBall || !map.turn) return placeDots(projected, map.box, spacing, pattern === 'staggered');
+    const { turn } = map;
+    return new Map(
+      projected.map((entry) => {
+        const front: [number, number][] = [];
+        let [sumX, sumY] = [0, 0];
+        for (const position of onBall.get(entry.region)!) {
+          const vector = turn(position);
+          if (vector[2] <= 0.04) continue;
+          const place = map.onBall(vector);
+          sumX += place[0];
+          sumY += place[1];
+          front.push(place);
+          if (vector[2] < EDGE) edge.add(place);
+        }
+        if (front.length > 0) entry.center = [sumX / front.length, sumY / front.length];
+        return [entry, front];
+      }),
+    );
+  });
+  const edge = new WeakSet<[number, number]>();
+  /** The land without data is one path, and on a globe one more for its edge. */
+  const land = $derived.by(() => {
+    const all = projected.flatMap((entry) => (regions.values.has(entry.region) ? [] : dots.get(entry)!));
+    if (!onBall) return { front: toDotPath(all), edge: '' };
+    return {
+      front: toDotPath(all.filter((dot) => !edge.has(dot))),
+      edge: toDotPath(all.filter((dot) => edge.has(dot))),
+    };
+  });
   /** A country with data always has a dot, however small it is. */
   const drawn = $derived(
-    projected.flatMap((entry, index) => {
+    projected.flatMap((entry) => {
       const known = regions.values.get(entry.region);
       if (!known) return [];
       const own = dots.get(entry)!;
+      if (onBall && own.length === 0) return [];
       const d = toDotPath(own.length > 0 ? own : [entry.center]);
-      return [{ key: `region-${index}`, region: entry.region, x: entry.center[0], y: entry.center[1], d, ...known }];
+      return [
+        { key: `region-${entry.region.id}`, region: entry.region, x: entry.center[0], y: entry.center[1], d, ...known },
+      ];
     }),
   );
   const item = useMapItem<MapRegionShape>({
@@ -66,23 +111,26 @@
     view: layer,
   });
   const cap = $derived(square ? 'square' : 'round');
-  const width = $derived(spacing * size);
+  const width = $derived(distance * size);
 </script>
 
 <g {...{ [MARKER]: item.id }}></g>
 
 {#snippet layer()}
   <g class="recharts-layer svelcharts-map-dots" fill="none" stroke-linecap={cap} transform={map.transform}>
-    <path class="svelcharts-map-land" d={land} stroke={emptyFill} stroke-width={width} pointer-events="none" />
+    <path class="svelcharts-map-land" d={land.front} stroke={emptyFill} stroke-width={width} pointer-events="none" />
+    {#if land.edge}
+      <path d={land.edge} stroke={emptyFill} stroke-width={width * 0.75} opacity="0.6" pointer-events="none" />
+    {/if}
     {#each drawn as { key, region, d, x, y, fill, value, payload } (region)}
       <g {...item.listen(key, { id: region.id, name: regions.nameOf(region), value, payload, d, x, y, fill })}>
         <!-- The pointer does not leave the country between two dots. -->
-        <path {d} stroke="transparent" stroke-width={spacing * 1.3} stroke-linecap="round" pointer-events="stroke" />
+        <path {d} stroke="transparent" stroke-width={distance * 1.3} stroke-linecap="round" pointer-events="stroke" />
         <path
           class="svelcharts-map-country"
           {d}
           stroke={fill}
-          stroke-width={item.isActive(key) ? Math.min(width * 1.25, spacing) : width}
+          stroke-width={item.isActive(key) ? Math.min(width * 1.25, distance) : width}
           pointer-events="none"
           style="transition:stroke .3s,stroke-width .2s"
         />

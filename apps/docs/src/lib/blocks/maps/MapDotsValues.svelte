@@ -18,8 +18,8 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <MapChart projection="miller" title="Visitors by country">
-    <MapDots {data} spacing={4.5} size={0.7} colors="var(--chart-1)" formatter={(value) => `${value}%`} />
+  <MapChart title="Visitors by country">
+    <MapDots {data} colors="var(--chart-1)" formatter={(value) => `${value}%`} />
     <Tooltip variant="card" />
   </MapChart>
 </ResponsiveContainer>

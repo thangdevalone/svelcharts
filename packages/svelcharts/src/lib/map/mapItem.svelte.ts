@@ -34,7 +34,8 @@ export function useMapItem<Item>(options: {
       dataDefinedOnItem: Object.fromEntries(entries),
       getPosition: (index) => entries.get(index),
       indexes: [...entries.keys()],
-      getRows: (entry) => (entry as MapEntry).rows,
+      // What has turned to the back of a globe has no tooltip any more.
+      getRows: (entry) => (entry as MapEntry | undefined)?.rows,
       settings: {
         dataKey: 'value',
         nameKey: undefined,
@@ -49,8 +50,8 @@ export function useMapItem<Item>(options: {
   useView(item.id, () => DefaultZIndexes[options.zIndex ?? 'area'], options.view);
 
   const target = (key: string) => {
-    const entry = entries.get(key)!;
-    return { id: item.id, index: key, dataKey: 'value', coordinate: { x: entry.x, y: entry.y } };
+    const entry = entries.get(key);
+    return { id: item.id, index: key, dataKey: 'value', coordinate: entry && { x: entry.x, y: entry.y } };
   };
   return {
     id: item.id,

@@ -4,7 +4,7 @@ export default {
   id: 'more',
   title: 'More charts',
   description: 'Bars with a line, bubbles, funnels, treemaps and the flow of money.',
-  order: 12,
+  order: 13,
   blocks: [
     {
       name: 'SankeyMoney',

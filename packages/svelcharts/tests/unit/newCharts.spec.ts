@@ -3,6 +3,7 @@ import { getBoxStats, readBoxStats } from '../../src/lib/cartesian/boxStats.js';
 import { layoutCalendar, layoutGrid, toDay, type CalendarOptions } from '../../src/lib/chart/heatmapLayout.js';
 import { createColorScale, getValueRange } from '../../src/lib/color/colorScale.js';
 import { createRegionFinder, getWorld, readGeoJson } from '../../src/lib/map/geography.js';
+import { createTurn, followGreatCircle, placeDotsOnBall } from '../../src/lib/map/globe.js';
 import { areas, createProject, projections } from '../../src/lib/map/projection.js';
 import { getArc, placeDots, projectRegions, toCirclePath, toPath } from '../../src/lib/map/shapes.js';
 
@@ -131,6 +132,35 @@ describe('calendar', () => {
   });
 });
 
+describe('globe', () => {
+  it('turns a place into the middle, and its opposite to the back', () => {
+    const turn = createTurn([105.8, 21]);
+    turn([105.8, 21]).forEach((value, i) => expect(value).toBeCloseTo([0, 0, 1][i]!, 12));
+    turn([-74.2, -21]).forEach((value, i) => expect(value).toBeCloseTo([0, 0, -1][i]!, 12));
+    expect(createTurn([0, 0])([90, 0])[0]).toBeCloseTo(1);
+    expect(createTurn([0, 0])([0, 90])[1]).toBeCloseTo(1);
+  });
+  it('flies the shortest way, also over the date line', () => {
+    const way = followGreatCircle([170, 0], [-170, 0], 0.2);
+    expect(way.every(([[longitude, latitude]]) => Math.abs(longitude) > 169.9 && Math.abs(latitude) < 1e-9)).toBe(true);
+    const [first, last] = [way[0]!, way.at(-1)!];
+    expect([first[1], last[1]]).toEqual([0, 0]);
+    // Between Berlin and Tokyo, it goes far to the north.
+    expect(
+      Math.max(...followGreatCircle([13.4, 52.5], [139.7, 35.7], 0).map(([[, latitude]]) => latitude)),
+    ).toBeGreaterThan(65);
+    for (const [[x, y]] of followGreatCircle([0, 0], [180, 0], 0.2)) expect(Number.isFinite(x + y)).toBe(true);
+  });
+  it('has dots everywhere on land at the same distance, and one for the smallest country', () => {
+    const dots = placeDotsOnBall(getWorld(), 2);
+    expect(dots).toBe(placeDotsOnBall(getWorld(), 2));
+    const count = (id: string) => dots.get(getWorld().find((region) => region.id === id)!)!.length;
+    expect(count('SGP')).toBe(1);
+    // Russia is 2.2 times as large as Australia, whatever a flat map says.
+    expect(count('RUS') / count('AUS')).toBeCloseTo(2.2, 0);
+  });
+});
+
 describe('map', () => {
   const project = createProject('equirectangular', areas.world, box);
   const world = getWorld();
@@ -148,7 +178,19 @@ describe('map', () => {
       projections.mercator(longitude, latitude).forEach((value, i) => expect(value).toBeCloseTo(mercator[i]!, 9));
     },
   );
-  it.each(['equalEarth', 'mercator', 'miller', 'equirectangular'] as const)(
+  it('has the projection of Natural Earth, also as d3-geo does it', () => {
+    const expected = [
+      [1, 0.5, 0.8368468171386719, 0.505204669921875],
+      [-2.5, -0.9, -1.889253755560894, -0.9055579860854176],
+      [3.1, 1.3, 1.9449023345689898, 1.263631621627273],
+    ] as const;
+    for (const [longitude, latitude, x, y] of expected) {
+      const result = projections.naturalEarth(longitude, latitude);
+      expect(result[0]).toBeCloseTo(x, 9);
+      expect(result[1]).toBeCloseTo(y, 9);
+    }
+  });
+  it.each(['naturalEarth', 'equalEarth', 'mercator', 'miller', 'equirectangular'] as const)(
     'fits the area into the chart: %s',
     (name) => {
       for (const area of Object.values(areas)) {

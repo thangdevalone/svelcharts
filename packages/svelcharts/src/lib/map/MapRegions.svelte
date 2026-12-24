@@ -57,8 +57,9 @@
   const map = new MapState('MapRegions');
   const regions = new RegionData(map, () => data);
   const drawn = $derived(
-    map.getRegions().map(({ region, polygons, islands, center, isPoint }, index) => ({
-      key: `region-${index}`,
+    map.getRegions().map(({ region, polygons, islands, center, isPoint }) => ({
+      // Not by their number: a globe that turns shows others all the time.
+      key: `region-${region.id}`,
       region,
       x: center[0],
       y: center[1],

@@ -230,7 +230,12 @@
       })),
     clip: () => undefined,
   });
-  const labelProps = $derived(toLabelListProps(label));
+  /** On a node there is no room for its name. A theme has a colour for text next to it. */
+  const labelProps = $derived(
+    label === true && looks
+      ? { position: 'right' as const, offset: 6, fill: chart.theme?.typography?.color }
+      : toLabelListProps(label),
+  );
 </script>
 
 <g {...{ [MARKER]: item.id }}>

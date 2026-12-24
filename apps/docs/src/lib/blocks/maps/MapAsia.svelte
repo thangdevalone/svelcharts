@@ -14,7 +14,7 @@
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
   <MapChart area="southeastAsia" title="New shops in Southeast Asia">
-    <MapDots {data} pattern="grid" square spacing={7} size={0.55} colors="var(--chart-1)" />
+    <MapDots {data} pattern="grid" square spacing={5} colors="var(--chart-1)" />
     <Tooltip variant="card" />
   </MapChart>
 </ResponsiveContainer>

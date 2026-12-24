@@ -23,6 +23,13 @@ export default {
       isWide: true,
     },
     {
+      name: 'GlobeRoutes',
+      title: 'Globe',
+      description: 'The same routes on a globe that turns',
+      trend: 'Routes take the shortest way',
+      note: 'Turn it by hand',
+    },
+    {
       name: 'MapDotsValues',
       title: 'Dots by value',
       description: 'Share of visitors, in percent',

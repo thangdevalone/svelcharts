@@ -40,7 +40,7 @@
 </script>
 
 <ResponsiveContainer width="100%" aspect={2.1} initialDimension={{ width: 1100, height: 524 }}>
-  <MapChart zoomable title="Customers by country">
+  <MapChart zoomable projection="equalEarth" title="Customers by country">
     <MapRegions {data} colors="var(--chart-1)" formatter={(value) => `${value}k`} />
     <Tooltip variant="card" />
   </MapChart>

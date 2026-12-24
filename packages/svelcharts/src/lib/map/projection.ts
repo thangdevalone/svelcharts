@@ -1,7 +1,7 @@
 import type { CartesianViewBoxRequired } from '../core/util/types.js';
 import type { Geography, Position } from './geography.js';
 
-export type ProjectionName = 'equalEarth' | 'mercator' | 'miller' | 'equirectangular';
+export type ProjectionName = 'naturalEarth' | 'equalEarth' | 'mercator' | 'miller' | 'equirectangular';
 /** Longitude and latitude in radians to a place without a unit. y goes up. */
 export type RawProjection = (longitude: number, latitude: number) => [x: number, y: number];
 export type Bounds = readonly [west: number, south: number, east: number, north: number];
@@ -25,6 +25,16 @@ const LIMIT = (85 * Math.PI) / 180;
 const withinLimit = (latitude: number) => Math.min(Math.max(latitude, -LIMIT), LIMIT);
 
 export const projections: Record<ProjectionName, RawProjection> = {
+  /** Neither the shapes nor the sizes are quite right, and so nothing looks wrong. Tom Patterson, 2011. */
+  naturalEarth(longitude, latitude) {
+    const second = latitude * latitude;
+    const fourth = second * second;
+    return [
+      longitude *
+        (0.8707 - 0.131979 * second + fourth * (-0.013791 + fourth * (0.003971 * second - 0.001529 * fourth))),
+      latitude * (1.007226 + second * (0.015085 + fourth * (-0.044475 + 0.028874 * second - 0.005916 * fourth))),
+    ];
+  },
   /** Every country has the right size. Šavrič, Patterson and Jenny, 2018. */
   equalEarth(longitude, latitude) {
     const angle = Math.asin(HALF_ROOT_3 * Math.sin(latitude));

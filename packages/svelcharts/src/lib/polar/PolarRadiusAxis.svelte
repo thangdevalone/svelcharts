@@ -36,7 +36,7 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { svgPropertiesNoEvents } from '../core/util/svgPropertiesNoEvents.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
-  import { getLook } from '../theme/looks.js';
+  import { getAxisTextFill, getLook } from '../theme/looks.js';
   import { MARKER } from '../state/documentOrder.js';
   import { getPolarChart } from '../state/PolarChartState.svelte.js';
   import { useAxis, useView } from '../state/register.svelte.js';
@@ -121,7 +121,7 @@
           transform: `rotate(${90 - angle}, ${x}, ${y})`,
           ...own,
           stroke: 'none',
-          fill: stroke,
+          fill: getAxisTextFill(chart.theme, stroke),
           ...(typeof tick === 'object' ? tick : undefined),
           x,
           y,

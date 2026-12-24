@@ -16,7 +16,7 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { getXAxisSize, getYAxisSize } from '../core/state/selectors/axisSelectors.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
-  import { getLook } from '../theme/looks.js';
+  import { getAxisTextFill, getLook } from '../theme/looks.js';
   import type { AxisPipeline } from '../state/AxisPipeline.svelte.js';
   import type { ChartState } from '../state/ChartState.svelte.js';
   import { useView } from '../state/register.svelte.js';
@@ -127,7 +127,7 @@
       ...own,
       textAnchor: isValidTextAnchor(textAnchor) ? textAnchor : getTickTextAnchor(orientation, mirror),
       stroke: 'none',
-      fill: stroke,
+      fill: getAxisTextFill(chart.theme, stroke),
       width: size.width,
       ...tickTextProps,
       angle,

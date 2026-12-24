@@ -1,5 +1,6 @@
 import type { CartesianViewBoxRequired } from '../core/util/types.js';
-import type { Geography, Region } from './geography.js';
+import type { Geography, Position, Region } from './geography.js';
+import type { Vector } from './globe.js';
 import type { Project } from './projection.js';
 
 type Point = [x: number, y: number];
@@ -94,6 +95,49 @@ export function projectRegions(geography: Geography, project: Project, box: Cart
   });
 }
 
+/**
+ * The regions in front of a turned ball. What lies behind the edge is moved onto it, so that a country at the edge keeps
+ * a closed outline.
+ */
+export function projectOnBall(
+  geography: Geography,
+  turn: (position: Position) => Vector,
+  draw: (vector: Vector) => Point,
+): ProjectedRegion[] {
+  const toEdge = ([x, y, z]: Vector): Vector => {
+    if (z >= 0) return [x, y, z];
+    const length = Math.hypot(x, y) || 1;
+    return [x / length, y / length, 0];
+  };
+  return geography.flatMap((region): ProjectedRegion[] => {
+    if (region.point) {
+      const vector = turn(region.point);
+      return vector[2] > 0 ? [{ region, polygons: [], islands: [], center: draw(vector), isPoint: true }] : [];
+    }
+    let front: Vector = [0, 0, -1];
+    const polygons = region.polygons.flatMap((rings) => {
+      const turned = rings.map((ring) => ring.map(turn));
+      let isSeen = false;
+      for (const vector of turned[0]!) {
+        if (vector[2] > 0) isSeen = true;
+        if (vector[2] > front[2]) front = vector;
+      }
+      return isSeen ? [turned.map((ring) => ring.map((vector) => draw(toEdge(vector))))] : [];
+    });
+    const islands = (region.islands ?? []).map(turn).filter((vector) => vector[2] > 0);
+    if (polygons.length === 0 && islands.length === 0) return [];
+    return [
+      {
+        region,
+        polygons,
+        islands: islands.map(draw),
+        center: draw(islands[0] && front[2] < 0 ? islands[0] : front),
+        isPoint: false,
+      },
+    ];
+  });
+}
+
 /** Points that are closer than this many pixels to the one before make a path longer, and nothing better. */
 const FINEST = 0.4;
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -126,9 +170,14 @@ export const toCirclePath = (points: readonly Point[], radius: number) =>
     })
     .join('');
 
+/** How much of its field has to be land for a dot. Below a half, so that narrow land such as Italy stays in one piece. */
+const ENOUGH_LAND = 0.4;
+/** Lines through a field that measure its land. */
+const SAMPLES = 3;
+
 /**
- * Fills regions with a grid of dots. Goes through the lines of the grid instead of the dots, so the time depends on the
- * length of the borders only.
+ * Fills regions with a grid of dots. A dot stands for the land around it and not only for the point below it. It goes
+ * through the lines of the grid instead of the dots, so the time depends on the length of the borders.
  */
 export function placeDots(
   regions: readonly ProjectedRegion[],
@@ -138,52 +187,101 @@ export function placeDots(
 ): Map<ProjectedRegion, Point[]> {
   const right = box.x + box.width;
   const rowHeight = isStaggered ? (spacing * Math.sqrt(3)) / 2 : spacing;
-  const taken = new Set<string>();
-  const result = new Map<ProjectedRegion, Point[]>();
+  const rowCount = Math.floor(box.height / rowHeight);
+  const columnCount = Math.floor(box.width / spacing) + 1;
+  /** Left side of the first field in a row. */
+  const startOf = (row: number) => box.x + (isStaggered && row % 2 === 1 ? spacing / 2 : 0);
+  const keyOf = (row: number, column: number) => row * columnCount + column;
+  /** The land in every field, and the region that has most of it. */
+  const fields = new Map<number, { land: number; most: number; owner: ProjectedRegion }>();
+  const claim = (key: number, owner: ProjectedRegion, land: number) => {
+    const field = fields.get(key);
+    if (!field) {
+      fields.set(key, { land, most: land, owner });
+      return;
+    }
+    field.land += land;
+    if (land > field.most) {
+      field.most = land;
+      field.owner = owner;
+    }
+  };
+
+  /** Where the only dot of something small belongs. */
+  const findField = ([x, y]: Point) => {
+    const row = Math.min(Math.max(Math.floor((y - box.y) / rowHeight), 0), rowCount - 1);
+    const column = Math.min(Math.max(Math.floor((x - startOf(row)) / spacing), 0), columnCount - 1);
+    return keyOf(row, column);
+  };
+  /** Islands that are smaller than a field, by the field they are in. */
+  const small = new Map<number, ProjectedRegion>();
+
   for (const projected of regions) {
-    const dots: Point[] = [];
+    for (const point of projected.islands) small.set(findField(point), projected);
     for (const rings of projected.polygons) {
       let [top, bottom] = [Infinity, -Infinity];
       for (const [, y] of rings[0]!) {
         if (y < top) top = y;
         if (y > bottom) bottom = y;
       }
-      const firstRow = Math.max(0, Math.ceil((top - box.y) / rowHeight - 0.5));
-      const lastRow = Math.floor((Math.min(bottom, box.y + box.height) - box.y) / rowHeight - 0.5);
+      const firstRow = Math.max(0, Math.floor((top - box.y) / rowHeight));
+      const lastRow = Math.min(rowCount - 1, Math.floor((bottom - box.y) / rowHeight));
+      const own = new Map<number, number>();
       for (let row = firstRow; row <= lastRow; row++) {
-        const y = box.y + (row + 0.5) * rowHeight;
-        const start = box.x + spacing * (isStaggered && row % 2 === 1 ? 1 : 0.5);
-        const crossings = getCrossings(rings, y);
-        for (let i = 0; i + 1 < crossings.length; i += 2) {
-          const first = Math.max(0, Math.ceil((crossings[i]! - start) / spacing));
-          const last = Math.floor((Math.min(crossings[i + 1]!, right) - start) / spacing);
-          for (let column = first; column <= last; column++) {
-            // Borders are simplified, so two countries can claim the same dot.
-            const key = `${row}/${column}`;
-            if (taken.has(key)) continue;
-            taken.add(key);
-            dots.push([start + column * spacing, y]);
+        const start = startOf(row);
+        for (let sample = 0; sample < SAMPLES; sample++) {
+          const crossings = getCrossings(rings, box.y + (row + (sample + 0.5) / SAMPLES) * rowHeight);
+          for (let i = 0; i + 1 < crossings.length; i += 2) {
+            const from = Math.max((crossings[i]! - start) / spacing, 0);
+            const to = Math.min((Math.min(crossings[i + 1]!, right) - start) / spacing, columnCount);
+            for (let column = Math.floor(from); column < to; column++) {
+              const share = Math.min(to, column + 1) - Math.max(from, column);
+              const key = keyOf(row, column);
+              own.set(key, (own.get(key) ?? 0) + share / SAMPLES);
+            }
           }
         }
       }
+      let total = 0;
+      let [fullest, most] = [-1, 0];
+      for (const [key, land] of own) {
+        claim(key, projected, land);
+        total += land;
+        if (land > most) [fullest, most] = [key, land];
+      }
+      // An island between the dots gets one, unless it is only a speck.
+      if (most < ENOUGH_LAND && total > ENOUGH_LAND / 2) small.set(fullest, projected);
     }
-    // An island takes the dot that is nearest to it.
-    for (const [x, y] of projected.islands) {
-      const row = Math.max(0, Math.round((y - box.y) / rowHeight - 0.5));
-      const start = box.x + spacing * (isStaggered && row % 2 === 1 ? 1 : 0.5);
-      const column = Math.max(0, Math.round((x - start) / spacing));
-      const key = `${row}/${column}`;
-      if (taken.has(key)) continue;
-      taken.add(key);
-      dots.push([start + column * spacing, box.y + (row + 0.5) * rowHeight]);
-    }
-    result.set(projected, dots);
   }
+
+  const result = new Map<ProjectedRegion, Point[]>(regions.map((region) => [region, []]));
+  const add = (key: number, owner: ProjectedRegion) => {
+    const row = Math.floor(key / columnCount);
+    const x = startOf(row) + ((key % columnCount) + 0.5) * spacing;
+    if (x <= right) result.get(owner)!.push([x, box.y + (row + 0.5) * rowHeight]);
+  };
+  const taken = new Set<number>();
+  for (const key of [...fields.keys()].sort((a, b) => a - b)) {
+    const { land, owner } = fields.get(key)!;
+    if (land < ENOUGH_LAND) continue;
+    taken.add(key);
+    add(key, owner);
+  }
+  for (const [key, owner] of small) if (!taken.has(key)) add(key, owner);
   return result;
 }
 
-/** All dots are one path: lines without a length, whose round ends are the dots. */
-export const toDotPath = (dots: readonly Point[]) => dots.map(([x, y]) => `M${round(x)},${round(y)}h0`).join('');
+/** All dots are one path: lines without a length, whose round ends are the dots. Neighbours are a short step away. */
+export function toDotPath(dots: readonly Point[]): string {
+  let path = '';
+  let [lastX, lastY] = [NaN, NaN];
+  for (const dot of dots) {
+    const [x, y] = [round(dot[0]), round(dot[1])];
+    path += y === lastY ? `m${round(x - lastX)},0h0` : `M${x},${y}h0`;
+    [lastX, lastY] = [x, y];
+  }
+  return path;
+}
 
 /** A curve between two places. It bends upwards, whichever of them comes first. */
 export function getArc([x1, y1]: Point, [x2, y2]: Point, curvature: number): { path: string; middle: Point } {

@@ -10,10 +10,18 @@ Maps have an entry of their own, `svelcharts/map`, so that apps without a map do
 
 A `MapChart` holds as many parts as you like, drawn in their order:
 
-- `MapDots` fills the land with dots. `spacing` is their distance in pixels, `pattern="grid"` and `square` change the look.
+- `MapDots` fills the land with dots. They are as dense as a detailed map of this width needs, and `spacing` sets their distance in pixels. `pattern="grid"` and `square` change the look.
 - `MapRegions` draws the outline of every country.
 - `MapMarkers` marks places by `lon` and `lat`. With a `dataKey`, their area grows with the value.
 - `MapLines` joins two places, given as `from` and `to` with `[longitude, latitude]`.
+
+## Globe
+
+Put the same parts into a `GlobeChart`, and they are on a ball that turns by itself and by hand. Lines follow the shortest way over the ground, and the higher `curvature`, the higher they fly.
+
+[example Globe]
+
+`rotate` is the place in front at the start, `autoRotate` the speed in degrees per second, and 0 keeps the globe still. It also stands still below the mouse, out of sight, and for readers who prefer less motion.
 
 ## Colour countries by value
 
@@ -29,7 +37,7 @@ Both `MapRegions` and `MapDots` take `data`. An entry names its country with `id
 
 [example EuropeMap]
 
-`projection` is `equalEarth` by default, which shows every country in its true size. `mercator` is what street maps use, `miller` suits dots, and `equirectangular` is the simplest. You can also give a function.
+`projection` is `naturalEarth` by default, which looks balanced. Choose `equalEarth` when countries have values, because it shows all of them in their true size. `mercator` is what street maps use, and makes the north far too large. There are `miller` and `equirectangular` as well, or give a function.
 
 ## Zoom and move
 

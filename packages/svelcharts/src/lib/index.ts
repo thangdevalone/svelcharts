@@ -191,6 +191,7 @@ export {
   type LabelTheme,
   type ShapeStyle,
 } from './theme/ChartTheme.js';
+export { modernAuto, modernDark, modernLight } from './theme/modernThemes.js';
 export { lightPalette, lightTheme } from './core/theme/lightTheme.js';
 export { darkPalette, darkTheme } from './core/theme/darkTheme.js';
 export { emptyTheme } from './core/theme/emptyTheme.js';

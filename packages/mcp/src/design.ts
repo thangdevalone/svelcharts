@@ -703,10 +703,10 @@ export function design(spec: ChartSpec): Design {
       return finish(
         part(
           'MapChart',
-          { ...root, projection: 'miller', zoomable: true },
+          { ...root, zoomable: true },
           part('MapDots', {
             data: data(rows.map((row) => ({ id: row[x], value: valueOf(row) }))),
-            spacing: 8,
+            spacing: 6,
             colors: main.color,
             formatter: format(),
             locale: spec.language,
