@@ -48,7 +48,7 @@ pages.set('changelog', {
 });
 
 const order = [
-  ...['ssr', 'older-svelte', 'migrate'],
+  ...['ssr', 'older-svelte', 'mcp', 'migrate'],
   ...[
     'lines',
     'bars',

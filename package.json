@@ -7,7 +7,7 @@
     "node": ">=24.22"
   },
   "scripts": {
-    "build": "pnpm --filter svelcharts build",
+    "build": "pnpm --filter svelcharts build && pnpm --filter svelcharts-mcp build",
     "check": "pnpm run build && pnpm -r --parallel run check",
     "lint": "eslint .",
     "format": "prettier --write .",
