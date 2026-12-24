@@ -146,9 +146,7 @@ describe('globe', () => {
     const [first, last] = [way[0]!, way.at(-1)!];
     expect([first[1], last[1]]).toEqual([0, 0]);
     // Between Berlin and Tokyo, it goes far to the north.
-    expect(
-      Math.max(...followGreatCircle([13.4, 52.5], [139.7, 35.7], 0).map(([[, latitude]]) => latitude)),
-    ).toBeGreaterThan(65);
+    expect(followGreatCircle([13.4, 52.5], [139.7, 35.7], 0).some(([[, latitude]]) => latitude > 65)).toBe(true);
     for (const [[x, y]] of followGreatCircle([0, 0], [180, 0], 0.2)) expect(Number.isFinite(x + y)).toBe(true);
   });
   it('has dots everywhere on land at the same distance, and one for the smallest country', () => {

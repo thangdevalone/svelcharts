@@ -230,9 +230,9 @@
       })),
     clip: () => undefined,
   });
-  /** On a node there is no room for its name. A theme has a colour for text next to it. */
+  /** On a node there is no room for its name. The themes of Recharts, which name no shapes, write it there anyway. */
   const labelProps = $derived(
-    label === true && looks
+    label === true && looks && chart.theme?.shape
       ? { position: 'right' as const, offset: 6, fill: chart.theme?.typography?.color }
       : toLabelListProps(label),
   );
