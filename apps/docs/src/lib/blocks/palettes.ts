@@ -3,7 +3,7 @@
  * The charts use them as `var(--chart-1)` to `var(--chart-5)`.
  */
 export const palettes = [
-  { name: 'Orange', colours: ['#ff5a1f', '#93a8e8', '#1d2b4f', '#ffb238', '#dfe3ec'] },
+  { name: 'Orange', colours: ['#ff5a1f', '#ffb48c', '#2b1a12', '#ffc53d', '#f1e8e3'] },
   { name: 'Blue', colours: ['#2f6bff', '#6ccfba', '#14264d', '#ffb74a', '#dee4ef'] },
   { name: 'Green', colours: ['#0c9a6f', '#f0bf4c', '#143d38', '#6fb7e8', '#dce7e2'] },
   { name: 'Violet', colours: ['#7a4dff', '#ff9f85', '#2a1a59', '#45bfc4', '#e4e0ee'] },

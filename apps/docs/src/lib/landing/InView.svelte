@@ -10,7 +10,9 @@
     // there, vanishes and comes back looks like a mistake.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry!.isIntersecting) {
+        // At first, also what only peeks in from below counts. An empty card looks broken.
+        const isPeeking = !isWaiting && entry!.boundingClientRect.top < innerHeight;
+        if (!entry!.isIntersecting && !isPeeking) {
           isWaiting = true;
           return;
         }

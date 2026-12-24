@@ -33,20 +33,20 @@ async function visit(size, visited) {
   const page = await browser.newPage({ viewport: size });
   let path;
   page.on('console', (message) => {
+    // Firefox says this when the page is left while a map still loads its fine borders.
+    if (message.text().includes('Loading failed for the module')) return;
     // Says only that the machine is slow.
     if (message.text().includes('was preloaded using link preload but not used within a few seconds')) return;
     if (['error', 'warning'].includes(message.type())) problems.push(`${path}: ${message.text()}`);
   });
   page.on('pageerror', (error) => problems.push(`${path}: ${error.message}`));
-  const loading = new Set();
-  page.on('request', (request) => loading.add(request));
-  for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => loading.delete(request));
+  // A file that is missing, which Firefox and the others tell in different words.
+  page.on('response', (response) => {
+    if (response.status() >= 400) problems.push(`${path}: ${response.status()} for ${response.url()}`);
+  });
   for (path of visited) {
-    loading.clear();
     await page.goto(origin + path, { waitUntil: 'load' });
     await page.waitForTimeout(150);
-    // A map loads its fine borders late. Firefox complains when the page is left before they are there.
-    for (let i = 0; i < 50 && loading.size > 0; i++) await page.waitForTimeout(100);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

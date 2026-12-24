@@ -48,7 +48,7 @@
     { value: 'step', title: 'Steps' },
   ] as const;
   const colours = [
-    { title: 'Orange', main: '#ff3e00', light: '#2a2e3a' },
+    { title: 'Orange', main: '#ff3e00', light: '#ffb48c' },
     { title: 'Blue', main: '#3454d1', light: '#a9b8f0' },
     { title: 'Teal', main: '#0f766e', light: '#8fd3cb' },
     { title: 'Ink', main: '#14161f', light: '#b4b9c6' },

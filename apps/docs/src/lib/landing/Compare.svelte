@@ -6,7 +6,7 @@
 
   const data = $derived([
     { library: 'svelcharts', value: svelcharts, fill: '#ff3e00' },
-    { library: 'Recharts', value: recharts, fill: '#cdd2de' },
+    { library: 'Recharts', value: recharts, fill: '#ffd2bf' },
   ]);
 </script>
 

@@ -5,6 +5,7 @@
   import Install from '#lib/components/Install.svelte';
   import Palette from '#lib/components/Palette.svelte';
   import Compare from '#lib/landing/Compare.svelte';
+  import HeroGlobe from '#lib/landing/HeroGlobe.svelte';
   import InView from '#lib/landing/InView.svelte';
   import Orders from '#lib/landing/Orders.svelte';
   import Playground from '#lib/landing/Playground.svelte';
@@ -19,7 +20,7 @@
   const names = [
     'BarInteractive',
     'MapDotsRoutes',
-    'GlobeRoutes',
+    'AreaGradient',
     'LineMultiple',
     'TreemapStorage',
     'HeatmapWeek',
@@ -40,14 +41,17 @@
 </svelte:head>
 
 <div class="landing">
-  <section class="container hero">
-    <h1>Charts for Svelte</h1>
-    <div>
-      <p>They look good from the start, and you can change every part. The API is the one of Recharts.</p>
-      <p class="actions">
-        <a class="button primary" href="/docs/">Get started</a>
-        <a class="button" href="/charts/">Browse charts</a>
-      </p>
+  <section class="hero">
+    <div class="container">
+      <div>
+        <h1>Charts for Svelte</h1>
+        <p>They look good from the start, and you can change every part. The API is the one of Recharts.</p>
+        <p class="actions">
+          <a class="button primary" href="/docs/">Get started</a>
+          <a class="button" href="/charts/">Browse charts</a>
+        </p>
+      </div>
+      <HeroGlobe />
     </div>
   </section>
 
@@ -62,19 +66,21 @@
     </div>
   </section>
 
-  <section class="container">
-    <h2>Start in a minute</h2>
-    <p class="lead">Install the package and paste this into a component. There is no stylesheet and no setup.</p>
-    <div class="pair">
-      <div>
-        <Install commands={data.install} />
-        <div class="versions" role="group" aria-label="Your version of Svelte">
-          <button type="button" aria-pressed={!isOld} onclick={() => (isOld = false)}>Svelte 5</button>
-          <button type="button" aria-pressed={isOld} onclick={() => (isOld = true)}>Svelte 3 and 4</button>
+  <section>
+    <div class="container">
+      <h2>Start in a minute</h2>
+      <p class="lead">Install the package and paste this into a component. There is no stylesheet and no setup.</p>
+      <div class="pair">
+        <div>
+          <Install commands={data.install} />
+          <div class="versions" role="group" aria-label="Your version of Svelte">
+            <button type="button" aria-pressed={!isOld} onclick={() => (isOld = false)}>Svelte 5</button>
+            <button type="button" aria-pressed={isOld} onclick={() => (isOld = true)}>Svelte 3 and 4</button>
+          </div>
+          <Code {...isOld ? data.ordersOld : data.orders} label="Source of the chart" />
         </div>
-        <Code {...isOld ? data.ordersOld : data.orders} label="Source of the chart" />
+        <InView><Orders /></InView>
       </div>
-      <InView><Orders /></InView>
     </div>
   </section>
 
@@ -115,42 +121,67 @@
     padding-top: 6.5rem;
   }
   .hero {
+    padding: 0;
+  }
+  .hero > div {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: end;
-    gap: 1.25rem 3rem;
-    padding-top: 4.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(32rem, 44vw));
+    align-items: center;
+    gap: 2rem 4rem;
+    padding-top: 2.5rem;
   }
   h1 {
-    margin: 0;
-    font-size: clamp(2.9rem, 7vw, 5.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.05em;
+    margin: 0 0 1.5rem;
+    font-size: clamp(3.1rem, 6.4vw, 5.75rem);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
   }
   .hero p {
+    max-width: 30rem;
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
   }
   .hero .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin-top: 1.1rem;
-    font-size: 1rem;
+    margin-top: 1.75rem;
+    font-size: 1.05rem;
+  }
+  .hero .button {
+    padding: 0.8rem 1.4rem;
+    border-radius: 10px;
+  }
+  .hero .primary {
+    border-color: #ff5a1f;
+    /* White ones would be hard to read on this orange. */
+    color: #14161f;
+    background: #ff5a1f;
+  }
+  .hero .primary:hover {
+    border-color: #ff7442;
+    background: #ff7442;
   }
   .all {
     margin: 2rem 0 0;
     text-align: center;
   }
   .examples {
-    margin-top: 4rem;
+    margin-top: 2rem;
     padding: 0;
   }
   .board {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 1px;
-    padding: 1px;
+    /* A narrow chart fills the place beside a wide one. */
+    grid-auto-flow: dense;
+    gap: 1.25rem;
+  }
+  /* White like the page. The colour is in the charts. */
+  .board > :global(article) {
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .board > :global(*) {
     grid-column: span 2;
@@ -226,12 +257,8 @@
     section {
       padding-top: 4.5rem;
     }
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-      padding-top: 2.5rem;
-    }
     .examples {
-      margin-top: 2.5rem;
+      margin-top: 1.5rem;
     }
     .board > :global(*) {
       grid-column: span 3;
@@ -245,6 +272,14 @@
     }
   }
   @media (max-width: 680px) {
+    .hero > div {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 2.25rem 0 3rem;
+    }
+    .hero :global(.globe) {
+      width: min(100%, 26rem);
+      margin-inline: auto;
+    }
     .board > :global(*) {
       grid-column: 1 / -1;
     }
