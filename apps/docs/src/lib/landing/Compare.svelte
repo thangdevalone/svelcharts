@@ -5,8 +5,8 @@
     $props();
 
   const data = $derived([
-    { library: 'svelcharts', value: svelcharts, fill: '#ff3e00' },
-    { library: 'Recharts', value: recharts, fill: '#ffd2bf' },
+    { library: 'svelcharts', value: svelcharts, fill: 'var(--chart-1)' },
+    { library: 'Recharts', value: recharts, fill: 'color-mix(in oklab, var(--chart-1) 28%, #fff)' },
   ]);
 </script>
 

@@ -34,7 +34,7 @@
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     padding-bottom: 2rem;
-    scroll-margin-top: 5rem;
+    scroll-margin-top: var(--above);
   }
   .title {
     display: flex;

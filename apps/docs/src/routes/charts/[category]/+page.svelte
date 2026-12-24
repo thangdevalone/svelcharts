@@ -20,7 +20,7 @@
 
 <style>
   h1 {
-    margin: 2rem 0 0.5rem;
+    margin: 1.25rem 0 0.5rem;
   }
   p {
     margin: 0 0 2rem;

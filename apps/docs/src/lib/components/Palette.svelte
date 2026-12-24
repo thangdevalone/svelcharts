@@ -3,9 +3,16 @@
   import type { Snippet } from 'svelte';
   import { palettes, toCss } from '#lib/blocks/palettes.js';
 
-  let { children, start }: { children: Snippet; start?: Snippet } = $props();
-
-  let selected = $state(0);
+  let {
+    children,
+    start,
+    selected = $bindable(0),
+  }: {
+    children: Snippet;
+    start?: Snippet;
+    /** Number of the palette, for what is outside and should have the same colours. */
+    selected?: number;
+  } = $props();
 </script>
 
 <div style={toCss(palettes[selected]!.colours).join('')}>

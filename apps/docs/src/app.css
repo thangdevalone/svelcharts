@@ -9,6 +9,8 @@
   --soft: #fff;
   --tint: #eceef3;
   --accent: #c93400;
+  /* Room for the header above the target of a link. */
+  --above: 5rem;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
   background: #fff;
@@ -50,7 +52,7 @@ h3 {
 }
 h2,
 h3 {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: var(--above);
 }
 a {
   color: var(--accent);
@@ -140,5 +142,11 @@ th {
 @media (max-width: 680px) {
   .blocks {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    /* There, a bar with the menu is below the header. */
+    --above: 7.25rem;
   }
 }

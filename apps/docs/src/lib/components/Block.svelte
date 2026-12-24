@@ -33,7 +33,7 @@
     padding: 1.35rem 1.75rem 1.6rem;
     /* Neighbours share their line, and a place without a chart has none. */
     box-shadow: 0 0 0 1px var(--line);
-    scroll-margin-top: 5rem;
+    scroll-margin-top: var(--above);
   }
   .wide {
     grid-column: 1 / -1;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { categories } from '#lib/blocks/index.js';
+  import { palettes, toCss } from '#lib/blocks/palettes.js';
   import Block from '#lib/components/Block.svelte';
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
@@ -14,6 +15,8 @@
   let { data } = $props();
 
   let isOld = $state(false);
+  /** The globe has the colours that the reader chooses for the charts. */
+  let palette = $state(0);
 
   const all = categories.flatMap(({ blocks }) => blocks);
   const count = all.length;
@@ -40,7 +43,7 @@
   />
 </svelte:head>
 
-<div class="landing">
+<div class="landing" style={toCss(palettes[palette]!.colours).join('')}>
   <section class="hero">
     <div class="container">
       <div>
@@ -57,7 +60,7 @@
 
   <section class="examples" aria-label="Examples">
     <div class="container">
-      <Palette>
+      <Palette bind:selected={palette}>
         <div class="board">
           {#each featured as block (block.name)}<Block {block} />{/each}
         </div>
@@ -128,7 +131,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, min(32rem, 44vw));
     align-items: center;
     gap: 2rem 4rem;
-    padding-top: 2.5rem;
+    padding-top: 0.75rem;
   }
   h1 {
     margin: 0 0 1.5rem;
@@ -152,22 +155,12 @@
     padding: 0.8rem 1.4rem;
     border-radius: 10px;
   }
-  .hero .primary {
-    border-color: #ff5a1f;
-    /* White ones would be hard to read on this orange. */
-    color: #14161f;
-    background: #ff5a1f;
-  }
-  .hero .primary:hover {
-    border-color: #ff7442;
-    background: #ff7442;
-  }
   .all {
     margin: 2rem 0 0;
     text-align: center;
   }
   .examples {
-    margin-top: 2rem;
+    margin-top: 1rem;
     padding: 0;
   }
   .board {
@@ -274,7 +267,7 @@
   @media (max-width: 680px) {
     .hero > div {
       grid-template-columns: minmax(0, 1fr);
-      padding: 2.25rem 0 3rem;
+      padding: 1.5rem 0 0;
     }
     .hero :global(.globe) {
       width: min(100%, 26rem);

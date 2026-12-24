@@ -1,11 +1,8 @@
 <script lang="ts">
-  import { afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
+  import SideMenu from '#lib/components/SideMenu.svelte';
 
   let { data, children } = $props();
-
-  let isOpen = $state(false);
-  afterNavigate(() => (isOpen = false));
 
   const links = $derived(data.menu.flatMap((group) => group.links));
   const index = $derived(links.findIndex((link) => link.href === page.url.pathname));
@@ -13,23 +10,8 @@
   const next = $derived(index < 0 ? undefined : links[index + 1]);
 </script>
 
-{#snippet menu()}
-  {#each data.menu as group (group.title)}
-    <h2>{group.title}</h2>
-    <ul>
-      {#each group.links as { title, href } (href)}
-        <li><a {href} aria-current={page.url.pathname === href ? 'page' : undefined}>{title}</a></li>
-      {/each}
-    </ul>
-  {/each}
-{/snippet}
-
 <div class="container docs">
-  <nav class="side" aria-label="Documentation">{@render menu()}</nav>
-  <details class="small" bind:open={isOpen}>
-    <summary>Menu: {links[index]?.title ?? 'Docs'}</summary>
-    <nav aria-label="Documentation">{@render menu()}</nav>
-  </details>
+  <SideMenu label="Documentation" groups={data.menu} hint="All pages" />
   <article>
     {@render children()}
     <nav class="steps" aria-label="Previous and next page">
@@ -44,59 +26,11 @@
     display: grid;
     grid-template-columns: 210px minmax(0, 1fr);
     gap: 3rem;
-    padding-top: 2.5rem;
+    padding-top: 1.75rem;
   }
   article {
     max-width: 820px;
     min-width: 0;
-  }
-  .side {
-    position: sticky;
-    top: 4.5rem;
-    align-self: start;
-    max-height: calc(100vh - 5.5rem);
-    overflow-y: auto;
-    padding-right: 0.5rem;
-  }
-  h2 {
-    margin: 0 0 0.3rem;
-    padding-left: 0.7rem;
-    font-size: 0.85rem;
-    letter-spacing: 0;
-  }
-  ul {
-    list-style: none;
-    margin: 0 0 1.5rem;
-    padding: 0;
-  }
-  li a {
-    display: block;
-    color: var(--text);
-    text-decoration: none;
-    padding: 0.25rem 0.7rem;
-    border-radius: 6px;
-    font-size: 0.95rem;
-  }
-  li a:hover {
-    color: var(--ink);
-  }
-  li a[aria-current] {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .small {
-    display: none;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.6rem 0.9rem;
-  }
-  .small summary {
-    font-weight: 600;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .small nav {
-    margin-top: 1rem;
   }
   .steps {
     display: flex;
@@ -119,17 +53,19 @@
     margin-left: auto;
     text-align: right;
   }
-  @media (max-width: 860px) {
+  @media (max-width: 1000px) {
     .docs {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.5rem;
-      padding-top: 1.25rem;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 2rem;
     }
-    .side {
-      display: none;
-    }
-    .small {
+  }
+  @media (max-width: 760px) {
+    .docs {
       display: block;
+      padding-top: 0;
+    }
+    article {
+      padding-top: 1.25rem;
     }
   }
 </style>
