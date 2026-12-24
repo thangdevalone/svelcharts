@@ -104,7 +104,6 @@
     color: var(--ink);
   }
   nav a:hover {
-    background: var(--soft);
     color: var(--accent);
   }
   .small {

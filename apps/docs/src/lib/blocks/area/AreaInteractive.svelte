@@ -105,8 +105,8 @@
   div[role='group'] {
     display: flex;
     padding: 3px;
+    border: 1px solid #e6e7eb;
     border-radius: 99px;
-    background: #f0f1f4;
   }
   button {
     padding: 0.3rem 0.8rem;
@@ -120,7 +120,7 @@
     cursor: pointer;
   }
   button[aria-pressed='true'] {
-    color: #14161f;
-    background: #fff;
+    color: #fff;
+    background: #14161f;
   }
 </style>

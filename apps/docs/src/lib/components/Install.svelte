@@ -24,7 +24,7 @@
   }
   button {
     border: 0;
-    border-radius: 6px;
+    border-bottom: 2px solid transparent;
     background: none;
     color: var(--muted);
     font: inherit;
@@ -34,7 +34,7 @@
     cursor: pointer;
   }
   button[aria-pressed='true'] {
-    background: var(--tint);
+    border-color: var(--accent);
     color: var(--ink);
   }
   .install :global(.code) {

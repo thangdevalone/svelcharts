@@ -34,8 +34,9 @@
     gap: 0.25rem;
   }
   a {
-    padding: 0.3rem 0.7rem;
-    border-radius: 8px;
+    padding: 0.3rem 0.1rem;
+    margin-right: 1rem;
+    border-bottom: 2px solid transparent;
     color: var(--muted);
     font-size: 0.95rem;
     font-weight: 500;
@@ -46,6 +47,6 @@
   }
   a[aria-current] {
     color: var(--ink);
-    background: var(--tint);
+    border-color: var(--accent);
   }
 </style>

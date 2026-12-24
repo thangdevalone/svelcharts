@@ -241,7 +241,7 @@
     display: inline-flex;
     border-radius: 8px;
     padding: 2px;
-    background: var(--tint);
+    border: 1px solid var(--line);
   }
   .segments label {
     position: relative;
@@ -258,8 +258,8 @@
     color: var(--ink);
   }
   .segments label:has(:checked) {
-    color: var(--ink);
-    background: #fff;
+    color: #fff;
+    background: var(--ink);
     box-shadow: 0 1px 2px rgb(20 33 61 / 0.2);
   }
   .segments input,

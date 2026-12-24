@@ -58,17 +58,17 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.9rem;
-    border: 0;
+    border: 1px solid #dfe1e6;
     border-radius: 99px;
     color: #434857;
-    background: #f0f1f4;
+    background: none;
     font: inherit;
     font-size: 0.85rem;
     cursor: pointer;
   }
   button[aria-pressed='false'] {
     color: #676c7a;
-    background: none;
+    border-style: dashed;
     text-decoration: line-through;
   }
   button[aria-pressed='false'] i {

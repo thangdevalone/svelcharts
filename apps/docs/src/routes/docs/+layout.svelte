@@ -78,10 +78,9 @@
     font-size: 0.95rem;
   }
   li a:hover {
-    background: var(--soft);
+    color: var(--ink);
   }
   li a[aria-current] {
-    background: var(--soft);
     color: var(--accent);
     font-weight: 600;
   }

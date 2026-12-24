@@ -6,9 +6,8 @@
   --text: #434857;
   --muted: #676c7a;
   --line: #e6e7eb;
-  --soft: #f7f8fa;
+  --soft: #fff;
   --tint: #eceef3;
-  --board: #f0f1f4;
   --accent: #c93400;
   --code: 13px/1.65 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
   color: var(--text);
@@ -126,13 +125,12 @@ th {
   color: var(--muted);
   font-size: 0.82rem;
 }
+/* Charts lie next to each other, with hairlines between them. */
 .blocks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  padding: 1rem;
-  border-radius: 28px;
-  background: var(--board);
+  gap: 1px;
+  padding: 1px;
 }
 @media (max-width: 1080px) {
   .blocks {
@@ -141,7 +139,6 @@ th {
 }
 @media (max-width: 680px) {
   .blocks {
-    padding: 0.6rem;
     grid-template-columns: minmax(0, 1fr);
   }
 }

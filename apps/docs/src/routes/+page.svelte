@@ -143,14 +143,14 @@
     text-align: center;
   }
   .examples {
-    margin-top: 3rem;
-    padding-block: 1.5rem 3rem;
-    background: var(--board);
+    margin-top: 4rem;
+    padding: 0;
   }
   .board {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1px;
+    padding: 1px;
   }
   .board > :global(*) {
     grid-column: span 2;
@@ -190,8 +190,8 @@
     display: inline-flex;
     margin-top: 0.5rem;
     padding: 3px;
+    border: 1px solid var(--line);
     border-radius: 9px;
-    background: var(--tint);
   }
   .versions button {
     padding: 0.3rem 0.8rem;
@@ -205,9 +205,8 @@
     cursor: pointer;
   }
   .versions button[aria-pressed='true'] {
-    color: var(--ink);
-    background: #fff;
-    box-shadow: 0 1px 2px #14213d33;
+    color: #fff;
+    background: var(--ink);
   }
   .versions + :global(.code) {
     margin-block: 0.5rem 0;
@@ -232,8 +231,7 @@
       padding-top: 2.5rem;
     }
     .examples {
-      margin-top: 2rem;
-      padding-block: 1.25rem 2rem;
+      margin-top: 2.5rem;
     }
     .board > :global(*) {
       grid-column: span 3;

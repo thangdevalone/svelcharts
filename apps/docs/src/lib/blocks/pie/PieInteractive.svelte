@@ -53,7 +53,7 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.25rem 0.6rem;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: 99px;
     color: #676c7a;
     background: none;
@@ -63,7 +63,7 @@
   }
   button[aria-pressed='true'] {
     color: #14161f;
-    background: #f0f1f4;
+    border-color: #cfd3dd;
   }
   i {
     width: 8px;

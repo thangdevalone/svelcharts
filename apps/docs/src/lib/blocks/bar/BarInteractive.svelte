@@ -127,7 +127,6 @@
   .metrics {
     display: grid;
     align-content: stretch;
-    gap: 0.4rem;
   }
   button {
     display: grid;
@@ -135,7 +134,7 @@
     align-content: center;
     padding: 0.8rem 1rem;
     border: 0;
-    border-radius: 12px;
+    border-left: 2px solid #e6e7eb;
     color: #676c7a;
     background: none;
     font: inherit;
@@ -143,13 +142,13 @@
     line-height: 1.4;
     text-align: left;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: border-color 0.2s;
   }
   button:hover {
-    background: #f7f8fa;
+    border-color: #b9bdc9;
   }
   button[aria-pressed='true'] {
-    background: #f0f1f4;
+    border-color: var(--chart-1);
   }
   span,
   strong,
@@ -217,6 +216,8 @@
       margin-inline: -0.5rem;
     }
     button {
+      border-left: 0;
+      border-bottom: 2px solid #e6e7eb;
       grid-template-columns: minmax(0, 1fr);
       padding: 0.6rem 0.7rem;
     }
