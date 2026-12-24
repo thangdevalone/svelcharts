@@ -21,7 +21,10 @@ export interface ChartProps
   /** Fills the parent and follows its size. */
   responsive?: boolean;
   margin?: Partial<Margin>;
-  /** Space between the bars of neighbouring categories, in pixels or as a percentage of a category. */
+  /**
+   * Space on both sides of the bars of a category, in pixels or as a percentage of a category. So `10%` leaves a fifth of
+   * the chart empty, and `25%` a half.
+   */
   barCategoryGap?: number | string;
   /** Space between bars of the same category. */
   barGap?: number | string;
