@@ -234,6 +234,18 @@ describe('a map that can be zoomed', () => {
     expect(Math.abs(marker().x - x)).toBeLessThan(7);
     expect(Math.abs(marker().y - y)).toBeLessThan(7);
   });
+  it('keeps Hoàng Sa and Trường Sa large on a map of dots', async () => {
+    await start({ kind: 'dots', zoomable: true });
+    const { x, y } = marker();
+    const { left, top } = wrapper().getBoundingClientRect();
+    wrapper().dispatchEvent(
+      new WheelEvent('wheel', { cancelable: true, ctrlKey: true, deltaY: -60, clientX: left + x, clientY: top + y }),
+    );
+    await bend();
+    const d = target.querySelector('.svelcharts-map-islands')!.getAttribute('d')!;
+    expect(d.match(/M/g)!.length).toBeGreaterThan(4);
+    expect(Number(/a([\d.]+),/.exec(d)![1])).toBeGreaterThanOrEqual(1.7);
+  });
   it('gets finer borders when the reader comes close, and forgets a tooltip whose country is gone', async () => {
     await start({ kind: 'regions', zoomable: true });
     const vietnam = () =>

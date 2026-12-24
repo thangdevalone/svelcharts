@@ -58,8 +58,7 @@
   const map = new MapState('MapRegions');
   map.followDetails();
   const regions = new RegionData(map, () => data);
-  /** Islands grow with the map, and are never so small that they get lost. */
-  const islandRadius = $derived(Math.max(pointRadius * 0.8, Math.min(Math.max(map.density * 0.2, 1.7), 4.5)));
+  const islandRadius = $derived(Math.max(pointRadius * 0.8, map.islandRadius));
   const drawn = $derived(
     map.getRegions().map(({ region, polygons, islands, center, isPoint }) => ({
       // Not by their number: a globe that turns shows others all the time.

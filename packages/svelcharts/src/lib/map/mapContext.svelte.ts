@@ -115,6 +115,8 @@ export class MapState {
     const change = this.#whole([longitude + 1, latitude])[0] - this.#whole([longitude, latitude])[0];
     return Math.abs(change) * this.scale;
   });
+  /** Radius of islands without an outline. They grow with the map, and are never so small that they get lost. */
+  readonly islandRadius = $derived.by(() => Math.min(Math.max(this.density * 0.2, 1.7), 4.5));
   /** For parts that draw land: gets finer ones when the reader comes close. */
   followDetails(): void {
     $effect(() => {

@@ -32,7 +32,7 @@
   import { useMapItem } from './mapItem.svelte.js';
   import { RegionData } from './regionData.svelte.js';
   import { placeDotsOnBall } from './globe.js';
-  import { placeDots, toDotPath, toPath, type ProjectedRegion } from './shapes.js';
+  import { placeDots, toCirclePath, toDotPath, toPath, type ProjectedRegion } from './shapes.js';
 
   let {
     spacing: ownSpacing,
@@ -77,6 +77,15 @@
   const borderPath = $derived(
     (borders ?? map.scale > 1) && !onBall ? toPath(projected.flatMap(({ polygons }) => polygons)) : '',
   );
+  /** Close up a dot is small, and an island of one dot would get lost. */
+  const getIslands = (entries: ProjectedRegion[]) =>
+    map.scale > 1 && !onBall
+      ? toCirclePath(
+          entries.flatMap(({ islands }) => islands),
+          map.islandRadius,
+        )
+      : '';
+  const emptyIslands = $derived(getIslands(projected.filter(({ region }) => !regions.values.has(region))));
   /** Dots near the edge of a globe are smaller and paler, which makes it round. */
   const EDGE = 0.45;
   const dots = $derived.by((): Map<ProjectedRegion, [number, number][]> => {
@@ -119,7 +128,15 @@
       if (onBall && own.length === 0) return [];
       const d = toDotPath(own.length > 0 ? own : [entry.center]);
       return [
-        { key: `region-${entry.region.id}`, region: entry.region, x: entry.center[0], y: entry.center[1], d, ...known },
+        {
+          key: `region-${entry.region.id}`,
+          region: entry.region,
+          x: entry.center[0],
+          y: entry.center[1],
+          d,
+          islands: getIslands([entry]),
+          ...known,
+        },
       ];
     }),
   );
@@ -149,11 +166,15 @@
       />
     {/if}
     <path class="svelcharts-map-land" d={land.front} stroke={emptyFill} stroke-width={width} pointer-events="none" />
+    {#if emptyIslands}
+      <path class="svelcharts-map-islands" d={emptyIslands} fill={emptyFill} pointer-events="none" />
+    {/if}
     {#if land.edge}
       <path d={land.edge} stroke={emptyFill} stroke-width={width * 0.75} opacity="0.6" pointer-events="none" />
     {/if}
-    {#each drawn as { key, region, d, x, y, fill, value, payload } (region)}
+    {#each drawn as { key, region, d, islands, x, y, fill, value, payload } (region)}
       <g {...item.listen(key, { id: region.id, name: regions.nameOf(region), value, payload, d, x, y, fill })}>
+        {#if islands}<path class="svelcharts-map-islands" d={islands} {fill} />{/if}
         <!-- The pointer does not leave the country between two dots. -->
         <path {d} stroke="transparent" stroke-width={distance * 1.3} stroke-linecap="round" pointer-events="stroke" />
         <path
