@@ -1,6 +1,15 @@
 import { mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { darkPalette, darkTheme, lightPalette, lightTheme, rounded } from 'svelcharts-src/index.js';
+import {
+  darkPalette,
+  darkTheme,
+  lightPalette,
+  lightTheme,
+  modernAuto,
+  modernDark,
+  modernLight,
+  rounded,
+} from 'svelcharts-src/index.js';
 import ThemeApp from '../arch/ThemeApp.svelte';
 import { ThemeModel } from '../arch/themeModel.svelte.js';
 import { fakeClock, settle } from './chartTools.js';
@@ -56,6 +65,28 @@ describe('a theme', () => {
     model.line = { strokeWidth: 1 };
     await settle();
     expect([line('stroke'), line('stroke-width')]).toEqual(['red', '1']);
+  });
+
+  it('leaves a text the size that it asks for', async () => {
+    await start({ theme: modernDark });
+    expect(getComputedStyle(find('.pie .recharts-label')).fontSize).toBe('28px');
+    expect(getComputedStyle(find('.line .recharts-cartesian-axis-tick-value')).fontSize).toBe('12px');
+  });
+
+  it('without lines at the axes still has names there', async () => {
+    await start({ theme: modernDark });
+    expect(find('.line .recharts-cartesian-axis-line').getAttribute('stroke')).toBe('none');
+    expect(getComputedStyle(find('.line .recharts-cartesian-axis-tick-value')).fill).toBe('rgb(180, 185, 198)');
+  });
+
+  it('that follows the page changes with its color-scheme', async () => {
+    await start({ theme: modernAuto });
+    const color = () => getComputedStyle(find('.line .recharts-line-curve')).stroke;
+    target.style.colorScheme = 'light';
+    expect(color()).toBe('rgb(242, 84, 27)');
+    target.style.colorScheme = 'dark';
+    expect(color()).toBe('rgb(242, 96, 44)');
+    expect([modernLight, modernDark].map((theme) => theme.graphicalItems![0]!.stroke)).toEqual(['#f2541b', '#f2602c']);
   });
 
   it('without colours changes only what it names', async () => {

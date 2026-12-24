@@ -259,3 +259,57 @@ describe('a map that can be zoomed', () => {
     expect(wheel(true)).toBe(true);
   });
 });
+
+describe('Globe', () => {
+  const wrapper = () => target.querySelector<HTMLElement>('.recharts-wrapper')!;
+  const marker = () => all('.svelcharts-map-marker')[0]?.getBBox();
+  const drag = async (dx: number, dy = 0) => {
+    const { left, top } = wrapper().getBoundingClientRect();
+    const fire = async (type: string, x: number, y: number) => {
+      const init = { bubbles: true, pointerId: 1, button: 0, clientX: left + x, clientY: top + y };
+      wrapper().dispatchEvent(new PointerEvent(type, init));
+      await settle();
+    };
+    await fire('pointerdown', 250, 150);
+    for (let i = 1; i <= 4; i++) await fire('pointermove', 250 + (dx * i) / 4, 150 + (dy * i) / 4);
+    // Held still before it is let go, so that it does not go on turning.
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    await fire('pointerup', 250 + dx, 150 + dy);
+  };
+
+  it('has the place that it is turned to in the middle, and hides what is behind', async () => {
+    await start({ kind: 'globe' });
+    const box = marker()!;
+    // Hanoi, at 105.8° E and 21° N, on a ball that is turned to 105° and 15°.
+    expect(box.x + box.width / 2).toBeCloseTo(252, -1);
+    expect(box.y + box.height / 2).toBeLessThan(150);
+    const ids = all('[data-recharts-item-index^="region-"]').map((region) => region.dataset.rechartsItemIndex);
+    expect(ids).toContain('region-VNM');
+    expect(ids).not.toContain('region-BRA');
+  });
+  it.each(['globe', 'globeDots'] as const)('turns by hand, and shows the other side: %s', async (kind) => {
+    await start({ kind });
+    const before = marker()!;
+    await drag(30);
+    expect(marker()!.x).toBeGreaterThan(before.x + 15);
+    await drag(140);
+    await drag(140);
+    expect(marker()).toBeUndefined();
+    expect(all('[data-recharts-item-index="region-BRA"]')).toHaveLength(1);
+  });
+  it('keeps its tooltip with the country, until that is behind', async () => {
+    await start({ kind: 'globe' });
+    await send(all('[data-recharts-item-index="region-VNM"]')[0]!, 'mouseenter');
+    expect(rows()).toEqual(['Vietnam : 9']);
+    await drag(20);
+    expect(rows()).toEqual(['Vietnam : 9']);
+    await drag(140);
+    await drag(140);
+    expect(rows()).toEqual([]);
+  });
+  it('turns by itself', async () => {
+    await start({ kind: 'globe', animate: true });
+    const before = marker()!.x;
+    await vi.waitFor(() => expect(Math.abs((marker()?.x ?? 999) - before)).toBeGreaterThan(3));
+  });
+});

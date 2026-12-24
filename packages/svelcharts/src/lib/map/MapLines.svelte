@@ -20,7 +20,7 @@
     toKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     /** Text of the tooltip. Lines without a name have none. */
     nameKey?: DataKey<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    /** How far the lines bend. 0 is straight. */
+    /** How far the lines bend. 0 is straight. On a globe it is how high they fly. */
     curvature?: number;
     stroke?: string;
     strokeWidth?: number;
@@ -44,6 +44,7 @@
   import type { Position } from './geography.js';
   import { MapState } from './mapContext.svelte.js';
   import { useMapItem } from './mapItem.svelte.js';
+  import { followGreatCircle } from './globe.js';
   import { getArc } from './shapes.js';
 
   let {
@@ -70,14 +71,35 @@
       ? (value as unknown as Position)
       : undefined;
   };
+  /** The part of a flight that the ball does not hide. */
+  function fly(from: Position, to: Position): { path: string; middle: [number, number] } | undefined {
+    let path = '';
+    let isDrawing = false;
+    const seen: [number, number][] = [];
+    for (const [position, height] of followGreatCircle(from, to, curvature * 0.8)) {
+      const vector = map.turn!(position);
+      const isHidden = vector[2] < 0 && Math.hypot(vector[0], vector[1]) * (1 + height) < 1;
+      if (!isHidden) {
+        const [x, y] = map.onBall(vector, height);
+        path += `${isDrawing ? 'L' : 'M'}${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+        seen.push([x, y]);
+      }
+      isDrawing = !isHidden;
+    }
+    return seen.length > 1 ? { path, middle: seen[seen.length >> 1]! } : undefined;
+  }
+  function drawLine(from: Position, to: Position) {
+    if (map.turn) return fly(from, to);
+    const [start, end] = [map.place(from), map.place(to)];
+    return start && end && getArc(start, end, curvature);
+  }
   const lines = $derived(
     data.flatMap((payload, index) => {
       const from = readPosition(payload, fromKey);
       const to = readPosition(payload, toKey);
-      const start = from && map.place(from);
-      const end = to && map.place(to);
-      if (!start || !end) return [];
-      const { path, middle } = getArc(start, end, curvature);
+      const drawn = from && to && drawLine(from, to);
+      if (!drawn) return [];
+      const { path, middle } = drawn;
       const name: unknown = getValueByDataKey(payload, nameKey as never);
       const own = (payload as { stroke?: unknown }).stroke;
       return [
@@ -150,6 +172,7 @@
           stroke-opacity={item.isActive(key) ? 1 : strokeOpacity}
           stroke-linecap="round"
           pathLength="1"
+          stroke-linejoin="round"
           pointer-events="none"
           style="transition:stroke-opacity .2s"
         />

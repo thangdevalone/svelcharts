@@ -7,7 +7,7 @@
   export interface MapChartProps extends Omit<DiagramProps, 'fill'> {
     /** Regions of your own as GeoJSON, for example the provinces of a country. By default all countries. */
     geography?: GeoJson | Geography;
-    /** `'equalEarth'` shows every country in its true size. */
+    /** `'naturalEarth'` looks balanced. `'equalEarth'` shows every country in its true size, for values by country. */
     projection?: ProjectionName | RawProjection;
     /** The part to show: a name, or `[west, south, east, north]` in degrees. */
     area?: AreaName | Bounds;
@@ -27,6 +27,7 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import ChartRoot from '../chart/ChartRoot.svelte';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
+  import { findTheme } from '../theme/context.js';
   import { readGeography } from './geography.js';
   import { setMapSettings } from './mapContext.svelte.js';
   import { MapZoom } from './MapZoom.svelte.js';
@@ -34,11 +35,12 @@
 
   let {
     geography: ownGeography,
-    projection = 'equalEarth',
+    projection = 'naturalEarth',
     area,
     zoomable = false,
     maxZoom = 8,
     zoomLabels,
+    theme: ownTheme,
     style,
     margin = { top: 0, right: 0, bottom: 0, left: 0 },
     svgRef = $bindable(null),
@@ -79,6 +81,15 @@
       stop();
     };
   }
+  const themeAround = findTheme();
+  const theme = $derived(ownTheme === undefined ? themeAround?.() : ownTheme);
+  /** The buttons look like the tooltip. */
+  const colours = $derived.by(() => {
+    const background = theme?.tooltip?.contentStyle?.backgroundColor ?? '#fff';
+    const color = theme?.typography?.color ?? '#14161f';
+    const line = `color-mix(in srgb, ${color} 18%, transparent)`;
+    return `border:1px solid var(--tooltip-border, ${line});color:var(--tooltip-color, ${color});background:var(--tooltip-background, ${background})`;
+  });
   const isZoomed = $derived(zoom.view.scale > 1);
   const press = (factor: number) =>
     zoom.glideAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, factor, !prefersReducedMotion.current);
@@ -100,6 +111,7 @@
 
 <ChartRoot
   {...others}
+  theme={ownTheme}
   {options}
   {margin}
   style={zoomable
@@ -144,7 +156,7 @@
   <div
     {@attach listen}
     class="svelcharts-map-zoom"
-    style="position:absolute;right:8px;bottom:8px;display:grid;border:1px solid var(--tooltip-border, #dfe1e6);border-radius:8px;color:var(--tooltip-color, #14161f);background:var(--tooltip-background, #fff)"
+    style="position:absolute;right:8px;bottom:8px;display:grid;border-radius:8px;{colours}"
   >
     {@render button(zoomLabels?.in ?? 'Zoom in', 2, zoom.view.scale >= maxZoom, 'M8 3v10M3 8h10')}
     {@render button(zoomLabels?.out ?? 'Zoom out', 1 / 2, !isZoomed, 'M3 8h10')}

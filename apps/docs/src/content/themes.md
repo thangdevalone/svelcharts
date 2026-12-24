@@ -26,15 +26,37 @@ Without a theme, charts look like those of Recharts. A theme sets colours, lines
 
 A `theme` on a chart replaces the one around it, and `theme={null}` turns it off.
 
+## The modern look, light and dark
+
+`modernLight` and `modernDark` look like the charts on this website: no lines at the axes, a quiet grid, round corners, and colours that also colour-blind readers can tell apart.
+
+```svelte
+<BarChart {data} theme={modernDark}>
+```
+
+`modernAuto` is one of the two, as the page asks for. Tell the browser that your page has both, and it changes together with the system, without drawing anything again:
+
+```css
+:root {
+  color-scheme: light dark;
+  background: light-dark(#fff, #14161f);
+}
+```
+
+For a switch of your own, set `color-scheme` to `light` or `dark` on `<html>`. [See dark charts](/charts/dark/)
+
 ## What there is
 
-| Theme        | Effect                                                               |
-| ------------ | -------------------------------------------------------------------- |
-| `lightTheme` | Colours for a light page. Series get different colours by themselves |
-| `darkTheme`  | Colours for a dark page                                              |
-| `autoTheme`  | One of the two, as the visitor's system asks for                     |
-| `rounded`    | Round bars, line ends, sectors and tooltips. Changes no colour       |
-| `emptyTheme` | No look at all, to start from scratch                                |
+| Theme         | Effect                                                               |
+| ------------- | -------------------------------------------------------------------- |
+| `modernLight` | The look of this website                                             |
+| `modernDark`  | The same on a dark page                                              |
+| `modernAuto`  | One of the two, as the page asks for                                 |
+| `lightTheme`  | Colours for a light page. Series get different colours by themselves |
+| `darkTheme`   | Colours for a dark page                                              |
+| `autoTheme`   | One of the two, as the visitor's system asks for                     |
+| `rounded`     | Round bars, line ends, sectors and tooltips. Changes no colour       |
+| `emptyTheme`  | No look at all, to start from scratch                                |
 
 `rounded` rounds the ends of bars that point away from the axis, and only the outer end of a stack. It leaves treemaps, sankeys and funnels as they are.
 

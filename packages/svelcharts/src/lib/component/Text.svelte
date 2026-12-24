@@ -55,6 +55,7 @@
   import { toStyleString, type StyleObject } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { findChart } from '../state/ChartState.svelte.js';
+  import { getTypography } from '../theme/looks.js';
   import TextBackground from './TextBackground.svelte';
 
   let {
@@ -96,7 +97,7 @@
   const svgStyle: StyleObject = $derived(
     cssStylesToSvgStyles({
       ...(chart?.isThemed ? undefined : { fill: '#808080' }),
-      ...chart?.theme?.typography,
+      ...getTypography(chart?.theme, others),
       ...(fill === undefined ? undefined : { fill }),
       ...(typeof style === 'object' ? style : undefined),
     }) as StyleObject,

@@ -32,7 +32,7 @@
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { svgPropertiesNoEvents } from '../core/util/svgPropertiesNoEvents.js';
   import { DefaultZIndexes } from '../core/zIndex/DefaultZIndexes.js';
-  import { getLook } from '../theme/looks.js';
+  import { getAxisTextFill, getLook } from '../theme/looks.js';
   import Dot, { type DotProps } from '../shape/Dot.svelte';
   import Polygon, { type PolygonProps } from '../shape/Polygon.svelte';
   import { MARKER } from '../state/documentOrder.js';
@@ -114,7 +114,7 @@
           textAnchor: getAngleTickTextAnchor(entry, orientation),
           verticalAnchor: getAngleTickTextVerticalAnchor(entry),
           stroke: 'none',
-          fill: stroke,
+          fill: getAxisTextFill(chart.theme, stroke),
           ...(typeof tick === 'object' ? tick : undefined),
           x: line.x2,
           y: line.y2,

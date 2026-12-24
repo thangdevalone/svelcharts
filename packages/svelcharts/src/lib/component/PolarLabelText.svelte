@@ -15,6 +15,7 @@
   import { toStyleString, type StyleObject } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { findChart } from '../state/ChartState.svelte.js';
+  import { getTypography } from '../theme/looks.js';
   import LabelText, { type LabelTextProps } from './LabelText.svelte';
   import Text from './Text.svelte';
   import TextBackground from './TextBackground.svelte';
@@ -57,12 +58,13 @@
       chart?.theme?.typography?.color ??
       (chart?.isThemed ? undefined : '#808080'),
   );
+  const typography = $derived(getTypography(chart?.theme, others));
   const css = $derived(
     typeof style === 'string'
-      ? `${toStyleString({ ...chart?.theme?.typography, fill: color } as StyleObject)};${style}`
+      ? `${toStyleString({ ...typography, fill: color } as StyleObject)};${style}`
       : toStyleString(
           cssStylesToSvgStyles({
-            ...chart?.theme?.typography,
+            ...typography,
             fill: color,
             ...(style as object | undefined),
           } as never) as StyleObject,

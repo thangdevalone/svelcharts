@@ -1,6 +1,16 @@
 <!-- The charts that Recharts does not have, chosen by `kind`. -->
 <script lang="ts" module>
-  export const kinds = ['candles', 'boxes', 'boxesVertical', 'heatmap', 'calendar', 'regions', 'dots'] as const;
+  export const kinds = [
+    'candles',
+    'boxes',
+    'boxesVertical',
+    'heatmap',
+    'calendar',
+    'regions',
+    'dots',
+    'globe',
+    'globeDots',
+  ] as const;
   export type NewChartKind = (typeof kinds)[number];
   export interface NewChartsAppProps {
     kind: NewChartKind;
@@ -25,7 +35,7 @@
     XAxis,
     YAxis,
   } from 'svelcharts-src/index.js';
-  import { MapChart, MapDots, MapLines, MapMarkers, MapRegions } from 'svelcharts-src/map/index.js';
+  import { GlobeChart, MapChart, MapDots, MapLines, MapMarkers, MapRegions } from 'svelcharts-src/map/index.js';
 
   let { kind, data, animate = false, zoomable = false, names, onclick }: NewChartsAppProps = $props();
 
@@ -83,6 +93,17 @@
   </Heatmap>
 {:else if kind === 'calendar'}
   <CalendarHeatmap {...size} data={data ?? days} {...motion}><Tooltip /></CalendarHeatmap>
+{:else if kind === 'globe' || kind === 'globeDots'}
+  <GlobeChart {...size} autoRotate={animate ? 40 : 0} rotate={[105, 15]}>
+    {#if kind === 'globe'}
+      <MapRegions data={data ?? countries} colors="red" onclick={onclick as never} />
+    {:else}
+      <MapDots data={data ?? countries} colors="red" />
+    {/if}
+    <MapLines data={data ?? [{ name: 'Route', from: [105.8, 21], to: [13.4, 52.5] }, {}]} {...motion} />
+    <MapMarkers data={data ?? places} {...motion} />
+    <Tooltip />
+  </GlobeChart>
 {:else}
   <MapChart {...size} {zoomable}>
     {#if kind === 'regions'}

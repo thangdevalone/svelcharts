@@ -230,7 +230,12 @@
       })),
     clip: () => undefined,
   });
-  const labelProps = $derived(toLabelListProps(label));
+  /** On a node there is no room for its name. The themes of Recharts, which name no shapes, write it there anyway. */
+  const labelProps = $derived(
+    label === true && looks && chart.theme?.shape
+      ? { position: 'right' as const, offset: 6, fill: chart.theme?.typography?.color }
+      : toLabelListProps(label),
+  );
 </script>
 
 <g {...{ [MARKER]: item.id }}>

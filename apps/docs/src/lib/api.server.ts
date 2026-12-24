@@ -183,6 +183,7 @@ export const components: Array<[name: string, summary: string]> = [
   ['Heatmap', 'Fields in columns and rows, coloured by their values.'],
   ['CalendarHeatmap', 'Days in weeks, coloured by their values.'],
   ['MapChart', 'A map of the world or a part of it. Import it and its parts from svelcharts/map.'],
+  ['GlobeChart', 'A globe that turns by itself and by hand. It takes the same parts as MapChart.'],
   ['MapDots', 'The land of a map as dots, coloured by the values of countries.'],
   ['MapRegions', 'The countries of a map, or your own regions, coloured by their values.'],
   ['MapMarkers', 'Places on a map.'],

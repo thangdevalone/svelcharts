@@ -47,6 +47,10 @@ const usage: Record<string, string> = {
   <MapRegions data={[{ id: 'VNM', value: 90 }]} />
   <Tooltip />
 </MapChart>`,
+  GlobeChart: `<GlobeChart width={400} height={400} rotate={[105, 15]} autoRotate={6}>
+  <MapDots />
+  <MapMarkers data={[{ name: 'Hanoi', lon: 105.8, lat: 21 }]} pulse />
+</GlobeChart>`,
   MapDots: `<MapDots spacing={7} data={[{ id: 'Vietnam', value: 90 }]} colors="#ff3e00" />`,
   MapRegions: `<MapRegions data={[{ id: 'VNM', value: 90 }]} colors="#ff3e00" />`,
   MapMarkers: `<MapMarkers data={[{ name: 'Hanoi', lon: 105.8, lat: 21 }]} pulse />`,
@@ -122,6 +126,7 @@ const guides: Record<string, string> = {
   CalendarHeatmap: 'heatmaps',
   ColorLegend: 'heatmaps',
   MapChart: 'maps',
+  GlobeChart: 'maps',
   MapDots: 'maps',
   MapRegions: 'maps',
   MapMarkers: 'maps',

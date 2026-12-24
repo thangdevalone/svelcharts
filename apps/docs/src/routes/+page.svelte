@@ -19,11 +19,11 @@
   const names = [
     'BarInteractive',
     'MapDotsRoutes',
-    'PieDonutText',
+    'GlobeRoutes',
     'LineMultiple',
     'TreemapStorage',
     'HeatmapWeek',
-    'BoxDefault',
+    'PieDonutText',
     'CandleVolume',
     'SankeyMoney',
     'BarStacked',

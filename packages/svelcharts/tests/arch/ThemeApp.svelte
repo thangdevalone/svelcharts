@@ -6,6 +6,7 @@
     Bar,
     BarChart,
     BarStack,
+    Label,
     Legend,
     Line,
     LineChart,
@@ -59,7 +60,9 @@
   <BarChart class="clipped" {...size} {data} theme={model.theme}>
     <BarStack radius={4}><Bar dataKey="uv" {...still} /></BarStack>
   </BarChart>
-  <PieChart class="pie" {...size} theme={model.theme}><Pie data={slices} innerRadius={30} {...still} /></PieChart>
+  <PieChart class="pie" {...size} theme={model.theme}>
+    <Pie data={slices} innerRadius={30} {...still}><Label value="3" position="center" fontSize="28" /></Pie>
+  </PieChart>
   <RadialBarChart class="radial" {...size} data={slices} theme={model.theme}>
     <RadialBar dataKey="value" {...still} />
   </RadialBarChart>
