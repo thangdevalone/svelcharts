@@ -31,6 +31,7 @@ import { AxisPipeline, axisKey, type AxisKind } from './AxisPipeline.svelte.js';
 import { own, stable } from './reactivity.svelte.js';
 import { getRegistry } from './register.svelte.js';
 import { Registry } from './Registry.svelte.js';
+import { toSafeEntries } from './safeEntry.js';
 import type { SyncId } from './sync.js';
 import { TooltipState } from './TooltipState.svelte.js';
 
@@ -271,7 +272,9 @@ export class ChartState extends Registry {
     return cells;
   });
   /** The data with the attributes of the cells of a series. Without cells, the very same data. */
-  withCells(itemId: string, data: ChartData, startIndex = 0): ChartData {
+  withCells(itemId: string, entries: ChartData, startIndex = 0): ChartData {
+    // What the code says in a cell can be trusted, unlike the data.
+    const data = toSafeEntries(entries);
     const cells = this.#cells.get(itemId);
     if (!cells) return data;
     if (data.length === 0) return cells;

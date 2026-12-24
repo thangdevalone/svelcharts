@@ -329,3 +329,38 @@ describe('map', () => {
     expect(getArc([100, 0], [0, 0], 0.2).middle[1]).toBeLessThan(0);
   });
 });
+
+describe('too much data', () => {
+  const area = { x: 0, y: 0, width: 400, height: 200 };
+  const measure = () => ({ width: 10, height: 10 });
+  it('a wrong date does not make a calendar endless', () => {
+    const { cells } = layoutCalendar({
+      entries: ['0001-01-01', '2026-01-01'].map((date) => ({ date, value: 1, payload: undefined })),
+      from: undefined,
+      to: undefined,
+      weekStart: 1,
+      area,
+      gap: 0,
+      measure,
+      hasMonths: true,
+      hasWeekdays: true,
+      locale: 'en',
+    });
+    expect(cells.length).toBeLessThan(40_000);
+    expect(cells.at(-1)!.value).toBe(1);
+  });
+  it('a heatmap leaves out empty fields when there are too many', () => {
+    const entries = Array.from({ length: 2000 }, (_, i) => ({ x: `x${i}`, y: `y${i}`, value: i, payload: i }));
+    const { cells } = layoutGrid({
+      entries,
+      area,
+      gap: 0,
+      measure,
+      formatX: undefined,
+      formatY: undefined,
+      nameOf: (x, y) => `${x as string}, ${y as string}`,
+    });
+    expect(cells).toHaveLength(2000);
+    expect(cells[1999]).toMatchObject({ value: 1999, name: 'x1999, y1999' });
+  });
+});

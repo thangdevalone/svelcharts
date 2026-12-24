@@ -255,6 +255,12 @@
     events.listeners.onfocusin(event);
   };
 
+  const onkeydowncapture = (event: KeyboardEvent) => {
+    // Ctrl and the wheel zoom a map, and Ctrl with C copies. Neither means that the keyboard has taken over.
+    const isModifier = ['Control', 'Shift', 'Alt', 'Meta'].includes(event.key);
+    if (!isModifier && !event.ctrlKey && !event.metaKey && !event.altKey) isFocusedByPointer = false;
+  };
+
   const htmlViews = $derived(chart.views.filter((view) => view.slot !== undefined));
   const css = $derived(
     toStyleString({
@@ -295,7 +301,7 @@
     bind:this={wrapper}
     {...events.listeners}
     {onfocusin}
-    onkeydowncapture={() => (isFocusedByPointer = false)}
+    {onkeydowncapture}
   >
     {#if isPositiveNumber(width) && isPositiveNumber(height)}
       <Surface

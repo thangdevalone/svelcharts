@@ -1,5 +1,22 @@
 # svelcharts
 
+## 0.6.0
+
+### Minor Changes
+
+- 59beb24: `MapDots` is far more detailed: about 200 dots across the world, whatever the width of the map. A dot now stands for the land around it, so narrow land and small islands no longer disappear. `spacing` sets the distance yourself.
+- 59beb24: A globe: `GlobeChart` from `svelcharts/map` takes the same parts as `MapChart` and turns by itself and by hand.
+  
+  New themes `modernLight`, `modernDark` and `modernAuto`, which follows the page. With them, the names of a `Sankey` are next to its nodes. The buttons of a map and the names at axes without a line now follow the theme, and a text keeps the `fontSize` that it asks for.
+  
+  Maps use the projection `naturalEarth` by default. Set `projection="equalEarth"` for the one from before.
+
+### Patch Changes
+
+- Data from others is safer: a `style` or colour in a data entry can no longer make the browser load something from another server, or add CSS of its own. Colours and `url(#gradient)` in the data work as before, and so does everything in a prop or a `<Cell>`.
+- A `CalendarHeatmap` shows 100 years at most, so that one wrong date does not freeze the page. A `Heatmap` with more than 100,000 fields draws only those with data.
+- A chart that was clicked gets no frame when Ctrl, Shift or Alt is pressed, for example to zoom a map.
+
 ## 0.5.0
 
 ### Minor Changes

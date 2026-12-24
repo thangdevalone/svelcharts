@@ -4,6 +4,7 @@
 <script lang="ts">
   import { getDotSymbol } from '../core/shape/DotSymbol.js';
   import { getEntrySvgProps } from '../core/theme/dataEntryStyles.js';
+  import { toSafeEntry } from '../state/safeEntry.js';
   import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
   import { toStyleString, type StyleObject } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
@@ -44,7 +45,7 @@
 
   /** Attributes in the data itself, such as `fill`, override those of the series. */
   function ownAttributes(payload: unknown): Record<string, unknown> | undefined {
-    const props = getEntrySvgProps(payload);
+    const props = getEntrySvgProps(toSafeEntry(payload));
     // A field called "name" is far more likely to be the category than an attribute.
     delete props.name;
     // The data wins over the series, and the dot option over what a theme says.

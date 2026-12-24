@@ -33,6 +33,7 @@
   import Rectangle, { type RectangleProps } from '../shape/Rectangle.svelte';
   import type { SvgProps } from '../types.js';
   import { getChart } from '../state/ChartState.svelte.js';
+  import { toSafeEntries } from '../state/safeEntry.js';
   import { MARKER } from '../state/documentOrder.js';
   import { bindItemEvents, type ItemTooltip } from '../state/itemEvents.js';
   import { useItem, useView } from '../state/register.svelte.js';
@@ -64,7 +65,9 @@
 
   const chart = getChart('Sankey');
 
-  const entries = $derived(withoutLooseLinks({ nodes: data?.nodes ?? [], links: data?.links ?? [] }));
+  const entries = $derived(
+    withoutLooseLinks({ nodes: toSafeEntries(data?.nodes ?? []), links: toSafeEntries(data?.links ?? []) }),
+  );
   const orZero = (value: number) => (Number.isFinite(value) ? value : 0);
   const layout = $derived.by(() => {
     const { left, top, width, height } = chart.offset;

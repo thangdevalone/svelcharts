@@ -594,6 +594,8 @@ export function design(spec: ChartSpec): Design {
       const reach = Math.max(Math.abs(lowest(values)), highest(values));
       const count = new Set(rows.map((row) => row[y])).size;
       const columns = new Set(rows.map((row) => row[x])).size;
+      if (count * columns > 20_000)
+        throw new SpecError(`A heatmap of ${columns} by ${count} fields is too fine to read. Group the data first.`);
       return finish(
         part(
           'Heatmap',
@@ -616,6 +618,8 @@ export function design(spec: ChartSpec): Design {
     case 'calendar': {
       if (!isTime) throw new SpecError(`"${x}" has to hold days such as "2026-03-01".`);
       const days = rows.map((row) => Date.parse(String(row[x])) / 86_400_000);
+      if (highest(days) - lowest(days) > 3660)
+        throw new SpecError('A calendar has room for 10 years at most. Is there a wrong date in the data?');
       const weeks = Math.ceil((highest(days) - lowest(days)) / 7) + 2;
       const field = Math.min((spec.width - 90) / weeks, 22);
       return finish(

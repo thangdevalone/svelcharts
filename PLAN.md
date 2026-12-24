@@ -72,7 +72,7 @@ Dependency khi phát hành: `d3-shape`, `es-toolkit`, `esm-env`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Đã phát hành 0.5.0.
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.vercel.app, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Đã phát hành 0.6.0.
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|

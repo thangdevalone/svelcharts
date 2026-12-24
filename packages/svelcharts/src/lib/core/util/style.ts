@@ -54,6 +54,9 @@ const toCssName = (property: string) =>
     ? property
     : property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/^ms-/, '-ms-');
 
+/** Whether a value would end its property and begin another one, which it can do nowhere in React. */
+const endsEarly = (value: string) => value.replace(/"[^"]*"|'[^']*'|\([^()]*\)/g, '').includes(';');
+
 /** Accepts a React-style object or a CSS string and returns a CSS string. */
 export function toStyleString(style: StyleObject | string | null | undefined): string | undefined {
   if (style == null || typeof style === 'string') {
@@ -62,7 +65,8 @@ export function toStyleString(style: StyleObject | string | null | undefined): s
   let css = '';
   for (const property of Object.keys(style)) {
     const value = style[property];
-    if (value == null || value === '') continue;
+    if (value == null || value === '' || (typeof value === 'string' && value.includes(';') && endsEarly(value)))
+      continue;
     const needsPx =
       typeof value === 'number' && value !== 0 && !property.startsWith('--') && !unitlessProperties.has(property);
     css += `${toCssName(property)}:${needsPx ? `${value}px` : value};`;

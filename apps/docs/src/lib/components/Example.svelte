@@ -38,8 +38,33 @@
     padding: 0.6rem 1rem;
   }
   summary {
-    color: var(--accent);
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    list-style: none;
     cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+  }
+  details[open] > summary::before {
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+  summary:hover,
+  details[open] > summary {
+    color: var(--ink);
   }
 </style>

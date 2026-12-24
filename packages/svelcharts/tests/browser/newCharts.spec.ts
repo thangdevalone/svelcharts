@@ -158,7 +158,10 @@ it('has a frame for the keyboard, and none after a click', async () => {
   await userEvent.click(surface());
   expect(document.activeElement).toBe(surface());
   expect(getComputedStyle(surface()).outlineStyle).toBe('none');
-  await userEvent.keyboard('{ArrowRight}');
+  // Ctrl belongs to the wheel here, or to a shortcut of the browser.
+  await userEvent.keyboard('{Control>}');
+  expect(getComputedStyle(surface()).outlineStyle).toBe('none');
+  await userEvent.keyboard('{/Control}{ArrowRight}');
   // From here on the browser decides. Firefox shows the frame only if the keyboard has brought the focus.
   expect(surface().style.outline).toBe('');
   // This moves the real mouse. Left where it is, it would be on top of a chart of the next test.

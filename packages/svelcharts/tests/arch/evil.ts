@@ -1,0 +1,27 @@
+/** What somebody could put into data that a page takes from others. Each tries to run `hacked()` in its own way. */
+const code = 'hacked()';
+export const evil: Record<string, unknown> = {
+  name: `"'><img src=x onerror=${code}></text></title><script>${code}</script>`,
+  onclick: code,
+  onload: code,
+  onerror: code,
+  onmouseover: code,
+  onfocus: code,
+  onClick: code,
+  onbegin: code,
+  innerHTML: `<img src=x onerror=${code}>`,
+  textContent: 'x',
+  dangerouslySetInnerHTML: { __html: `<img src=x onerror=${code}>` },
+  href: `javascript:${code}`,
+  xlinkHref: `javascript:${code}`,
+  'x onload': code,
+  '"><script>hacked()</script>': 'x',
+  style: `background:url("https://evil.example/x")`,
+  class: '"><img>',
+  id: '"><img>',
+  key: '"><img>',
+  fill: `red" onload="${code}`,
+  color: `red;background:url("https://evil.example/x")`,
+  stroke: `red" onload="${code}`,
+  children: [],
+};

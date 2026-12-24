@@ -150,6 +150,12 @@ describe('safety', () => {
     // Calls outside of strings.
     expect(js.code.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`/g, '')).not.toContain('alert(');
   });
+  it('refuses what would take all memory', () => {
+    const days = ['0001-01-01', '9999-12-31'].map((day) => ({ day, value: 1 }));
+    expect(() => make({ type: 'calendar', data: days })).toThrow('10 years');
+    const data = Array.from({ length: 2000 }, (_, i) => ({ x: `x${i}`, y: `y${i}`, value: i }));
+    expect(() => make({ type: 'heatmap', x: 'x', y: 'y', data })).toThrow('too fine');
+  });
   it('a colour is a colour', () => {
     expect(() => make({ ...input, colors: ['red" onload="alert(1)'] })).toThrow();
   });

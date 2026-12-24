@@ -24,6 +24,7 @@ export interface HeatmapLayout {
 export type Measure = (text: string) => { width: number; height: number };
 
 const TICK_SPACE = 8;
+const MOST_FIELDS = 100_000;
 const getWidest = (texts: readonly string[], measure: Measure) =>
   texts.reduce((widest, text) => Math.max(widest, measure(text).width), 0);
 
@@ -66,22 +67,26 @@ export function layoutGrid(options: GridOptions): HeatmapLayout {
     const row = rowOf.get(entry.y);
     if (column !== undefined && row !== undefined) known.set(row * columns.length + column, entry);
   }
-  const cells = rows.flatMap((y, row) =>
-    columns.map((x, column): HeatmapCell => {
-      const index = row * columns.length + column;
-      const entry = known.get(index);
-      return {
-        index,
-        x: area.x + left + column * stepX,
-        y: area.y + row * stepY,
-        width,
-        height,
-        value: entry?.value,
-        name: nameOf(x, y),
-        payload: entry?.payload,
-      };
-    }),
-  );
+  const createCell = (index: number): HeatmapCell => {
+    const [row, column] = [Math.floor(index / columns.length), index % columns.length];
+    const entry = known.get(index);
+    return {
+      index,
+      x: area.x + left + column * stepX,
+      y: area.y + row * stepY,
+      width,
+      height,
+      value: entry?.value,
+      name: nameOf(columns[column], rows[row]),
+      payload: entry?.payload,
+    };
+  };
+  const count = rows.length * columns.length;
+  // Two thousand names on both sides are millions of fields. Then only those with data are drawn.
+  const cells =
+    count > MOST_FIELDS
+      ? [...known.keys()].sort((a, b) => a - b).map(createCell)
+      : Array.from({ length: count }, (_, index) => createCell(index));
 
   // As many names as have room, at the same distance from each other.
   const widest = getWidest(columnTexts, measure);
@@ -120,6 +125,8 @@ export function toDay(value: unknown): number | undefined {
   const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY;
   return Number.isNaN(day) ? undefined : day;
 }
+/** A hundred years of days. */
+const LONGEST = 36_525;
 const toDate = (day: number) => new Date(day * DAY);
 
 export interface CalendarOptions {
@@ -152,6 +159,9 @@ export function layoutCalendar(options: CalendarOptions): HeatmapLayout {
   first = toDay(options.from) ?? first;
   last = toDay(options.to) ?? last;
   if (!Number.isFinite(first) || !Number.isFinite(last) || last < first) return { cells: [], ticks: [] };
+
+  // One wrong date, such as the year 1, must not freeze the page.
+  first = Math.max(first, last - LONGEST);
 
   // The first of January 1970 was a Thursday.
   const rowOf = (day: number) => (((day + 4 - weekStart) % 7) + 7) % 7;
