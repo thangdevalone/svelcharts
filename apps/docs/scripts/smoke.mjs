@@ -38,9 +38,15 @@ async function visit(size, visited) {
     if (['error', 'warning'].includes(message.type())) problems.push(`${path}: ${message.text()}`);
   });
   page.on('pageerror', (error) => problems.push(`${path}: ${error.message}`));
+  const loading = new Set();
+  page.on('request', (request) => loading.add(request));
+  for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => loading.delete(request));
   for (path of visited) {
+    loading.clear();
     await page.goto(origin + path, { waitUntil: 'load' });
     await page.waitForTimeout(150);
+    // A map loads its fine borders late. Firefox complains when the page is left before they are there.
+    for (let i = 0; i < 50 && loading.size > 0; i++) await page.waitForTimeout(100);
     const extra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

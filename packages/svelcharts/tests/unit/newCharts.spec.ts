@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { getBoxStats, readBoxStats } from '../../src/lib/cartesian/boxStats.js';
 import { layoutCalendar, layoutGrid, toDay, type CalendarOptions } from '../../src/lib/chart/heatmapLayout.js';
 import { createColorScale, getValueRange } from '../../src/lib/color/colorScale.js';
-import { createRegionFinder, getWorld, readGeoJson } from '../../src/lib/map/geography.js';
+import {
+  createRegionFinder,
+  getWorld,
+  loadDetailedWorld,
+  readGeoJson,
+  type Geography,
+  type Region,
+} from '../../src/lib/map/geography.js';
 import { createTurn, followGreatCircle, placeDotsOnBall } from '../../src/lib/map/globe.js';
 import { areas, createProject, projections } from '../../src/lib/map/projection.js';
 import { getArc, placeDots, projectRegions, toCirclePath, toPath } from '../../src/lib/map/shapes.js';
@@ -129,6 +136,32 @@ describe('calendar', () => {
     expect(toDay(new Date(1970, 0, 2, 0, 1).getTime())).toBe(1);
     for (const value of [undefined, null, 'soon', NaN, new Date(NaN)]) expect(toDay(value)).toBeUndefined();
     expect(calendar({ entries: [{ date: 'soon', value: 1, payload: 1 }] })).toEqual({ cells: [], ticks: [] });
+  });
+});
+
+describe('borders', () => {
+  const inBox = (region: Region, [west, south, east, north]: readonly number[]) =>
+    region.polygons.filter(([outline]) =>
+      outline!.every(([x, y]) => x > west! && x < east! && y > south! && y < north!),
+    );
+  it('are finer in the detailed world, for the same countries', async () => {
+    const [simple, detailed] = [getWorld(), await loadDetailedWorld()];
+    expect(detailed.map(({ id }) => id)).toEqual(simple.map(({ id }) => id));
+    const count = (world: Geography) =>
+      world.reduce((sum, { polygons }) => sum + polygons.flat().reduce((all, ring) => all + ring.length, 0), 0);
+    expect(count(detailed)).toBeGreaterThan(count(simple) * 8);
+  });
+  it('have Hoàng Sa and Trường Sa with Vietnam, and with nobody else', async () => {
+    for (const world of [getWorld(), await loadDetailedWorld()]) {
+      const vietnam = world.find(({ id }) => id === 'VNM')!;
+      expect(vietnam.islands!.filter(([x, y]) => x > 111 && x < 113 && y > 15 && y < 18)).toHaveLength(2);
+      expect(vietnam.islands!.filter(([x, y]) => x > 111 && x < 115 && y > 6 && y < 12)).toHaveLength(4);
+      for (const region of world) {
+        if (region.id === 'VNM') continue;
+        expect(inBox(region, [110.8, 15.4, 113.2, 17.4]), region.id).toEqual([]);
+        expect(inBox(region, [111, 6.5, 116.5, 12]), region.id).toEqual([]);
+      }
+    }
   });
 });
 

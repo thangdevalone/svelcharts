@@ -15,7 +15,12 @@ export interface MapSettings {
   readonly zoom?: MapZoom;
   /** Set when the map is a ball. */
   readonly globe?: GlobeSpin;
+  /** Is told whether the map is so close that simple borders look like it. */
+  readonly showDetails?: (isClose: boolean) => void;
 }
+
+/** Pixels per degree from which on finer borders make a difference. A map of the world has 2 or 3. */
+const CLOSE = 5;
 
 const [getSettings, setMapSettings] = createContext<MapSettings>();
 export { setMapSettings };
@@ -69,6 +74,18 @@ export class MapState {
     } catch {
       throw new Error(`<${part}> has to be inside of a <MapChart>.`);
     }
+  }
+  /** For parts that draw borders: gets finer ones when the reader comes close. */
+  followDetails(): void {
+    $effect(() => {
+      const { area, zoom, showDetails } = this.#settings;
+      if (!showDetails || !(this.box.width > 0)) return;
+      const [west, south, east, north] = area;
+      const [longitude, latitude] = [(west + east) / 2, (south + north) / 2];
+      const [left] = this.#whole([longitude, latitude]);
+      const [right] = this.#whole([longitude + 1, latitude]);
+      showDetails(Math.abs(right - left) * (zoom?.drawn.scale ?? 1) >= CLOSE);
+    });
   }
   getRegions() {
     if (this.turn) return projectOnBall(this.geography, this.turn, (vector) => this.onBall(vector));
