@@ -9,6 +9,8 @@
     data?: Record<string, unknown>[];
     flows?: SankeyData;
     animate?: boolean;
+    /** Gives the data to the funnel and not to its chart. */
+    ownData?: boolean;
     active?: boolean | { fill: string };
     shape?: boolean;
     onclick?: (...args: unknown[]) => void;
@@ -50,6 +52,7 @@
       ],
     },
     animate = false,
+    ownData = false,
     active = false,
     shape = false,
     onclick,
@@ -65,10 +68,11 @@
 {/snippet}
 
 {#if kind === 'funnel'}
-  <FunnelChart {data} {...size}>
+  <FunnelChart data={ownData ? undefined : data} {...size}>
     <Tooltip isAnimationActive={false} />
     <Legend />
     <Funnel
+      data={ownData ? data : undefined}
       dataKey="value"
       label
       activeShape={active}

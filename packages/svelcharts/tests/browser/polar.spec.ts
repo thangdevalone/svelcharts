@@ -62,16 +62,15 @@ describe('hydration', () => {
 describe('Pie', () => {
   const red = () => all<SVGPathElement>('.recharts-pie-sector path[fill="red"]');
 
-  it('opens like a fan, waits for its delay, and then shows labels', async () => {
+  it('opens like a fan at once, and then shows labels', async () => {
     const advanceTo = clock();
     const onAnimationEnd = vi.fn();
     await start({ animate: true, onAnimationEnd });
     advanceTo(300);
-    expect(red()).toHaveLength(0);
-    advanceTo(1000);
+    expect(red()).toHaveLength(3);
     const half = red().map((path) => path.getTotalLength());
     expect(all('.recharts-pie-label-text')).toHaveLength(0);
-    advanceTo(1900);
+    advanceTo(900);
     const full = red().map((path) => path.getTotalLength());
     expect(half[0]).toBeLessThan(full[0]!);
     expect(all('.recharts-pie-label-text').map((text) => text.textContent)).toEqual(['100', '200', '100']);
@@ -88,7 +87,7 @@ describe('Pie', () => {
       { name: 'B', value: 100 },
     ];
     flushSync();
-    advanceTo(4100);
+    advanceTo(3400);
     const during = red()[0]!.getTotalLength();
     expect(during).toBeGreaterThan(before);
     model.animate = false;

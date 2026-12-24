@@ -11,6 +11,7 @@ export class DiagramModel implements DiagramAppProps {
   animate = $state(false);
   active = $state<boolean | { fill: string }>(false);
   shape = $state(false);
+  ownData = $state(false);
   onclick = $state.raw<Handler | undefined>(undefined);
   onmouseenter = $state.raw<Handler | undefined>(undefined);
 }

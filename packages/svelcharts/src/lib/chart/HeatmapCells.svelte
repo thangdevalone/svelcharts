@@ -64,7 +64,7 @@
     label = false,
     isAnimationActive = 'auto',
     animationBegin = 0,
-    animationDuration = 700,
+    animationDuration = 600,
     onclick,
     onmouseenter,
     onmouseleave,
@@ -170,12 +170,17 @@
 
   function enter(element: SVGGElement) {
     if (chart.isHydrating) return;
-    const right = chart.plotArea.x + chart.plotArea.width;
     return appear(element, {
       isActive: isAnimationActive,
       begin: animationBegin,
       duration: animationDuration,
-      delayOf: (i) => (cells[i] ? cells[i].x / right : 0),
+      // A soft wave from the top left.
+      delayOf: (i) => {
+        const { x, y, width, height } = chart.plotArea;
+        const cell = cells[i];
+        return cell ? ((cell.x - x) / width + (cell.y - y) / height) / 2 : 0;
+      },
+      size: 0.9,
     });
   }
   const isGone = (value: string) => value === 'none' || value === 'transparent';

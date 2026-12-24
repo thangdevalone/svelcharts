@@ -4,25 +4,26 @@
 
   let { children }: { children: Snippet } = $props();
 
-  let isSeen = $state(false);
+  let isWaiting = $state(false);
   const watch = (element: HTMLElement) => {
-    let isFirst = true;
+    // What is in view from the start has been drawn already. The rest stays hidden until it is reached: a chart that is
+    // there, vanishes and comes back looks like a mistake.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry!.isIntersecting) {
-          // What is in view from the start has been drawn already.
-          if (!isFirst) isSeen = true;
-          observer.disconnect();
+        if (!entry!.isIntersecting) {
+          isWaiting = true;
+          return;
         }
-        isFirst = false;
+        isWaiting = false;
+        observer.disconnect();
       },
-      { threshold: 0.25 },
+      { rootMargin: '0px 0px -12% 0px' },
     );
     observer.observe(element);
     return () => observer.disconnect();
   };
 </script>
 
-<div {@attach watch}>
-  {#key isSeen}{@render children()}{/key}
+<div {@attach watch} style:visibility={isWaiting ? 'hidden' : undefined}>
+  {#key isWaiting}{@render children()}{/key}
 </div>

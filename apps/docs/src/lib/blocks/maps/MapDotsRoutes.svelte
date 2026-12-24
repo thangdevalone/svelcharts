@@ -22,7 +22,7 @@
 
 <div bind:clientWidth={width}>
   <ResponsiveContainer width="100%" aspect={2.1} initialDimension={{ width: 1100, height: 524 }}>
-    <MapChart projection="miller" title="Routes from Hanoi to seven cities">
+    <MapChart zoomable projection="miller" title="Routes from Hanoi to seven cities">
       <MapDots spacing={width < 600 ? 4 : 8} />
       <MapLines data={routes} stroke="var(--chart-1)" />
       <MapMarkers data={cities} radius={width < 600 ? 3 : 5} fill="var(--chart-3)" />

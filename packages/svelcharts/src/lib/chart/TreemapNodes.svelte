@@ -152,12 +152,18 @@
     ),
   );
 
-  /** Tiles that were there before move to their new place, new ones come in from the left. */
+  /**
+   * Tiles that were there before move to their new place. New ones appear in theirs, one after the other: in Recharts
+   * they slide over each other from the left.
+   */
   const move: AnimationInterpolateFn<TreemapNode, CartesianLayout> = (items, progress) =>
-    (items ?? []).flatMap((item) => {
+    (items ?? []).flatMap((item, i, { length }) => {
       if (item.status === 'removed') return [];
       const { next } = item;
-      if (item.status === 'added') return [{ ...next, x: interpolate(-next.width, next.x, progress) }];
+      if (item.status === 'added') {
+        const share = Math.min(Math.max((progress - (i / length) * 0.5) / 0.5, 0), 1);
+        return [{ ...next, appeared: share }];
+      }
       const { prev } = item;
       return [
         {
@@ -188,6 +194,14 @@
     isTooMuch: () => nodes.length > 1000,
     skipEntrance: chart.isHydrating,
   });
+
+  function getEntrance(node: TreemapNode) {
+    const share = node.appeared;
+    if (typeof share !== 'number' || share === 1) return undefined;
+    const { x, y } = centerOf(node);
+    const scale = 0.94 + 0.06 * share;
+    return { opacity: share, transform: `translate(${x * (1 - scale)} ${y * (1 - scale)}) scale(${scale})` };
+  }
 
   const own = $derived.by(() => {
     const result: Record<string, unknown> = { ...svgPropertiesNoEvents(attributes) };
@@ -264,7 +278,7 @@
 {#snippet tiles()}
   <g class="recharts-layer recharts-treemap">
     {#each animation.shown as node, index (index)}
-      <g class="recharts-layer recharts-treemap-depth-{node.depth}" {...listeners(node, index)}>
+      <g class="recharts-layer recharts-treemap-depth-{node.depth}" {...getEntrance(node)} {...listeners(node, index)}>
         {#if content}
           {@render content({ ...own, ...node, root } as unknown as TreemapNode)}
         {:else}

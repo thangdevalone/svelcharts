@@ -99,33 +99,35 @@
     </clipPath>
   </defs>
   <g class="recharts-layer svelcharts-map-regions" clip-path="url(#{clipId})">
-    {#each sorted as entry (entry.region)}
-      {const place = $derived(toShape(entry))}
-      {const isActive = $derived(item.isActive(entry.key))}
-      <g {...item.listen(entry.key, place)}>
-        {#if shape}
-          {@render shape(place)}
-        {:else if entry.isPoint}
-          <circle
-            cx={entry.x}
-            cy={entry.y}
-            r={pointRadius}
-            fill={place.fill}
-            stroke={isActive ? 'currentColor' : undefined}
-            style="transition:fill .3s"
-          />
-        {:else if entry.d}
-          <path
-            class="svelcharts-map-region"
-            d={entry.d}
-            fill={place.fill}
-            stroke={border}
-            stroke-width={strokeWidth}
-            stroke-linejoin="round"
-            style="transition:fill .3s,filter .2s{isActive ? ';filter:brightness(0.9)' : ''}"
-          />
-        {/if}
-      </g>
-    {/each}
+    <g transform={map.transform}>
+      {#each sorted as entry (entry.region)}
+        {const place = $derived(toShape(entry))}
+        {const isActive = $derived(item.isActive(entry.key))}
+        <g {...item.listen(entry.key, place)}>
+          {#if shape}
+            {@render shape(place)}
+          {:else if entry.isPoint}
+            <circle
+              cx={entry.x}
+              cy={entry.y}
+              r={pointRadius}
+              fill={place.fill}
+              stroke={isActive ? 'currentColor' : undefined}
+              style="transition:fill .3s"
+            />
+          {:else if entry.d}
+            <path
+              class="svelcharts-map-region"
+              d={entry.d}
+              fill={place.fill}
+              stroke={border}
+              stroke-width={strokeWidth}
+              stroke-linejoin="round"
+              style="transition:fill .3s,filter .2s{isActive ? ';filter:brightness(0.9)' : ''}"
+            />
+          {/if}
+        </g>
+      {/each}
+    </g>
   </g>
 {/snippet}

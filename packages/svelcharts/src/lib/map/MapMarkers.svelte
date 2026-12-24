@@ -155,6 +155,7 @@
       begin: animationBegin,
       duration: animationDuration,
       delayOf: (i) => i / Math.max(markers.length, 1),
+      size: 0.4,
     });
   }
   /** The browser animates the ring by itself, and only while it can be seen. */

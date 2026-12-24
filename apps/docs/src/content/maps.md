@@ -31,6 +31,16 @@ Both `MapRegions` and `MapDots` take `data`. An entry names its country with `id
 
 `projection` is `equalEarth` by default, which shows every country in its true size. `mercator` is what street maps use, `miller` suits dots, and `equirectangular` is the simplest. You can also give a function.
 
+## Zoom and move
+
+`zoomable` lets the reader look closer: with two fingers, a double click, the buttons, or Ctrl and the wheel. After that, one finger or the mouse moves the map. Until then, one finger scrolls the page as usual, so nobody gets stuck on a map.
+
+```svelte
+<MapChart zoomable maxZoom={12} zoomLabels={{ in: 'Phóng to', out: 'Thu nhỏ' }}>…</MapChart>
+```
+
+Dots and borders get finer the closer one looks. Markers and lines keep their size.
+
 ## Provinces, or any other borders
 
 Give your own GeoJSON as `geography`. The map then shows just that, as large as it fits.

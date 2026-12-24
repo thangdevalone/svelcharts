@@ -11,7 +11,7 @@ export default {
       title: 'Dot map with routes',
       description: 'Where a shop ships its parcels',
       trend: 'From Hanoi to 7 cities in 3 days',
-      note: 'Point at a city or a route',
+      note: 'Zoom with two fingers or the buttons, then move the map',
       isWide: true,
     },
     {
