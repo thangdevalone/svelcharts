@@ -5,7 +5,7 @@
   "buildCommand": "npx --yes pnpm@12.21.0 run build && npx --yes pnpm@12.21.0 --filter @svelcharts/docs run build",
   "outputDirectory": "apps/docs/build",
   "trailingSlash": true,
-  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
+  "rewrites": [{ "source": "/mcp/", "destination": "/api/mcp/" }],
   "headers": [
     {
       "source": "/_app/immutable/(.*)",
