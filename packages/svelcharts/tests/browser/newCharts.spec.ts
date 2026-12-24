@@ -161,6 +161,8 @@ it('has a frame for the keyboard, and none after a click', async () => {
   await userEvent.keyboard('{ArrowRight}');
   // From here on the browser decides. Firefox shows the frame only if the keyboard has brought the focus.
   expect(surface().style.outline).toBe('');
+  // This moves the real mouse. Left where it is, it would be on top of a chart of the next test.
+  await userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight - 2 } });
 });
 
 describe('a map that can be zoomed', () => {
