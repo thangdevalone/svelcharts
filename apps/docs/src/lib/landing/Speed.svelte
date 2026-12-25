@@ -104,7 +104,6 @@
         <th scope="col">Visible <small>Tachometer</small></th>
         <th scope="col">Busy <small>Playwright</small></th>
         <th scope="col">Download <small>size-limit</small></th>
-        <th scope="col">Score <small>Lighthouse</small></th>
       </tr>
     </thead>
     <tbody>
@@ -148,11 +147,11 @@
   {#if isSvelte}
     <div>
       <dt>Tools</dt>
-      <dd>Tachometer and Lighthouse by Google, Playwright by Microsoft, and size-limit, in Chrome 159 on a desktop</dd>
+      <dd>Tachometer by Google, Playwright by Microsoft, and size-limit, in Chrome 159 on a desktop</dd>
     </div>
     <div>
       <dt>What they measure</dt>
-      <dd>Time until the line is seen, time of the main thread, size with gzip, and a page on a slow phone</dd>
+      <dd>Time until the line is seen, time of the main thread, and size with gzip</dd>
     </div>
     <div>
       <dt>Fair for everyone</dt>

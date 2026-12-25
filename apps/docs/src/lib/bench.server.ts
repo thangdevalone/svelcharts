@@ -8,7 +8,7 @@ export interface Test {
   /** Such as 7.5, or 1 when both are the same. */
   times: number;
 }
-/** A library for Svelte and what four tools say about it. */
+/** A library for Svelte and what three tools say about it. The documentation has the score of Lighthouse as well. */
 export interface Rival {
   name: string;
   /** Milliseconds until 10,000 points can be seen. */
@@ -54,20 +54,18 @@ const titles = {
 type Library = keyof typeof titles;
 const libraries = Object.keys(titles) as Library[];
 const visibleOf = (name: Library) => Math.round((others.tachometer[name].low + others.tachometer[name].high) / 2);
-/** In the order of the table. For the score, more is better. */
+/** In the order of the table. Less is better. */
 const columns = [
   { read: visibleOf, unit: ' ms' },
   { read: (name: Library) => Math.round(others.playwright['draw 10,000'][name]), unit: ' ms' },
   { read: (name: Library) => Math.round(others['size-limit'][name]), unit: ' KB' },
-  { read: (name: Library) => others.lighthouse[name].score, unit: '', isMoreBetter: true },
 ];
 const rivals = libraries
   .map((name) => ({
     name: titles[name],
     visible: visibleOf(name),
-    cells: columns.map(({ read, unit, isMoreBetter }) => {
-      const all = libraries.map(read).sort((a, b) => a - b);
-      const best = isMoreBetter ? all.at(-1) : all[0];
+    cells: columns.map(({ read, unit }) => {
+      const [best] = libraries.map(read).sort((a, b) => a - b);
       return { text: `${read(name)}${unit}`, isBest: read(name) === best };
     }),
   }))
