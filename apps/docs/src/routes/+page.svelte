@@ -5,6 +5,8 @@
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
   import Palette from '#lib/components/Palette.svelte';
+  import Seo from '#lib/components/Seo.svelte';
+  import { github, npm } from '#lib/links.js';
   import Compare from '#lib/landing/Compare.svelte';
   import HeroGlobe from '#lib/landing/HeroGlobe.svelte';
   import InView from '#lib/landing/InView.svelte';
@@ -31,23 +33,41 @@
     'SankeyMoney',
     'BarStacked',
   ];
+  const description =
+    'A chart library for Svelte 3, 4 and 5 with the components and props of Recharts. Lines, bars, pies, maps, a globe and more, as SVG that renders on the server.';
+  /** What svelcharts is, for search engines. Only facts that can be read on the page or in the repository. */
+  const graph = $derived([
+    { '@type': 'WebSite', '@id': `${data.canonical}#site`, name: 'svelcharts', url: data.canonical },
+    {
+      '@type': 'SoftwareSourceCode',
+      '@id': `${data.canonical}#library`,
+      name: 'svelcharts',
+      description,
+      url: data.canonical,
+      image: `${data.canonical}og.png`,
+      codeRepository: github,
+      programmingLanguage: ['Svelte', 'TypeScript'],
+      runtimePlatform: 'Svelte 3, 4 and 5',
+      license: 'https://opensource.org/license/mit',
+      version: data.version,
+      isAccessibleForFree: true,
+      sameAs: [github, npm],
+    },
+  ]);
   const featured = names.flatMap((name) => all.find((block) => block.name === name) ?? []);
 </script>
 
-<svelte:head>
-  <title>svelcharts: charts for Svelte with the Recharts API</title>
-  <meta
-    name="description"
-    content="Composable SVG charts and maps for Svelte 3, 4 and 5. The components and props of Recharts, rendered on the server, with keyboard control built in."
-  />
-</svelte:head>
+<Seo title="Svelte charts and maps with the Recharts API | svelcharts" {description} {graph} />
 
 <div class="landing" style={toPageCss(palettes[palette]!.colours).join('')}>
   <section class="hero">
     <div class="container">
       <div>
         <h1>Charts for Svelte</h1>
-        <p>They look good from the start, and you can change every part. The API is the one of Recharts.</p>
+        <p>
+          svelcharts is a chart library that looks good from the start. You can change every part, and the API is the
+          one of Recharts.
+        </p>
         <p class="actions">
           <a class="button primary" href="/docs/">Get started</a>
           <a class="button" href="/charts/">Browse charts</a>
@@ -57,8 +77,9 @@
     </div>
   </section>
 
-  <section class="examples" aria-label="Examples">
+  <section class="examples" aria-labelledby="examples">
     <div class="container">
+      <h2 id="examples" class="hidden">Svelte charts to copy</h2>
       <Palette bind:selected={palette}>
         <div class="board">
           {#each featured as block (block.name)}<Block {block} />{/each}
@@ -161,6 +182,14 @@
   .examples {
     margin-top: 1rem;
     padding: 0;
+  }
+  /* Seen by screen readers and search engines. The charts speak for themselves. */
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .board {
     display: grid;

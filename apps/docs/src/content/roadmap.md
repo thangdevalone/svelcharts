@@ -1,6 +1,7 @@
 ---
 title: Roadmap
-description: What works today and what comes next.
+search: Roadmap: what works today and what comes next
+description: Which charts and features of svelcharts work today, how they are tested against Recharts, and what is still to come before version 1.0.
 group: Help
 ---
 

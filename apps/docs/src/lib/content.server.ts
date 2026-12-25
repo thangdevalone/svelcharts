@@ -10,6 +10,8 @@ const files = import.meta.glob('../content/*.md', { query: '?raw', import: 'defa
 export interface Page {
   slug: string;
   title: string;
+  /** The title in search results, where nothing around it tells what it is about. */
+  search: string;
   description: string;
   group: string;
   body: string;
@@ -32,6 +34,7 @@ for (const [path, text] of Object.entries(files)) {
   pages.set(slug, {
     slug,
     title: field('title'),
+    search: field('search'),
     description: field('description'),
     group: field('group'),
     body: body!,
@@ -42,7 +45,9 @@ const upcoming = changes.length > 0 ? `## Next release\n\n${changes.map(toListIt
 pages.set('changelog', {
   slug: 'changelog',
   title: 'Changelog',
-  description: 'What changed in each release.',
+  search: 'Changelog: what is new in each version',
+  description:
+    'What changed in each release of svelcharts, the chart library for Svelte: new charts and props, fixes, and what to look out for in an update.',
   group: 'Help',
   body: `${upcoming}${changelog.replace(/^# .*$/m, '')}`,
 });

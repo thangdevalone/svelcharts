@@ -1,6 +1,7 @@
 ---
 title: Size
-description: Fixed charts, responsive charts, and what to do when nothing shows.
+search: Responsive charts in Svelte
+description: Give a chart in Svelte a fixed size, or let it fill the space around it, and find out why a chart has no height and shows nothing.
 group: Guides
 ---
 

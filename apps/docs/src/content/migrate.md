@@ -1,6 +1,7 @@
 ---
 title: Migrate from Recharts
-description: What to change when moving a chart from Recharts to svelcharts.
+search: Recharts for Svelte: how to migrate from React
+description: Move charts from Recharts in React to Svelte. Components and props keep their names. This guide lists what is different, with code side by side.
 group: Introduction
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Funnel, treemap, sankey, sunburst
-description: Steps, areas, flows and hierarchies.
+search: Funnel, treemap, Sankey and sunburst charts in Svelte
+description: Show the steps of a process as a funnel, sizes as a treemap, flows as a Sankey diagram, and hierarchies as a sunburst, all in Svelte.
 group: Guides
 ---
 

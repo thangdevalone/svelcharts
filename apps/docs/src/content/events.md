@@ -1,6 +1,7 @@
 ---
 title: Events
-description: React to clicks and movement on the chart.
+search: Chart events in Svelte: clicks and hover
+description: React to clicks, touches and movement on a chart in Svelte, and find out which point, bar or series the reader has chosen.
 group: Guides
 ---
 

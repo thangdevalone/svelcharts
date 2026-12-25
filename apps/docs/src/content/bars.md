@@ -1,6 +1,7 @@
 ---
 title: Bars
-description: Grouped, stacked, horizontal and coloured bars.
+search: Bar charts in Svelte: grouped, stacked, horizontal
+description: Draw bar charts in Svelte: grouped, stacked and horizontal bars, rounded corners, and a colour of its own for each bar.
 group: Guides
 ---
 

@@ -1,15 +1,15 @@
 <script lang="ts">
   import { categories } from '#lib/blocks/index.js';
   import Block from '#lib/components/Block.svelte';
+  import Seo from '#lib/components/Seo.svelte';
 </script>
 
-<svelte:head>
-  <title>Charts to copy: svelcharts</title>
-  <meta
-    name="description"
-    content="Finished charts for Svelte: bars, areas, lines, pies, radars and more. Choose a colour and copy the code."
-  />
-</svelte:head>
+<Seo
+  title="Svelte charts to copy: bars, lines, pies, maps | svelcharts"
+  description="Finished charts for Svelte: bars, areas, lines, pies, radars, maps and more. Choose a colour, copy the code, and paste it into your project."
+  trail={[['svelcharts', '/']]}
+  name="Charts"
+/>
 
 <h1>Charts to copy</h1>
 <p>Choose a colour, open the code and paste it into your project.</p>

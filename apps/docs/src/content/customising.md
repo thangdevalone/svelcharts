@@ -1,6 +1,7 @@
 ---
 title: Customising
-description: From a colour to your own components, one step at a time.
+search: Customise charts in Svelte
+description: Change a chart one step at a time: colours, your own tooltip and legend, your own shapes for bars and dots, and whole components inside a chart.
 group: Guides
 ---
 

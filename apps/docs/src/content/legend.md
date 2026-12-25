@@ -1,6 +1,7 @@
 ---
 title: Legend
-description: Place the legend, change its entries, and let it hide lines.
+search: Chart legend in Svelte: place, style and hide lines
+description: Place the legend of a chart in Svelte, change its entries or draw your own, and let readers hide and show lines with a click.
 group: Guides
 ---
 

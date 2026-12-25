@@ -1,6 +1,7 @@
 ---
 title: Charts from your AI
-description: An MCP server that turns data into good-looking charts, in any app.
+search: MCP server for charts: let your AI draw them
+description: An MCP server that turns data into good-looking charts. Connect it to Claude, Cursor or another app, and ask for a chart in your own words.
 group: Introduction
 ---
 

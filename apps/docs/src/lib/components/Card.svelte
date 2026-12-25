@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { Snippet } from '#lib/server.js';
   import CodeButtons from './CodeButtons.svelte';
   import { components } from './Example.svelte';
 
@@ -8,9 +7,8 @@
     name: string;
     title: string;
     description: string;
-    files: Array<{ name: string } & Snippet>;
   }
-  let { name, title, description, files }: Props = $props();
+  let { name, title, description }: Props = $props();
 
   const Chart = $derived(components[`../examples/${name}.svelte`]!);
 </script>
@@ -19,7 +17,7 @@
   <header>
     <div class="title">
       <h3 id="{name}-title"><a href="#{name}">{title}</a></h3>
-      <CodeButtons {title} load={() => files} />
+      <CodeButtons {title} load={() => fetch(`/examples/code/${name}.json`).then((response) => response.json())} />
     </div>
     <p>{description}</p>
   </header>

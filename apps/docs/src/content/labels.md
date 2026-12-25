@@ -1,6 +1,7 @@
 ---
 title: Labels and references
-description: Titles of axes, values on shapes, limits, marked areas and error bars.
+search: Chart labels, reference lines and error bars in Svelte
+description: Add titles to axes, values to bars and points, lines at a limit, marked areas and error bars to a chart in Svelte.
 group: Guides
 ---
 

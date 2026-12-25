@@ -1,6 +1,7 @@
 ---
 title: Heatmaps and calendars
-description: Many values at a glance, by colour.
+search: Heatmaps and calendar heatmaps in Svelte
+description: Show many values at a glance by colour: a heatmap of weekdays and hours, a calendar of a whole year, and a legend that explains the colours.
 group: Guides
 ---
 

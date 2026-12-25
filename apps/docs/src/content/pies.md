@@ -1,6 +1,7 @@
 ---
 title: Pies, radars and rings
-description: Pie and donut charts, gauges, radar charts and round bars.
+search: Pie, donut, radar and gauge charts in Svelte
+description: Draw pie and donut charts, gauges, radar charts and round bars in Svelte, with labels, gaps, rounded corners and a total in the middle.
 group: Guides
 ---
 

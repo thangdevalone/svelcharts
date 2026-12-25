@@ -1,6 +1,7 @@
 ---
 title: Maps
-description: Countries, dots, places and routes.
+search: Maps and globes in Svelte: dots, countries and routes
+description: Draw a world map or a globe in Svelte: dot maps, countries coloured by value, places and moving routes, with zoom and without a map service.
 group: Guides
 ---
 

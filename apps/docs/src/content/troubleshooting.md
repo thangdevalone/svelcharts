@@ -1,6 +1,7 @@
 ---
 title: Troubleshooting
-description: Common problems and how to solve them.
+search: Troubleshooting: when a chart does not show
+description: Why a chart in Svelte is empty, has the wrong size or cuts off its labels, and other common problems with their solutions.
 group: Help
 ---
 

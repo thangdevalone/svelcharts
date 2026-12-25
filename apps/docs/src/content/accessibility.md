@@ -1,6 +1,7 @@
 ---
 title: Accessibility
-description: Keyboard control, screen readers and motion.
+search: Accessible charts in Svelte: keyboard and screen readers
+description: Charts that work with the keyboard and with screen readers: arrow keys through the points, titles and descriptions, and less motion for people who ask for it.
 group: Guides
 ---
 

@@ -23,6 +23,36 @@ for (const [path, text] of html) {
   }
 }
 
+// What search engines read: every page says what it is about, in its own words.
+const used = new Map();
+for (const [path, text] of html) {
+  const expect = (what, isTrue) => isTrue || problems.push(`${path}: ${what}`);
+  const [head, body] = text.split('</head>');
+  const title = /<title>([^<]+)</.exec(head)?.[1] ?? '';
+  const description = /name="description" content="([^"]+)"/.exec(head)?.[1] ?? '';
+  for (const words of [title, description]) {
+    expect(`the same title or description as ${used.get(words)}`, !used.has(words));
+    used.set(words, path);
+  }
+  expect('a title of 20 to 75 letters', title.length >= 20 && title.length <= 75);
+  expect('a description of at least 50 letters', description.length >= 50);
+  for (const name of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card'])
+    expect(name, head.includes(`="${name}"`));
+  expect('its own address', new URL(/rel="canonical" href="([^"]+)"/.exec(head)[1]).pathname === path);
+  const levels = [
+    ...body
+      .split('<main')[1]
+      .split('</main>')[0]
+      .matchAll(/<h([1-6])\b/g),
+  ].map((match) => +match[1]);
+  expect('one h1', levels.filter((level) => level === 1).length === 1);
+  expect('headings without a gap', !levels.some((level, i) => i > 0 && level > levels[i - 1] + 1));
+  const facts = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(text)?.[1] ?? '{}');
+  expect('structured data', facts['@graph']?.length > 0);
+  // Google reads no further.
+  expect('less than 2 MB', Buffer.byteLength(text) < 2_000_000);
+}
+
 const server = await preview({ root, preview: { port: 0 }, logLevel: 'error' });
 const origin = `http://localhost:${server.httpServer.address().port}`;
 // BROWSER=firefox or BROWSER=webkit runs the test there.

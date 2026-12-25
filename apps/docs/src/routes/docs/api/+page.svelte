@@ -1,11 +1,18 @@
 <script lang="ts">
+  import Seo from '#lib/components/Seo.svelte';
+
   let { data } = $props();
 </script>
 
-<svelte:head>
-  <title>API reference: svelcharts</title>
-  <meta name="description" content="All components, functions and types of svelcharts." />
-</svelte:head>
+<Seo
+  title="API reference: components, props and types | svelcharts"
+  description="All components of svelcharts, a chart library for Svelte: charts, axes, tooltips, legends, maps and shapes. With every prop, its type and its default."
+  trail={[
+    ['svelcharts', '/'],
+    ['Docs', '/docs/'],
+  ]}
+  name="API reference"
+/>
 
 <h1>API reference</h1>
 <p>Import everything from <code>svelcharts</code>. This reference is generated from the source code of the library.</p>

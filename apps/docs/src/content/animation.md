@@ -1,6 +1,7 @@
 ---
 title: Animation
-description: Timing, reduced motion, and how points move when data changes.
+search: Animate charts in Svelte
+description: Set the timing of chart animations in Svelte, respect reduced motion, and choose how points move from the old to the new place when the data changes.
 group: Guides
 ---
 

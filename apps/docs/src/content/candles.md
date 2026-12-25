@@ -1,6 +1,7 @@
 ---
 title: Candlesticks and box plots
-description: Prices, quartiles and outliers.
+search: Candlestick charts and box plots in Svelte
+description: Draw share prices as candlesticks with volume, and distributions as box plots with quartiles and outliers that are calculated from raw numbers.
 group: Guides
 ---
 

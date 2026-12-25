@@ -1,6 +1,7 @@
 ---
 title: Large data
-description: Keep charts with thousands of points fast.
+search: Fast charts in Svelte: large data and benchmarks
+description: Keep charts with thousands of points fast in Svelte, and see how svelcharts compares with Recharts in drawing time and download size.
 group: Guides
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Server rendering
-description: How charts render on the server with SvelteKit.
+search: Server-side rendered charts with SvelteKit
+description: Charts render as SVG on the server with SvelteKit, so they are there before any JavaScript runs. How to set the first size, and what to avoid.
 group: Introduction
 ---
 

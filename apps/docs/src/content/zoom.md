@@ -1,6 +1,7 @@
 ---
 title: Brush and synchronised charts
-description: Show a part of the data, and connect several charts.
+search: Zoom and synchronise charts in Svelte
+description: Let readers choose a part of the data with a brush, and connect several charts so that they show the same point at the same time.
 group: Guides
 ---
 

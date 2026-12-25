@@ -1,5 +1,6 @@
 <script lang="ts">
   import Card from '#lib/components/Card.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   import SideMenu from '#lib/components/SideMenu.svelte';
 
   let { data } = $props();
@@ -13,13 +14,12 @@
   );
 </script>
 
-<svelte:head>
-  <title>Examples: svelcharts</title>
-  <meta
-    name="description"
-    content="Charts to copy: rounded bars, areas, bubbles, sparklines, custom tooltips and legends, dark mode, live data."
-  />
-</svelte:head>
+<Seo
+  title="Svelte chart examples with source code | svelcharts"
+  description="Complete chart components for Svelte: rounded bars, areas, bubbles, sparklines, custom tooltips and legends, dark mode, live data and maps, with code."
+  trail={[['svelcharts', '/']]}
+  name="Examples"
+/>
 
 <div class="container layout">
   <SideMenu label="Examples" groups={menu} hint="Find an example" />

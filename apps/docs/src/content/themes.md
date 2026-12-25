@@ -1,6 +1,7 @@
 ---
 title: Themes and rounded style
-description: One look for all charts, light, dark or rounded.
+search: Chart themes for Svelte: light, dark and rounded
+description: Give all charts in a Svelte app one look with a theme: light, dark, rounded, or one that follows the page. Change a theme or make your own.
 group: Guides
 ---
 

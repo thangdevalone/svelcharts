@@ -1,6 +1,7 @@
 ---
 title: Areas
-description: Areas, stacks, shares and ranges.
+search: Area charts in Svelte: stacked, gradient and range
+description: Draw area charts in Svelte: single areas, stacks, shares of the whole, ranges between two values, and fillings that fade out.
 group: Guides
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Lines
-description: Curves, dots, gaps, and several lines in one chart.
+search: Line charts in Svelte: curves, dots and gaps
+description: Draw line charts in Svelte: several lines, smooth curves and steps, dots, dashes, and gaps where values are missing.
 group: Guides
 ---
 

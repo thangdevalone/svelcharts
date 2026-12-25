@@ -1,6 +1,7 @@
 <script lang="ts">
   import Code from '#lib/components/Code.svelte';
   import Sections from '#lib/components/Sections.svelte';
+  import Seo from '#lib/components/Seo.svelte';
 
   let { data } = $props();
 
@@ -9,10 +10,22 @@
   const words = (type: string) => type.split(/\b/);
 </script>
 
-<svelte:head>
-  <title>{data.title}: svelcharts API</title>
-  <meta name="description" content={data.summary} />
-</svelte:head>
+<Seo
+  title={'props' in data
+    ? `${data.title} for Svelte: props and example | svelcharts`
+    : `${data.title} | svelcharts API`}
+  description={'props' in data && data.props && data.props.length > 0
+    ? `${data.summary} The ${data.title} component of svelcharts: an example, and ${data.props.length === 1 ? 'its prop' : `all ${data.props.length} props`} with types and defaults.`
+    : 'props' in data
+      ? `${data.summary} The ${data.title} component of svelcharts, a chart library for Svelte, with an example.`
+      : data.summary}
+  trail={[
+    ['svelcharts', '/'],
+    ['Docs', '/docs/'],
+    ['API reference', '/docs/api/'],
+  ]}
+  name={data.title}
+/>
 
 <h1>{data.title}</h1>
 <p>{data.summary}</p>

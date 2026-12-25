@@ -63,6 +63,9 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content={data.canonical} />
   <meta property="og:image" content="{new URL(data.canonical).origin}/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A globe in orange with routes from Hanoi, and the words Charts for Svelte" />
   <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 

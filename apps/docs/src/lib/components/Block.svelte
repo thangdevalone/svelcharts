@@ -5,14 +5,15 @@
   import InView from '#lib/landing/InView.svelte';
   import CodeButtons from './CodeButtons.svelte';
 
-  let { block }: { block: BlockInfo } = $props();
+  /** The title is a heading below the one of the page or of its section. */
+  let { block, level = 3 }: { block: BlockInfo; level?: 2 | 3 } = $props();
 
   const Chart = $derived(componentOf(block.name));
 </script>
 
 <article id={block.name} class={{ wide: block.isWide, own: block.hasOwnHeader }}>
   <div class="bar">
-    <h3>{block.title}</h3>
+    <svelte:element this={`h${level}`} class="title">{block.title}</svelte:element>
     <CodeButtons
       title={block.title}
       load={() => fetch(`/charts/code/${block.name}.json`).then((response) => response.json())}
@@ -42,7 +43,7 @@
     display: flex;
     align-items: center;
   }
-  .bar h3 {
+  .bar .title {
     flex: 1;
     min-width: 0;
     margin: 0;

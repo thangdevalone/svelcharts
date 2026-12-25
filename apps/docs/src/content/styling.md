@@ -1,6 +1,7 @@
 ---
 title: Styling and dark mode
-description: Colours, CSS variables, classes and dark mode.
+search: Style charts in Svelte, with CSS variables and dark mode
+description: Give charts in Svelte your own colours with props, CSS variables and classes, and let them follow the dark mode of your page.
 group: Guides
 ---
 

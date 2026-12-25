@@ -7,6 +7,6 @@ export const entries = () => allPages.map(({ slug }) => ({ slug }));
 export const load = async ({ params }) => {
   const page = allPages.find(({ slug }) => slug === params.slug);
   if (!page) error(404, 'Not found');
-  const { title, description, body } = page;
-  return { title, description, ...(await renderMarkdown(body)) };
+  const { title, search, description, body } = page;
+  return { title, search, description, ...(await renderMarkdown(body)) };
 };

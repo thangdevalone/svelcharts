@@ -1,6 +1,7 @@
 ---
 title: Your own parts
-description: Draw your own components inside a chart, with its scales and its active point.
+search: Draw your own components in a Svelte chart
+description: Put your own Svelte components inside a chart. They read its scales, its size and its active point, and draw exactly where the data is.
 group: Guides
 ---
 

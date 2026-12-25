@@ -1,6 +1,7 @@
 ---
 title: Tooltip
-description: Format the tooltip, replace it, or fix it in place.
+search: Chart tooltips in Svelte: format, style or replace
+description: Format the values of a chart tooltip in Svelte, replace it with your own markup, keep it in one place, or show it from the start.
 group: Guides
 ---
 

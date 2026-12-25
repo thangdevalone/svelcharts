@@ -1,6 +1,7 @@
 ---
 title: Axes and grid
-description: Ranges, ticks, labels, time axes, logarithmic scales and several axes.
+search: Chart axes and grid in Svelte: ticks, time and log scales
+description: Set the range, ticks and labels of chart axes in Svelte. With time axes, logarithmic scales, several axes in one chart, and grid lines.
 group: Guides
 ---
 

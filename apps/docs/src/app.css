@@ -70,6 +70,10 @@ h3 {
   font-size: 1.1rem;
   margin: 2rem 0 0.5rem;
 }
+h2.small {
+  font-size: 1.1rem;
+  margin: 2rem 0 0.5rem;
+}
 h2,
 h3 {
   scroll-margin-top: var(--above);

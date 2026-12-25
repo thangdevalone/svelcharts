@@ -35,7 +35,8 @@
 
 <dialog bind:this={dialog} aria-label="Code of {title}" onclose={() => (isOpen = false)} closedby="any">
   <header>
-    <h2>{title}</h2>
+    <!-- Not a heading of the page while the window is closed. -->
+    {#if isOpen}<h2>{title}</h2>{/if}
     {#if files.length === 1}<button type="button" onclick={copy}>{isCopied ? 'Copied' : 'Copy'}</button>{/if}
     <button type="button" onclick={() => dialog.close()}>Close</button>
   </header>

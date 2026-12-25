@@ -1,6 +1,7 @@
 ---
 title: Svelte 3 and 4
-description: Use the charts in an app that still runs Svelte 3 or Svelte 4.
+search: Charts for Svelte 3 and Svelte 4
+description: Use the same charts in an app that still runs Svelte 3 or Svelte 4: import them from svelcharts/legacy, and see what is different there.
 group: Introduction
 ---
 

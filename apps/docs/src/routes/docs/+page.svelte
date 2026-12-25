@@ -1,15 +1,18 @@
 <script lang="ts">
   import Code from '#lib/components/Code.svelte';
   import Install from '#lib/components/Install.svelte';
+  import Seo from '#lib/components/Seo.svelte';
   import First from '#lib/examples/First.svelte';
 
   let { data } = $props();
 </script>
 
-<svelte:head>
-  <title>Get started: svelcharts</title>
-  <meta name="description" content="Install svelcharts and draw your first chart in Svelte." />
-</svelte:head>
+<Seo
+  title="Get started with charts in Svelte | svelcharts"
+  description="Install svelcharts and draw your first chart in Svelte: a line chart with axes, grid, legend and tooltip that fills its space. No stylesheet and no setup."
+  trail={[['svelcharts', '/']]}
+  name="Docs"
+/>
 
 <h1>Get started</h1>
 

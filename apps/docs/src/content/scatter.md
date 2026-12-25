@@ -1,6 +1,7 @@
 ---
 title: Scatter and bubbles
-description: Points by two or three values.
+search: Scatter and bubble charts in Svelte
+description: Draw points by two values, or bubbles by three, in Svelte. With several groups, shapes, trend lines and tooltips for each point.
 group: Guides
 ---
 

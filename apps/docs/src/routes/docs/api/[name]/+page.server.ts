@@ -251,15 +251,29 @@ export const load = async ({ params: { name } }) => {
   const typeNames = types.map((type) => type.name);
   if (name === 'functions') {
     const { sections } = await renderMarkdown(functions);
-    return { name, title: 'Functions', summary: 'Functions exported by svelcharts.', sections, typeNames };
+    return {
+      name,
+      title: 'Functions',
+      summary:
+        'Functions exported by svelcharts: register scales, pair points in animations, and read the scales and the active point of a chart.',
+      sections,
+      typeNames,
+    };
   }
   if (name === 'types') {
     const sections: Section[] = [];
     for (const type of types) {
-      sections.push({ type: 'html', html: `<h3 id="${type.name}">${type.name}</h3>` });
+      sections.push({ type: 'html', html: `<h2 id="${type.name}" class="small">${type.name}</h2>` });
       sections.push({ type: 'code', ...(await highlight(type.source, 'ts')) });
     }
-    return { name, title: 'Types', summary: 'Types that the tables of props refer to.', sections, typeNames };
+    return {
+      name,
+      title: 'Types',
+      summary:
+        'TypeScript types that the props of svelcharts refer to, from tooltip payloads to chart events and themes.',
+      sections,
+      typeNames,
+    };
   }
   const component = readApi().find((entry) => entry.name === name);
   if (!component) error(404, 'Not found');

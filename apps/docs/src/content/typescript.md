@@ -1,6 +1,7 @@
 ---
 title: TypeScript
-description: Types for props, snippets and events.
+search: Typed charts in Svelte with TypeScript
+description: Types for the props, snippets and events of svelcharts, so that TypeScript knows your data in tooltips, custom shapes and click handlers.
 group: Guides
 ---
 
