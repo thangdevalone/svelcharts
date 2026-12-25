@@ -2,12 +2,12 @@
   import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'svelcharts';
 
   const data = [
-    { skill: 'Speed', lena: 80, omar: 95 },
-    { skill: 'Stamina', lena: 92, omar: 70 },
-    { skill: 'Passing', lena: 74, omar: 62 },
+    { skill: 'Stamina', lena: 80, omar: 95 },
+    { skill: 'Speed', lena: 92, omar: 70 },
+    { skill: 'Skill', lena: 74, omar: 62 },
     { skill: 'Shooting', lena: 58, omar: 88 },
-    { skill: 'Defence', lena: 85, omar: 54 },
-    { skill: 'Heading', lena: 66, omar: 73 },
+    { skill: 'Power', lena: 85, omar: 54 },
+    { skill: 'Vision', lena: 66, omar: 73 },
   ];
 </script>
 

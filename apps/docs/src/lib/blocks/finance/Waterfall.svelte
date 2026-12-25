@@ -2,7 +2,7 @@
   import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'svelcharts';
 
   const steps = [
-    { name: 'Revenue', change: 1000 },
+    { name: 'Sales', change: 1000 },
     { name: 'Goods', change: -290 },
     { name: 'Staff', change: -330 },
     { name: 'Ads', change: -130 },
@@ -20,7 +20,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <BarChart {data} margin={{ top: 20, right: 0, bottom: 0, left: 0 }} title="From revenue to profit">
+  <BarChart {data} margin={{ top: 20, right: 0, bottom: 0, left: 0 }} title="From sales to profit">
     <XAxis dataKey="name" interval={0} tickLine={false} axisLine={false} tickMargin={10} fontSize={11} />
     <YAxis hide />
     <Tooltip variant="card" formatter={(_, __, { payload }) => `€${payload.change}k`} />

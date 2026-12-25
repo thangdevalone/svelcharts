@@ -2,12 +2,12 @@
   import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'svelcharts';
 
   const data = [
-    { month: 'January', visitors: 186 },
-    { month: 'February', visitors: 265 },
-    { month: 'March', visitors: 237 },
-    { month: 'April', visitors: 193 },
+    { month: 'Jan', visitors: 186 },
+    { month: 'Feb', visitors: 265 },
+    { month: 'Mar', visitors: 237 },
+    { month: 'Apr', visitors: 193 },
     { month: 'May', visitors: 209 },
-    { month: 'June', visitors: 254 },
+    { month: 'Jun', visitors: 254 },
   ];
 </script>
 

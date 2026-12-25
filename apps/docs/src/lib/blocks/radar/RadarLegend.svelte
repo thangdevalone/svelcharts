@@ -7,7 +7,7 @@
     { need: 'Speed', ours: 91, theirs: 68 },
     { need: 'Design', ours: 84, theirs: 75 },
     { need: 'Support', ours: 89, theirs: 57 },
-    { need: 'Features', ours: 70, theirs: 82 },
+    { need: 'Range', ours: 70, theirs: 82 },
   ];
 </script>
 

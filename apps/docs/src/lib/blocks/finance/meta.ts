@@ -31,7 +31,7 @@ export default {
     {
       name: 'Waterfall',
       title: 'Waterfall',
-      description: 'From revenue to profit, 2026',
+      description: 'From sales to profit, 2026',
       trend: '€190k are left in the end',
       note: 'In thousands of euros',
     },

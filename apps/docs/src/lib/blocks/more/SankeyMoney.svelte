@@ -7,11 +7,11 @@
     'Licences',
     'Revenue',
     'Profit',
-    'Overhead',
+    'Office',
     'Delivery',
     'Salaries',
     'Marketing',
-    'Office',
+    'Rent',
     'Hosting',
     'Support',
   ];
@@ -20,13 +20,13 @@
     ['Services', 'Revenue', 240],
     ['Licences', 'Revenue', 140],
     ['Revenue', 'Profit', 190],
-    ['Revenue', 'Overhead', 520],
+    ['Revenue', 'Office', 520],
     ['Revenue', 'Delivery', 290],
     ['Delivery', 'Hosting', 170],
     ['Delivery', 'Support', 120],
-    ['Overhead', 'Salaries', 330],
-    ['Overhead', 'Marketing', 130],
-    ['Overhead', 'Office', 60],
+    ['Office', 'Salaries', 330],
+    ['Office', 'Marketing', 130],
+    ['Office', 'Rent', 60],
   ] as const;
 
   const data = {

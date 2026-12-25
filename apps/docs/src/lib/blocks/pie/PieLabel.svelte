@@ -16,12 +16,14 @@
       {data}
       dataKey="visits"
       nameKey="source"
-      outerRadius="68%"
+      outerRadius="62%"
       stroke="#fff"
       strokeWidth={2}
       labelLine={false}
       label={{
         fill: '#71717a',
+        // Narrow, so that the share goes below the name.
+        width: 44,
         offsetRadius: 14,
         formatter: (_, { name, percent = 0 }) => `${name} ${Math.round(percent * 100)}%`,
       }}

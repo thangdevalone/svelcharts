@@ -14,7 +14,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <RadarChart {data} outerRadius="72%" title="Cars per hour of the day">
+  <RadarChart {data} outerRadius="68%" title="Cars per hour of the day">
     <PolarGrid gridType="circle" radialLines={false} fill="var(--chart-5)" fillOpacity={0.35} stroke="#fff" />
     <PolarAngleAxis dataKey="hour" axisLine={false} tickLine={false} tick={{ fill: '#71717a' }} />
     <Tooltip variant="card" />

@@ -15,10 +15,14 @@
     <Pie
       {data}
       dataKey="value"
-      outerRadius="68%"
+      outerRadius="62%"
       stroke="#fff"
       strokeWidth={2}
-      label={{ formatter: (_, sector) => `${sector.name} ${Math.round((sector.percent ?? 0) * 100)}%` }}
+      label={{
+        width: 46,
+        fontSize: 12,
+        formatter: (_, sector) => `${sector.name} ${Math.round((sector.percent ?? 0) * 100)}%`,
+      }}
     />
   </PieChart>
 </ResponsiveContainer>

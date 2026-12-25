@@ -17,10 +17,14 @@
     {#snippet content({ x, y, width, height, name, value, children, fill })}
       {#if !children}
         <rect {x} {y} {width} {height} rx="6" fill={String(fill)} stroke="#fff" stroke-width="3" />
-        {#if width > 62 && height > 40}
+        <!-- A text is left out when its tile has no room for it. -->
+        {@const letters = (width - 18) / 6.5}
+        {#if height > 44 && name.length <= letters}
           <text x={x + 10} y={y + 22} fill="#fff" font-size="13">
             {name}
-            <tspan x={x + 10} dy="17" fill-opacity="0.85">{value} GB</tspan>
+            {#if `${value} GB`.length <= letters}
+              <tspan x={x + 10} dy="17" fill-opacity="0.85">{value} GB</tspan>
+            {/if}
           </text>
         {/if}
       {/if}

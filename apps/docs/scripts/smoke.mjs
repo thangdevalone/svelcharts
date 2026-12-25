@@ -293,6 +293,51 @@ async function swipe() {
   await context.close();
 }
 
+/** Charts to copy must look right on a small phone too: no text is cut off, covers another, or leaves its tile. */
+async function fit(width, visited) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+  for (const path of visited) {
+    await page.goto(origin + path, { waitUntil: 'load' });
+    await page.waitForTimeout(200);
+    const wrong = await page.evaluate(async () => {
+      const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+      // Charts are drawn when they come into view.
+      for (let y = 0; y < document.body.scrollHeight; y += 700) {
+        scrollTo(0, y);
+        await wait(35);
+      }
+      await wait(500);
+      const found = [];
+      for (const svg of document.querySelectorAll('.recharts-wrapper > svg')) {
+        const name = svg.closest('article[id], section[id]')?.id ?? svg.querySelector('title')?.textContent ?? '';
+        const all = svg.getBoundingClientRect();
+        // The box around a text on a curve says nothing about where its letters are.
+        const texts = [...svg.querySelectorAll('text:not(:has(textPath))')]
+          .filter((text) => text.textContent.trim() && text.checkVisibility({ opacityProperty: true }))
+          .map((text) => [text.textContent.trim(), text.getBoundingClientRect()]);
+        const isIn = (a, b, by) =>
+          a.left >= b.left - by && a.right <= b.right + by && a.top >= b.top - by && a.bottom <= b.bottom + by;
+        const tiles = name.startsWith('Treemap')
+          ? [...svg.querySelectorAll('rect')].map((rect) => rect.getBoundingClientRect())
+          : undefined;
+        for (const [i, [text, box]] of texts.entries()) {
+          if (!isIn(box, all, 4)) found.push(`${name}: "${text}" is cut off`);
+          if (tiles && !tiles.some((tile) => isIn(box, tile, 1))) found.push(`${name}: "${text}" leaves its tile`);
+          for (const [other, around] of texts.slice(i + 1)) {
+            const x = Math.min(box.right, around.right) - Math.max(box.left, around.left);
+            const y = Math.min(box.bottom, around.bottom) - Math.max(box.top, around.top);
+            if (x > 2 && y > 5) found.push(`${name}: "${text}" and "${other}" cover each other`);
+          }
+        }
+      }
+      return found;
+    });
+    problems.push(...wrong.map((text) => `${path} at ${width}px, ${text}`));
+  }
+  await page.close();
+}
+
+const charts = paths.filter((path) => path === '/' || path === '/examples/' || path.startsWith('/charts/'));
 const half = Math.ceil(paths.length / 2);
 await Promise.all([
   visit({ width: 375, height: 812 }, paths.slice(0, half)),
@@ -303,6 +348,8 @@ await Promise.all([
   tryPlayground(),
   ...(engine === 'chromium' ? [swipe()] : []),
 ]);
+// Afterwards, because many pages at once are too much for a small computer.
+if (engine === 'chromium') await Promise.all([320, 390, 1280].map((width) => fit(width, charts)));
 await browser.close();
 await server.close();
 

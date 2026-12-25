@@ -10,8 +10,8 @@
   } from 'svelcharts';
 
   const data = [
-    { topic: 'Food', score: 88 },
     { topic: 'Service', score: 92 },
+    { topic: 'Food', score: 88 },
     { topic: 'Rooms', score: 79 },
     { topic: 'Location', score: 95 },
     { topic: 'Price', score: 71 },

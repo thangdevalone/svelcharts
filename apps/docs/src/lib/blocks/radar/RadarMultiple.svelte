@@ -2,12 +2,12 @@
   import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'svelcharts';
 
   const data = [
-    { taste: 'Body', espresso: 9, filter: 5 },
-    { taste: 'Sweetness', espresso: 6, filter: 7 },
-    { taste: 'Acidity', espresso: 4, filter: 8 },
     { taste: 'Bitterness', espresso: 8, filter: 3 },
+    { taste: 'Body', espresso: 9, filter: 5 },
+    { taste: 'Fruit', espresso: 4, filter: 8 },
+    { taste: 'Sweetness', espresso: 6, filter: 7 },
     { taste: 'Aroma', espresso: 7, filter: 8 },
-    { taste: 'Aftertaste', espresso: 8, filter: 6 },
+    { taste: 'Finish', espresso: 8, filter: 6 },
   ];
 </script>
 

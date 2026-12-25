@@ -6,7 +6,7 @@
     { area: 'Code', done: 85 },
     { area: 'Tests', done: 66 },
     { area: 'Docs', done: 78 },
-    { area: 'Launch', done: 52 },
+    { area: 'Beta', done: 52 },
   ];
 </script>
 

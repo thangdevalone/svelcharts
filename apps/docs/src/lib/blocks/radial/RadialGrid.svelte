@@ -11,7 +11,7 @@
 </script>
 
 <ResponsiveContainer width="100%" height={230} initialDimension={{ width: 340, height: 230 }}>
-  <RadialBarChart {data} innerRadius={30} outerRadius={88} startAngle={90} endAngle={-270} title="Visitors by browser">
+  <RadialBarChart {data} innerRadius={30} outerRadius={82} startAngle={90} endAngle={-270} title="Visitors by browser">
     <PolarGrid gridType="circle" stroke="#ededf0" />
     <PolarAngleAxis
       type="number"
