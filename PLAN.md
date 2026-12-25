@@ -68,11 +68,11 @@ Chi tiết: [02-architecture.md](docs/plan/02-architecture.md), [03-rendering-an
 
 svelte 5.63, vite 8.4, vitest 5.1, vite-plugin-svelte 7.4, kit 3.6 (docs), `@sveltejs/package` 3.0.3, TypeScript 6.0.3 (typescript-eslint chưa nhận bản 7). Các bản này khớp yêu cầu phiên bản của nhau, nhưng chưa cài thử cùng nhau.
 
-Dependency khi phát hành: `d3-shape`, `es-toolkit`, `esm-env`.
+Dependency khi phát hành: `esm-env`.
 
 ## 4. Lộ trình
 
-Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.modern-ui.org, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Đã phát hành 0.8.0.
+Mỗi giai đoạn chỉ xong khi đạt cột "Điều kiện qua". **Hiện tại: xong giai đoạn 0 đến 6, có trang giới thiệu và tài liệu (`apps/docs`, chạy ở https://svelcharts.modern-ui.org, tự cập nhật khi đẩy lên `main`). Tiếp theo: giai đoạn 7.** Đã phát hành 0.9.0.
 
 | GĐ | Nội dung | Điều kiện qua |
 |---|---|---|

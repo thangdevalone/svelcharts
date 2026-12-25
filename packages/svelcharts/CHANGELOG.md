@@ -1,5 +1,11 @@
 # svelcharts
 
+## 0.9.0
+
+### Minor Changes
+
+- 6a7d2e9: Charts are 15% smaller: a line chart with axes, grid and tooltip is 50 KB with gzip instead of 59 KB, as fast as before. `d3-shape` and `es-toolkit` are no longer installed with svelcharts. Curves and symbols of d3 still work. If you import from `d3-shape` yourself, install it in your app.
+
 ## 0.8.0
 
 ### Minor Changes
