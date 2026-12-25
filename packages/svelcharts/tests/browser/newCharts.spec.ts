@@ -180,6 +180,7 @@ describe('a map that can be zoomed', () => {
     wrapper().dispatchEvent(new PointerEvent(type, init));
     await settle();
   };
+  /** Returns where the marker is before the fingers let go. After that the map changes its shape by itself. */
   const pinch = async (from: number, to: number) => {
     await pointer('pointerdown', 1, 250 - from, 150);
     await pointer('pointerdown', 2, 250 + from, 150);
@@ -187,8 +188,10 @@ describe('a map that can be zoomed', () => {
       await pointer('pointermove', 1, 250 - from - ((to - from) * i) / 4, 150);
       await pointer('pointermove', 2, 250 + from + ((to - from) * i) / 4, 150);
     }
+    const held = marker();
     await pointer('pointerup', 1, 250 - to, 150);
     await pointer('pointerup', 2, 250 + to, 150);
+    return held;
   };
   /** Until the map has become flat, or is bent again. */
   const bend = () => new Promise((resolve) => setTimeout(resolve, 700));
@@ -199,8 +202,7 @@ describe('a map that can be zoomed', () => {
     expect(wrapper().style.touchAction).toBe('pan-y');
     const before = marker();
     const dots = land();
-    await pinch(30, 60);
-    const after = marker();
+    const after = await pinch(30, 60);
     expect((after.x - 250) / (before.x - 250)).toBeCloseTo(2, 1);
     expect((after.y - 150) / (before.y - 150)).toBeCloseTo(2, 1);
     expect(after.size).toBeCloseTo(before.size);
@@ -212,8 +214,7 @@ describe('a map that can be zoomed', () => {
   it('becomes flat when the reader zooms, and is bent again as a whole', async () => {
     await start({ kind: 'regions', zoomable: true });
     const first = marker();
-    await pinch(30, 60);
-    const zoomed = marker();
+    const zoomed = await pinch(30, 60);
     // Hanoi is far from the middle, where the sides lean. In a flat map it is somewhere else.
     await vi.waitFor(() => expect(Math.abs(marker().x - zoomed.x)).toBeGreaterThan(5));
     await pinch(100, 10);

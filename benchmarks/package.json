@@ -22,5 +22,8 @@
     "svelteplot": "0.14.2",
     "tachometer": "0.7.2",
     "vite": "8.4.5"
+  },
+  "overrides": {
+    "koa": "3.3.1"
   }
 }
