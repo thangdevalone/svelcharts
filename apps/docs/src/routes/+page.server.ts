@@ -1,3 +1,4 @@
+import { bench } from '#lib/bench.server.js';
 import { installCommands } from '#lib/install.server.js';
 import type { Templates } from '#lib/landing/Playground.svelte';
 import orders from '#lib/landing/Orders.svelte?raw';
@@ -117,6 +118,7 @@ async function templates(): Promise<Templates> {
 const first = orders.replace(/ initialDimension=\{\{.*?\}\}/, '');
 
 export const load = async () => ({
+  bench,
   install: await installCommands(),
   templates: await templates(),
   orders: await highlight(first),

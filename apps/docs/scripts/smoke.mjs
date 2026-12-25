@@ -205,6 +205,10 @@ async function tryPlayground() {
   await page.goto(`${origin}/`, { waitUntil: 'load' });
   await page.waitForTimeout(300);
   const card = page.locator('#BarInteractive');
+  // It starts when it comes into view.
+  await card.scrollIntoViewIfNeeded();
+  await card.locator('.recharts-bar-rectangle').first().waitFor();
+  await page.waitForTimeout(1200);
   const [first] = await card
     .locator('.recharts-bar-rectangle path')
     .evaluateAll((bars) => bars.map((b) => b.getAttribute('d')));

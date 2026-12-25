@@ -7,7 +7,7 @@
   import Palette from '#lib/components/Palette.svelte';
   import Seo from '#lib/components/Seo.svelte';
   import { github, npm } from '#lib/links.js';
-  import Compare from '#lib/landing/Compare.svelte';
+  import Speed from '#lib/landing/Speed.svelte';
   import HeroGlobe from '#lib/landing/HeroGlobe.svelte';
   import InView from '#lib/landing/InView.svelte';
   import Orders from '#lib/landing/Orders.svelte';
@@ -77,6 +77,38 @@
     </div>
   </section>
 
+  <section class="speed container">
+    <h2>Faster than Recharts, about half the size</h2>
+    <p class="lead">
+      The same charts in both libraries: svelcharts is faster in {data.bench.faster} of {data.bench.count} tests, and as fast
+      in the other. The components and props have the same names, so
+      <a href="/docs/migrate/">moving over takes few changes</a>.
+    </p>
+    <Speed bench={data.bench} />
+    <h3 class="hidden">How this was measured</h3>
+    <dl>
+      <div>
+        <dt>Tool</dt>
+        <dd>
+          Our own <a href="{github}/tree/main/packages/parity/bench">open benchmark</a>, run by Playwright in Chrome 159
+          on a desktop
+        </dd>
+      </div>
+      <div>
+        <dt>Time</dt>
+        <dd>How long the main thread is busy, from the Chrome DevTools Protocol. The median of 3 to 9 runs</dd>
+      </div>
+      <div>
+        <dt>Versions</dt>
+        <dd>Recharts 3.11.3 with React 19, svelcharts with Svelte 5. Production builds by Vite</dd>
+      </div>
+      <div>
+        <dt>Try it yourself</dt>
+        <dd><a href="/docs/performance/#compared-with-recharts">All measurements, and how to run them</a></dd>
+      </div>
+    </dl>
+  </section>
+
   <section class="examples" aria-labelledby="examples">
     <div class="container">
       <h2 id="examples" class="hidden">Svelte charts to copy</h2>
@@ -115,28 +147,6 @@
     </p>
     <Playground templates={data.templates} />
   </section>
-
-  <section class="container">
-    <h2>Smaller and faster than Recharts</h2>
-    <p class="lead">
-      The names of components and props are the same, so your charts move over with few changes.
-      <a href="/docs/migrate/">Read the migration guide</a>
-    </p>
-    <div class="sides">
-      <div>
-        <h3>Drawing 10,000 points</h3>
-        <Compare title="Main thread time" unit="ms" svelcharts={28} recharts={208} />
-      </div>
-      <div>
-        <h3>Download size of a line chart</h3>
-        <Compare title="Size with gzip" unit="KB" svelcharts={62.3} recharts={117.7} />
-      </div>
-    </div>
-    <p class="note">
-      Recharts 3.11.3 in Chrome 159 on a desktop, svelcharts with Svelte 5. Sizes are with gzip, without the framework.
-      <a href="/docs/performance/#compared-with-recharts">See all measurements</a>
-    </p>
-  </section>
 </div>
 
 <style>
@@ -174,6 +184,9 @@
   .hero .button {
     padding: 0.8rem 1.4rem;
     border-radius: 10px;
+  }
+  .speed {
+    padding-block: 3.5rem 5rem;
   }
   .all {
     margin: 2rem 0 0;
@@ -218,22 +231,13 @@
     font-size: clamp(1.6rem, 3vw, 2.1rem);
     letter-spacing: -0.03em;
   }
-  h3 {
-    margin: 0 0 1rem;
-    font-size: 1.05rem;
-  }
   .lead {
     max-width: 46rem;
     margin: 0 0 2.25rem;
     font-size: 1.1rem;
   }
-  .pair,
-  .sides {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 3.5rem;
-  }
   .pair {
+    display: grid;
     grid-template-columns: minmax(0, 13fr) minmax(0, 9fr);
     align-items: center;
     gap: 2rem 2.5rem;
@@ -263,10 +267,21 @@
   .versions + :global(.code) {
     margin-block: 0.5rem 0;
   }
-  .note {
-    margin: 1.25rem 0 0;
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+    margin: 2.75rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  dt {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  dd {
+    margin: 0.15rem 0 0;
     color: var(--muted);
-    font-size: 0.93rem;
   }
 
   /* The colours of the series are too light for text. The mark beside it tells which one it is. */
@@ -275,6 +290,9 @@
   }
 
   @media (max-width: 900px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     section {
       padding-top: 4.5rem;
     }
@@ -287,8 +305,7 @@
     .board > :global(:is(#SankeyMoney, #MapDotsRoutes, #CandleVolume)) {
       grid-column: 1 / -1;
     }
-    .pair,
-    .sides {
+    .pair {
       grid-template-columns: minmax(0, 1fr);
     }
   }

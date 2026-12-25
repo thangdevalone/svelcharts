@@ -24,7 +24,7 @@ A chart is a few hundred pixels wide, so beyond some thousand points, more of th
 
 ## Compared with Recharts
 
-Production builds in Chrome 159 on a desktop computer, the same chart in both libraries. The time is what the page is busy, and less is better:
+The same chart in both libraries, with production builds by Vite, in Chrome 159 on a desktop computer. The [benchmark](https://github.com/thangdevalone/svelcharts/tree/main/packages/parity/bench) is our own. It controls the browser with [Playwright](https://playwright.dev) and reads from the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/tot/Performance/) how long the main thread was busy (`TaskDuration`). Every number is the median of 3 to 9 runs, each with new data. Less is better:
 
 |                                       | svelcharts | Recharts 3.11.3 | Faster   |
 | ------------------------------------- | ---------- | --------------- | -------- |
@@ -61,4 +61,4 @@ The first rows are the time until a chart is drawn. A screen with 60 Hz has 16.7
 | On a server: line with 1,000 points | 1.6 ms     |
 | On a server: dot map                | 6.9 ms     |
 
-Your numbers will differ. The [benchmark](https://github.com/thangdevalone/svelcharts/tree/main/packages/parity/bench) is in the repository. Run it with `pnpm --filter @svelcharts/parity run bench 1`, where 4 instead of 1 stands for a computer that is four times slower.
+Your numbers will differ. To run the benchmark, clone the repository, install and build it, and start it with `pnpm --filter @svelcharts/parity run bench 1`, where 4 instead of 1 stands for a computer that is four times slower.
