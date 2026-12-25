@@ -6,6 +6,14 @@
   "outputDirectory": "apps/docs/build",
   "trailingSlash": true,
   "rewrites": [{ "source": "/mcp/", "destination": "/api/mcp/" }],
+  "redirects": [
+    {
+      "source": "/:path((?!mcp|api).*)",
+      "has": [{ "type": "host", "value": "svelcharts.vercel.app" }],
+      "destination": "https://svelcharts.modern-ui.org/:path",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

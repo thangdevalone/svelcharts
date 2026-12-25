@@ -6,7 +6,7 @@ import { chartShape, chartSpec } from './spec.js';
 import { toSvelte } from './svelte.js';
 import { toSvg } from './svg.js';
 
-const SITE = 'https://svelcharts.vercel.app';
+const SITE = 'https://svelcharts.modern-ui.org';
 
 const instructions = `svelcharts turns data into charts that look good without tuning.
 

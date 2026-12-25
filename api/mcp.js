@@ -1,4 +1,4 @@
-// The MCP server on Vercel, at https://svelcharts.vercel.app/mcp/
+// The MCP server on Vercel, at https://svelcharts.modern-ui.org/mcp/
 import { handle } from '../packages/mcp/dist/http.js';
 
 export const GET = handle;

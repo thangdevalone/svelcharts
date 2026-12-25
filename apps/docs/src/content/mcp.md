@@ -14,12 +14,12 @@ You get one of two things:
 
 ## Connect it
 
-The address is `https://svelcharts.vercel.app/mcp/`. There is no account and no key.
+The address is `https://svelcharts.modern-ui.org/mcp/`. There is no account and no key.
 
 **Claude Code**
 
 ```bash
-claude mcp add --transport http svelcharts https://svelcharts.vercel.app/mcp/
+claude mcp add --transport http svelcharts https://svelcharts.modern-ui.org/mcp/
 ```
 
 **Claude on the web and on the desktop:** open Settings, then Connectors, add a custom connector, and paste the address.
@@ -29,7 +29,7 @@ claude mcp add --transport http svelcharts https://svelcharts.vercel.app/mcp/
 ```json
 {
   "mcpServers": {
-    "svelcharts": { "url": "https://svelcharts.vercel.app/mcp/" }
+    "svelcharts": { "url": "https://svelcharts.modern-ui.org/mcp/" }
   }
 }
 ```
@@ -39,7 +39,7 @@ claude mcp add --transport http svelcharts https://svelcharts.vercel.app/mcp/
 ```json
 {
   "servers": {
-    "svelcharts": { "type": "http", "url": "https://svelcharts.vercel.app/mcp/" }
+    "svelcharts": { "type": "http", "url": "https://svelcharts.modern-ui.org/mcp/" }
   }
 }
 ```
@@ -55,7 +55,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
 const client = new Client({ name: 'my-app', version: '1.0.0' });
-await client.connect(new StreamableHTTPClientTransport(new URL('https://svelcharts.vercel.app/mcp/')));
+await client.connect(new StreamableHTTPClientTransport(new URL('https://svelcharts.modern-ui.org/mcp/')));
 
 const { content } = await client.callTool({
   name: 'make_chart',

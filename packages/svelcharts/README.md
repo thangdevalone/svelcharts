@@ -5,8 +5,8 @@
 **Charts for Svelte, with the API of Recharts.** Build a chart from components: axes, a grid, lines, bars. It renders on
 the server and works with mouse, touch and keyboard.
 
-[Documentation](https://svelcharts.vercel.app/docs/) · [Charts to copy](https://svelcharts.vercel.app/charts/) · [API](https://svelcharts.vercel.app/docs/api/) ·
-[Coming from Recharts](https://svelcharts.vercel.app/docs/migrate/)
+[Documentation](https://svelcharts.modern-ui.org/docs/) · [Charts to copy](https://svelcharts.modern-ui.org/charts/) · [API](https://svelcharts.modern-ui.org/docs/api/) ·
+[Coming from Recharts](https://svelcharts.modern-ui.org/docs/migrate/)
 
 ![Bars with a forecast, a dot map with routes, a donut, lines, a treemap and a heatmap, drawn by svelcharts](https://raw.githubusercontent.com/thangdevalone/svelcharts/main/docs/images/charts.png)
 
@@ -17,7 +17,7 @@ npm install svelcharts
 ```
 
 There is nothing to configure and no stylesheet to import. With Svelte 5 (5.58.1 or later) import from `svelcharts`. With
-Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.vercel.app/docs/older-svelte/).
+Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.modern-ui.org/docs/older-svelte/).
 
 ## Your first chart
 
@@ -80,7 +80,7 @@ Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.vercel.app/do
 </Tooltip>
 ```
 
-**Components.** Draw anything inside a chart, with its scales: see [your own parts](https://svelcharts.vercel.app/docs/hooks/).
+**Components.** Draw anything inside a chart, with its scales: see [your own parts](https://svelcharts.modern-ui.org/docs/hooks/).
 
 ## Why this one
 
@@ -88,13 +88,13 @@ Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.vercel.app/do
   every change and agree to 0.01 pixels.
 - **Server rendering.** With SvelteKit the finished chart is in the HTML, and it does not flicker when the page starts.
 - **Fast.** 10,000 points appear in 28 ms, compared with 208 ms in Recharts, and the bundle of a typical line chart is
-  half as large. [How this was measured](https://svelcharts.vercel.app/docs/performance/)
+  half as large. [How this was measured](https://svelcharts.modern-ui.org/docs/performance/)
 - **Accessible.** Arrow keys move from point to point, screen readers hear the values, reduced motion is respected.
 
 ## Status
 
 This is an early release. Until version 1.0, an update may change how something works; the
-[changelog](https://svelcharts.vercel.app/docs/changelog/) says so. Automated tests run in Chrome, Firefox and WebKit, the engine of Safari. Real
+[changelog](https://svelcharts.modern-ui.org/docs/changelog/) says so. Automated tests run in Chrome, Firefox and WebKit, the engine of Safari. Real
 phones and screen readers have not been tested yet.
 
 Bugs and ideas are welcome in the [issues](https://github.com/thangdevalone/svelcharts/issues).
