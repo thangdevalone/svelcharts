@@ -1,6 +1,6 @@
 // Opens every page of the built site on a phone and on a desktop: no errors, no broken links, nothing too wide, and
 // the examples react.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as playwright from 'playwright';
 import { preview } from 'vite';
@@ -38,6 +38,8 @@ for (const [path, text] of html) {
   expect('a description of at least 50 letters', description.length >= 50);
   for (const name of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card'])
     expect(name, head.includes(`="${name}"`));
+  const picture = new URL(/property="og:image" content="([^"]+)"/.exec(head)[1]).pathname;
+  expect(`no picture ${picture}, see scripts/og.mjs`, existsSync(build + picture));
   expect('its own address', new URL(/rel="canonical" href="([^"]+)"/.exec(head)[1]).pathname === path);
   const levels = [
     ...body
@@ -89,7 +91,19 @@ async function use() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const expect = (what, isTrue) => isTrue || problems.push(`/examples/: ${what} does not work`);
   await page.goto(`${origin}/examples/`, { waitUntil: 'load' });
-  await page.waitForTimeout(300);
+  // Charts start when they come into view.
+  const asleep = await page.evaluate(async () => {
+    const found = [];
+    for (const card of document.querySelectorAll('section[id]')) {
+      card.scrollIntoView({ block: 'center' });
+      const isAwake = () => card.querySelector('.recharts-wrapper')?.checkVisibility({ visibilityProperty: true });
+      for (let i = 0; i < 200 && !isAwake(); i++) await new Promise((resolve) => setTimeout(resolve, 25));
+      if (!isAwake()) found.push(card.id);
+    }
+    return found;
+  });
+  expect(`starting ${asleep.join(', ')}`, asleep.length === 0);
+  await page.waitForTimeout(500);
 
   const chart = (id) => page.locator(`#${id} .recharts-wrapper`);
   await chart('CustomTooltip').hover({ position: { x: 200, y: 100 } });
@@ -271,6 +285,8 @@ async function swipe() {
   await page.goto(`${origin}/examples/`, { waitUntil: 'load' });
   await page.waitForTimeout(500);
   const chart = page.locator('#Simple .recharts-wrapper');
+  await page.locator('#Simple').scrollIntoViewIfNeeded();
+  await chart.waitFor();
   await chart.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   const { x, y, width } = await chart.boundingBox();
@@ -284,6 +300,8 @@ async function swipe() {
   expect('scrolling the page over a chart', (await page.evaluate(() => scrollY)) > before + 50);
 
   const handle = page.locator('#BrushChart .recharts-brush-traveller').first();
+  await page.locator('#BrushChart').scrollIntoViewIfNeeded();
+  await handle.waitFor();
   await handle.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   const box = await handle.boundingBox();

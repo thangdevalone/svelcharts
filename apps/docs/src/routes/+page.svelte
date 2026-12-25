@@ -73,7 +73,7 @@
           <a class="button" href="/charts/">Browse charts</a>
         </p>
       </div>
-      <HeroGlobe />
+      <InView component={HeroGlobe} id="HeroGlobe" />
     </div>
   </section>
 
@@ -102,7 +102,7 @@
           </div>
           <Code {...isOld ? data.ordersOld : data.orders} label="Source of the chart" />
         </div>
-        <InView><Orders /></InView>
+        <InView component={Orders} id="Orders" />
       </div>
     </div>
   </section>

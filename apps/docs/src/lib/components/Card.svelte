@@ -1,4 +1,5 @@
 <script lang="ts">
+  import InView from '#lib/landing/InView.svelte';
   import CodeButtons from './CodeButtons.svelte';
   import { components } from './Example.svelte';
 
@@ -21,7 +22,7 @@
     </div>
     <p>{description}</p>
   </header>
-  <div class="chart"><div><Chart /></div></div>
+  <div class="chart"><InView component={Chart} id={name} /></div>
 </section>
 
 <style>

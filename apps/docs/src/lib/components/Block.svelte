@@ -20,7 +20,7 @@
     />
   </div>
   {#if block.trend && !block.hasOwnHeader}<p class="finding">{block.trend}</p>{/if}
-  <div class="chart"><InView><Chart /></InView></div>
+  <div class="chart"><InView component={Chart} id={block.name} /></div>
   {#if !block.hasOwnHeader}
     <p class="about">{block.description}{block.note ? `. ${block.note}` : ''}</p>
   {/if}
