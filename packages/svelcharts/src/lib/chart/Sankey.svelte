@@ -54,7 +54,7 @@
 </script>
 
 <script lang="ts">
-  import get from 'es-toolkit/compat/get';
+  import { get } from '../core/util/get.js';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
   import ChartRoot from './ChartRoot.svelte';
   import SankeyDiagram from './SankeyDiagram.svelte';

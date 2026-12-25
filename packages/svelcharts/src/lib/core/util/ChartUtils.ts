@@ -1,16 +1,7 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/util/ChartUtils.ts
 
-import {
-  type Series,
-  type SeriesPoint,
-  stack as shapeStack,
-  stackOffsetExpand,
-  stackOffsetNone,
-  stackOffsetSilhouette,
-  stackOffsetWiggle,
-  stackOrderNone,
-} from 'd3-shape';
-import get from 'es-toolkit/compat/get';
+import type { Series, SeriesPoint } from 'd3-shape';
+import { get } from './get.js';
 import { sortBy } from './sortBy.js';
 import { isOutsidePosition } from '../cartesian/getCartesianPosition.js';
 import type { ValueType } from '../component/DefaultTooltipContent.js';
@@ -21,6 +12,14 @@ import { findEntryInArray, isNan, isNotNil, isNullish, isNumOrStr, isNumber } fr
 import { getSliced } from './getSliced.js';
 import { isWellBehavedNumber } from './isWellBehavedNumber.js';
 import type { RechartsScale } from './scale/RechartsScale.js';
+import {
+  stack,
+  type StackOffset,
+  stackOffsetExpand,
+  stackOffsetNone,
+  stackOffsetSilhouette,
+  stackOffsetWiggle,
+} from './stacks/stack.js';
 import type { StackGroup } from './stacks/stackTypes.js';
 import type {
   AxisDomainTypeInput,
@@ -364,7 +363,7 @@ export const truncateByDomain = (
  * @param {Array} series from d3-shape Stack
  * @return {Array} series with applied offset
  */
-export const offsetSign: OffsetAccessor = (series) => {
+export const offsetSign: StackOffset = (series) => {
   const n = series.length;
   if (n <= 0) {
     return;
@@ -409,7 +408,7 @@ export const offsetSign: OffsetAccessor = (series) => {
  * @param {Array} series from d3-shape Stack
  * @return {Array} series with applied offset
  */
-export const offsetPositive: OffsetAccessor = (series) => {
+export const offsetPositive: StackOffset = (series) => {
   const n = series.length;
   if (n <= 0) {
     return;
@@ -442,13 +441,7 @@ export const offsetPositive: OffsetAccessor = (series) => {
   }
 };
 
-/**
- * Function type to compute offset for stacked data.
- * Receives all stacked series at once, and mutates them in place.
- */
-type OffsetAccessor = (series: Array<Series<Record<string, unknown>, DataKey<unknown>>>, order: number[]) => void;
-
-const STACK_OFFSET_MAP: Record<StackOffsetType, OffsetAccessor> = {
+const STACK_OFFSET_MAP: Record<StackOffsetType, StackOffset> = {
   sign: offsetSign,
   expand: stackOffsetExpand,
   none: stackOffsetNone,
@@ -462,14 +455,12 @@ export const getStackedData = (
   dataKeys: ReadonlyArray<DataKey<any>>,
   offsetType: StackOffsetType,
 ): ReadonlyArray<Series<Record<string, unknown>, DataKey<any>>> => {
-  const offsetAccessor: OffsetAccessor = STACK_OFFSET_MAP[offsetType] ?? stackOffsetNone;
-  const stack = shapeStack<Record<string, unknown>, DataKey<any>>()
-    .keys(dataKeys)
-    .value((d, key) => Number(getValueByDataKey(d, key, 0)))
-    .order(stackOrderNone)
-    .offset(offsetAccessor);
-
-  const result = stack(data);
+  const result = stack(
+    data,
+    dataKeys,
+    (entry, key) => Number(getValueByDataKey(entry, key, 0)),
+    STACK_OFFSET_MAP[offsetType] ?? stackOffsetNone,
+  );
 
   // Post-process ranged data: if value is an array of two numbers, use them directly without stacking
   result.forEach((series, seriesIndex) => {

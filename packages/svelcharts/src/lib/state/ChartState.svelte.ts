@@ -10,20 +10,27 @@ import type { BaseAxisWithScale } from '../core/state/selectors/axisSelectors.js
 import type { ChartData, ChartDataState } from '../core/state/chartDataSlice.js';
 import type { ErrorBarsSettings, ErrorBarsState } from '../core/state/errorBarSlice.js';
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
-import type { TooltipPayloadSearcher } from '../core/state/tooltipSlice.js';
+import type { TooltipIndex, TooltipPayloadConfiguration, TooltipPayloadSearcher } from '../core/state/tooltipSlice.js';
 import type LabelText from '../component/LabelText.svelte';
 import type { LegendSettings } from '../core/state/legendSlice.js';
+import { combineCartesianCoordinateForDefaultIndex } from '../core/state/selectors/combiners/combineCoordinateForDefaultIndex.js';
+import { combineActiveCartesianProps } from '../core/state/selectors/selectors.js';
+import { getCartesianCursorPoints, type getCursorPoints } from '../core/util/cursor/getCursorPoints.js';
 import { combineChartOffsetInternal } from '../core/state/selectors/combiners/cartesianLayout.js';
 import type { SyncMethod } from '../core/synchronisation/types.js';
 import type { CSSProperties } from '../core/platform.js';
 import { getBandSizeOfAxis, isCategoricalAxis } from '../core/util/ChartUtils.js';
 import type {
   CartesianLayout,
+  Coordinate,
   LayoutType,
   Margin,
+  PolarCoordinate,
   PolarViewBoxRequired,
+  RelativePointer,
   Size,
   StackOffsetType,
+  TickItem,
   TooltipEventType,
 } from '../core/util/types.js';
 import type { ChartTheme } from '../theme/ChartTheme.js';
@@ -194,6 +201,31 @@ export class ChartState extends Registry {
   }
   get polarViewBox(): PolarViewBoxRequired | undefined {
     return undefined;
+  }
+
+  // Round charts replace these three. The others do without everything about angles.
+  /** Where the tooltip goes for an entry of the data that was not chosen with the pointer. */
+  placeOf(index: TooltipIndex | undefined, series: readonly TooltipPayloadConfiguration[]) {
+    const { width, height, layout, offset, tooltipAxis } = this;
+    const ticks = tooltipAxis.tooltipTicks;
+    return combineCartesianCoordinateForDefaultIndex(width, height, layout, offset, ticks, index, series) as
+      Coordinate | PolarCoordinate | undefined;
+  }
+  /** The entry of the data next to the pointer. */
+  pointNextTo(pointer: RelativePointer, orderedTicks: readonly TickItem[]) {
+    const { kind, rangeWithReverse, tooltipTicks } = this.tooltipAxis;
+    return combineActiveCartesianProps(
+      pointer,
+      this.layout,
+      kind,
+      rangeWithReverse,
+      tooltipTicks,
+      orderedTicks,
+      this.offset,
+    );
+  }
+  cursorPoints(place: Coordinate): ReturnType<typeof getCursorPoints> {
+    return getCartesianCursorPoints(this.layout, place, this.offset);
   }
   get width() {
     return this.props.width;

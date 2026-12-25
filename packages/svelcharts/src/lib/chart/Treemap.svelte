@@ -43,7 +43,7 @@
 </script>
 
 <script lang="ts">
-  import get from 'es-toolkit/compat/get';
+  import { get } from '../core/util/get.js';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
   import { toStyleString } from '../core/util/style.js';
   import { findTheme } from '../theme/context.js';

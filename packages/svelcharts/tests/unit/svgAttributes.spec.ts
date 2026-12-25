@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { toStyleString } from '../../src/lib/core/util/style.js';
 import { toSvgAttributes } from '../../src/lib/core/util/svgAttributes.js';
-import { svgPropertiesNoEvents } from '../../src/lib/core/util/svgPropertiesNoEvents.js';
+import { attributeOf } from '../../src/lib/core/util/svgNames.js';
+import { SVGElementPropKeys, svgPropertiesNoEvents } from '../../src/lib/core/util/svgPropertiesNoEvents.js';
 
 // That every name is spelled as React spells it is checked against React itself, in packages/parity.
 
@@ -32,6 +33,11 @@ describe('toSvgAttributes', () => {
 });
 
 describe('svgPropertiesNoEvents', () => {
+  it('knows every name of Recharts and no other', () => {
+    const others = SVGElementPropKeys.filter((key) => !key.startsWith('aria-'));
+    expect([...attributeOf.keys()].sort()).toEqual([...others].sort());
+  });
+
   it('keeps the names and removes handlers', () => {
     expect(svgPropertiesNoEvents({ strokeWidth: 1, onclick: () => {}, dataKey: 'a' })).toEqual({ strokeWidth: 1 });
   });

@@ -51,7 +51,7 @@
   import { cssStylesToSvgStyles } from '../core/theme/cssStylesToSvgStyles.js';
   import { isNumber } from '../core/util/DataUtils.js';
   import { isWellBehavedNumber } from '../core/util/isWellBehavedNumber.js';
-  import { reduceCSSCalc } from '../core/util/ReduceCSSCalc.js';
+  import { addLengths } from '../core/component/textOffset.js';
   import { toStyleString, type StyleObject } from '../core/util/style.js';
   import { toSvgAttributes } from '../core/util/svgAttributes.js';
   import { findChart } from '../state/ChartState.svelte.js';
@@ -108,11 +108,9 @@
   });
 
   const startDy = $derived.by(() => {
-    if (verticalAnchor === 'start') return reduceCSSCalc(`calc(${capHeight})`);
-    if (verticalAnchor === 'middle') {
-      return reduceCSSCalc(`calc(${(lines.length - 1) / 2} * -${lineHeight} + (${capHeight} / 2))`);
-    }
-    return reduceCSSCalc(`calc(${lines.length - 1} * -${lineHeight})`);
+    if (verticalAnchor === 'start') return addLengths([1, capHeight]);
+    if (verticalAnchor === 'middle') return addLengths([(1 - lines.length) / 2, lineHeight], [0.5, capHeight]);
+    return addLengths([1 - lines.length, lineHeight]);
   });
 
   const transform = $derived.by(() => {

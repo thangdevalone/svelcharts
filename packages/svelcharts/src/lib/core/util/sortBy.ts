@@ -1,4 +1,4 @@
-import get from 'es-toolkit/compat/get';
+import { get } from './get.js';
 
 type Criterion<T> = ((item: T) => unknown) | PropertyKey;
 

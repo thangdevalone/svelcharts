@@ -1344,7 +1344,8 @@
     "reason": "React or Redux plumbing without a counterpart"
   },
   "test/util/ReduceCssCalcPrototype.spec.ts": {
-    "status": "ported"
+    "status": "rewritten",
+    "where": "packages/svelcharts/tests/unit/textOffset.spec.ts"
   },
   "test/util/ShallowEqual.spec.ts": {
     "status": "planned",

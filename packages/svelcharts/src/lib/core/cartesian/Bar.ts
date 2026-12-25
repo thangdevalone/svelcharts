@@ -1,7 +1,7 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/Bar.tsx (the parts that need no React)
 
 import type { Series } from 'd3-shape';
-import omit from 'es-toolkit/compat/omit';
+import { omit } from '../util/get.js';
 import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import { withEntryFillColor } from '../fill/fillDefinitions.js';
 import type { ReactElement } from '../platform.js';
@@ -211,7 +211,7 @@ export function computeBarRectangles({
        * `id` from a data entry is never spread on rendered elements to avoid duplicate DOM ids.
        * The raw entry, id included, stays available through `payload`.
        */
-      const entryWithoutId = entry != null && typeof entry === 'object' ? omit(entry, ['id']) : entry;
+      const entryWithoutId = entry != null && typeof entry === 'object' ? omit(entry, 'id') : entry;
       const barRectangleItem: BarRectangleItem = {
         // @ts-expect-error spread of unknown type
         ...entryWithoutId,

@@ -1,7 +1,5 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/chart/Sankey.tsx (the parts that need no React)
 
-import maxBy from 'es-toolkit/compat/maxBy';
-import sumBy from 'es-toolkit/compat/sumBy';
 import type { SVGProps } from '../platform.js';
 import type { ColorStyles2D } from '../theme/themeFill.js';
 import type { SVGPropsNoEvents } from '../util/svgPropertiesNoEvents.js';
@@ -171,7 +169,7 @@ const getNodesTree = (
       updateDepthOfTargets(tree, node);
     }
   }
-  const maxDepth = maxBy(tree, (entry: SankeyNode) => entry.depth)?.depth ?? 0;
+  const maxDepth = tree.reduce((depth, entry: SankeyNode) => Math.max(depth, entry.depth), 0);
 
   if (maxDepth >= 1) {
     const childWidth = (width - nodeWidth) / maxDepth;
@@ -229,7 +227,7 @@ const updateYOfTree = (
 ): Array<LinkDataItemDy> => {
   let yRatio: number = minOf(
     depthTree.map((nodes) => {
-      const value = sumBy(nodes, getValue);
+      const value = nodes.reduce((sum, node) => sum + getValue(node), 0);
       return value === 0 ? Infinity : (height - (nodes.length - 1) * nodePadding) / value;
     }),
   );

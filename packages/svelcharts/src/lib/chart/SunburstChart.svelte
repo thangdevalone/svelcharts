@@ -46,7 +46,7 @@
 </script>
 
 <script lang="ts">
-  import get from 'es-toolkit/compat/get';
+  import { get } from '../core/util/get.js';
   import PolarLabelText from '../component/PolarLabelText.svelte';
   import type { ChartOptions } from '../state/ChartState.svelte.js';
   import ChartRoot from './ChartRoot.svelte';

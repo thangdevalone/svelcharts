@@ -1,7 +1,7 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/polar/RadialBar.tsx (the parts that need no React)
 
 import type { Series } from 'd3-shape';
-import omit from 'es-toolkit/compat/omit';
+import { omit } from '../util/get.js';
 import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import type { TooltipTriggerInfo } from '../context/tooltipContext.js';
 import { withEntryFillColor } from '../fill/fillDefinitions.js';
@@ -87,7 +87,7 @@ export function computeRadialBarDataItems({
      * `id` from a data entry is never spread on rendered elements to avoid duplicate DOM ids.
      * The raw entry, id included, stays available through `payload`.
      */
-    const entryWithoutId = entry != null && typeof entry === 'object' ? omit(entry, ['id']) : entry;
+    const entryWithoutId = entry != null && typeof entry === 'object' ? omit(entry, 'id') : entry;
     let value,
       innerRadius: number | null | undefined,
       outerRadius: number | undefined,

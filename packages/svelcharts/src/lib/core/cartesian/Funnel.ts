@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/cartesian/Funnel.tsx (the parts that need no React)
 
-import omit from 'es-toolkit/compat/omit';
+import { omit } from '../util/get.js';
 import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import type { Props as TrapezoidProps } from '../shape/Trapezoid.js';
 import type { GraphicalItemId } from '../state/graphicalItemsSlice.js';
@@ -182,7 +182,7 @@ export function computeFunnelTrapezoids({
         val,
         tooltipPayload,
         tooltipPosition,
-        ...(entry != null && typeof entry === 'object' ? omit(entry, ['width']) : {}),
+        ...(entry != null && typeof entry === 'object' ? omit(entry, 'width') : {}),
         payload: entry,
         parentViewBox,
         labelViewBox: trapezoidViewBox,

@@ -1,16 +1,8 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/fill/RechartsFill.ts (the parts that need no React)
 
-import {
-  type SymbolType as D3SymbolType,
-  symbolCircle,
-  symbolCross,
-  symbolDiamond,
-  symbolSquare,
-  symbolStar,
-  symbolTriangle,
-  symbolWye,
-} from 'd3-shape';
+import type { SymbolType as D3SymbolType } from 'd3-shape';
 import type { ComponentType } from '../platform.js';
+import { symbols } from '../shape/path.js';
 import { getSymbolPath } from './symbolPath.js';
 
 /**
@@ -204,7 +196,7 @@ function symbolPattern(symbolType: D3SymbolType): RechartsPattern {
   };
 }
 
-const circle = symbolPattern(symbolCircle);
+const circle = symbolPattern(symbols.circle!);
 
 /**
  * Built-in patterns. Each of them is a plain {@link RechartsPattern} value.
@@ -225,12 +217,12 @@ export const patterns = {
   dots: circle,
   zigzag: { width: 8, height: 8, path: 'M0 5L2 3L4 5L6 3L8 5', strokeWidth: 1.5 },
   circle,
-  cross: symbolPattern(symbolCross),
-  diamond: symbolPattern(symbolDiamond),
-  square: symbolPattern(symbolSquare),
-  star: symbolPattern(symbolStar),
-  triangle: symbolPattern(symbolTriangle),
-  wye: symbolPattern(symbolWye),
+  cross: symbolPattern(symbols.cross!),
+  diamond: symbolPattern(symbols.diamond!),
+  square: symbolPattern(symbols.square!),
+  star: symbolPattern(symbols.star!),
+  triangle: symbolPattern(symbols.triangle!),
+  wye: symbolPattern(symbols.wye!),
 } as const satisfies Record<string, RechartsPattern>;
 
 /**

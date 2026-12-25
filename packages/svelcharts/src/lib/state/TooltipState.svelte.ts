@@ -3,11 +3,9 @@ import type { AxisId } from '../core/state/cartesianAxisSlice.js';
 import { arrayTooltipSearcher } from '../core/state/optionsSlice.js';
 import { combineActiveLabel } from '../core/state/selectors/combiners/combineActiveLabel.js';
 import { combineActiveTooltipIndex } from '../core/state/selectors/combiners/combineActiveTooltipIndex.js';
-import { combineCoordinateForDefaultIndex } from '../core/state/selectors/combiners/combineCoordinateForDefaultIndex.js';
 import { combineTooltipInteractionState } from '../core/state/selectors/combiners/combineTooltipInteractionState.js';
 import { combineTooltipPayload } from '../core/state/selectors/combiners/combineTooltipPayload.js';
 import { combineTooltipPayloadConfigurations } from '../core/state/selectors/combiners/combineTooltipPayloadConfigurations.js';
-import { combineActiveProps } from '../core/state/selectors/selectors.js';
 import { combineTooltipEventType } from '../core/state/selectors/selectTooltipEventType.js';
 import {
   initialState,
@@ -184,34 +182,14 @@ export class TooltipState {
   );
 
   coordinateOf(index: TooltipIndex | undefined): Coordinate | undefined {
-    const { width, height, layout, offset, tooltipAxis } = this.#chart;
-    return combineCoordinateForDefaultIndex(
-      width,
-      height,
-      layout,
-      offset,
-      tooltipAxis.tooltipTicks,
-      index,
-      this.#activeConfigurations,
-      this.#chart.polarViewBox,
-    ) as Coordinate | undefined;
+    return this.#chart.placeOf(index, this.#activeConfigurations) as Coordinate | undefined;
   }
 
   #orderedTicks = $derived.by(() => sortBy(this.#chart.tooltipAxis.tooltipTicks, (tick) => tick.coordinate));
 
   /** The data point next to a position in the chart. `undefined` outside of the plot area. */
   locate(pointer: RelativePointer) {
-    const { layout, tooltipAxis, offset } = this.#chart;
-    return combineActiveProps(
-      pointer,
-      layout,
-      this.#chart.polarViewBox,
-      tooltipAxis.kind,
-      tooltipAxis.rangeWithReverse,
-      tooltipAxis.tooltipTicks,
-      this.#orderedTicks,
-      offset,
-    );
+    return this.#chart.pointNextTo(pointer, this.#orderedTicks);
   }
 
   hover(pointer: RelativePointer) {

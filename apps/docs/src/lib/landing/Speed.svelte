@@ -1,6 +1,7 @@
 <!-- svelcharts and Recharts draw the same chart, slowly enough to watch, and all other measurements below. -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { github } from '#lib/links.js';
   import type { Bench } from '#lib/bench.server.js';
 
   let { bench }: { bench: Bench } = $props();
@@ -8,14 +9,27 @@
   /** Nobody can see 28 milliseconds. */
   const slower = 10;
   const { ours, theirs, times } = $derived(bench.race);
+  /** Recharts is what people come from. The others are what they can choose from in Svelte. */
+  let isSvelte = $state(false);
+  const slowest = $derived(isSvelte ? bench.rivals.at(-1)!.visible : theirs);
   /** Milliseconds since the start. At the end from the beginning, for readers without JavaScript or motion. */
   let time = $state(Infinity);
   let frame = 0;
 
-  const lanes = $derived([
-    { name: 'svelcharts', isOurs: true, isDone: time >= ours, passed: Math.min(time, ours) },
-    { name: 'Recharts', isOurs: false, isDone: time >= theirs, passed: Math.min(time, theirs) },
-  ]);
+  const lanes = $derived(
+    (isSvelte
+      ? bench.rivals.map(({ name, visible }) => ({ name, total: visible }))
+      : [
+          { name: 'svelcharts', total: ours },
+          { name: 'Recharts', total: theirs },
+        ]
+    ).map(({ name, total }) => ({
+      name,
+      isOurs: name === 'svelcharts',
+      isDone: time >= total,
+      passed: Math.min(time, total),
+    })),
+  );
 
   function start() {
     cancelAnimationFrame(frame);
@@ -24,15 +38,22 @@
     const step = (now: number) => {
       begin ??= now;
       time = (now - begin) / slower;
-      if (time < theirs) frame = requestAnimationFrame(step);
+      if (time < slowest) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
   }
 
   onMount(() => () => cancelAnimationFrame(frame));
 
+  const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function choose(next: boolean) {
+    if (next === isSvelte) return;
+    isSvelte = next;
+    if (!isStill()) start();
+  }
+
   function startInView(element: HTMLElement) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isStill()) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry!.isIntersecting) return;
@@ -46,13 +67,25 @@
   }
 </script>
 
+<div class="choice" role="group" aria-label="Compare with">
+  <button type="button" aria-pressed={!isSvelte} onclick={() => choose(false)}>Recharts</button>
+  <button type="button" aria-pressed={isSvelte} onclick={() => choose(true)}>Svelte libraries</button>
+</div>
+
 <div class="race" {@attach startInView}>
-  <p class="times"><strong>{times}<span>×</span></strong> faster with 10,000 points</p>
-  <div class="lanes">
+  {#if isSvelte}
+    <p class="times">
+      <strong>{bench.rivals.find(({ name }) => name === 'svelcharts')!.visible}<span>ms</span></strong>
+      until 10,000 points can be seen
+    </p>
+  {:else}
+    <p class="times"><strong>{times}<span>×</span></strong> faster with 10,000 points</p>
+  {/if}
+  <div class={['lanes', { many: isSvelte }]}>
     {#each lanes as { name, isOurs, isDone, passed } (name)}
       <div class={['lane', { ours: isOurs, done: isDone }]}>
         <span class="name">{name}</span>
-        <span class="track"><i style:width="{(passed / theirs) * 100}%"></i></span>
+        <span class="track"><i style:width="{(passed / slowest) * 100}%"></i></span>
         <span class="ms">{Math.round(passed)} ms</span>
       </div>
     {/each}
@@ -63,37 +96,187 @@
   </div>
 </div>
 
-<div class="tests">
-  {#each [bench.groups.slice(0, 1), bench.groups.slice(1)] as groups, i (i)}
-    <table>
-      <thead>
-        <tr>
-          <th scope="col"><span class="hidden">Test</span></th>
-          <th scope="col" class="bar"><span class="hidden">Share of what Recharts needs</span></th>
-          <th scope="col">svelcharts</th>
-          <th scope="col">Recharts</th>
-          <th scope="col"><span class="hidden">Difference</span></th>
+{#if isSvelte}
+  <table class="numbers">
+    <thead>
+      <tr>
+        <th scope="col"><span class="hidden">Library</span></th>
+        <th scope="col">Visible <small>Tachometer</small></th>
+        <th scope="col">Busy <small>Playwright</small></th>
+        <th scope="col">Download <small>size-limit</small></th>
+        <th scope="col">Score <small>Lighthouse</small></th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each bench.rivals as { name, cells } (name)}
+        <tr class={{ own: name === 'svelcharts' }}>
+          <th scope="row">{name}</th>
+          {#each cells as { text, isBest }, i (i)}<td class={{ best: isBest }}>{text}</td>{/each}
         </tr>
-      </thead>
-      {#each groups as { title, note, tests } (title)}
-        <tbody>
-          <tr class="group"><th colspan="5" scope="rowgroup">{title} <span>{note}</span></th></tr>
-          {#each tests as test (test.name)}
-            <tr>
-              <th scope="row">{test.name}</th>
-              <td class="bar"><i style:width="{Math.min(test.share, 1) * 100}%"></i></td>
-              <td class="value">{test.ours}</td>
-              <td class="value theirs">{test.theirs}</td>
-              <td class="factor">{test.times > 1 ? `${test.times}×` : 'same'}</td>
-            </tr>
-          {/each}
-        </tbody>
       {/each}
-    </table>
-  {/each}
-</div>
+    </tbody>
+  </table>
+  <p class="about">A line chart with 10,000 points, axes, grid and tooltip. The best of each column is orange.</p>
+{:else}
+  <table class="numbers">
+    <thead>
+      <tr>
+        <th scope="col"><span class="hidden">Test</span></th>
+        <th scope="col">svelcharts</th>
+        <th scope="col">Recharts</th>
+        <th scope="col">Better</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each bench.tests as { name, ours, theirs, times } (name)}
+        <tr>
+          <th scope="row">{name}</th>
+          <td class="strong">{ours}</td>
+          <td>{theirs}</td>
+          <td class="best">{times > 1 ? `${times}×` : 'same'}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+  <p class="about">
+    Seven of the {bench.count + 2} numbers. <a href="/docs/performance/#compared-with-recharts">See all of them</a>
+  </p>
+{/if}
+
+<h3 class="hidden">How this was measured</h3>
+<dl>
+  {#if isSvelte}
+    <div>
+      <dt>Tools</dt>
+      <dd>Tachometer and Lighthouse by Google, Playwright by Microsoft, and size-limit, in Chrome 159 on a desktop</dd>
+    </div>
+    <div>
+      <dt>What they measure</dt>
+      <dd>Time until the line is seen, time of the main thread, size with gzip, and a page on a slow phone</dd>
+    </div>
+    <div>
+      <dt>Fair for everyone</dt>
+      <dd>The same chart as each library teaches it, in its newest version, with Svelte 5 and without animation</dd>
+    </div>
+    <div>
+      <dt>Try it yourself</dt>
+      <dd>
+        <a href="/docs/performance/#compared-with-other-libraries-for-svelte">All measurements</a> and the
+        <a href="{github}/tree/main/benchmarks">code</a>
+      </dd>
+    </div>
+  {:else}
+    <div>
+      <dt>Tool</dt>
+      <dd>
+        Our own <a href="{github}/tree/main/packages/parity/bench">open benchmark</a>, run by Playwright in Chrome 159
+        on a desktop
+      </dd>
+    </div>
+    <div>
+      <dt>Time</dt>
+      <dd>How long the main thread is busy, from the Chrome DevTools Protocol. The median of 3 to 9 runs</dd>
+    </div>
+    <div>
+      <dt>Versions</dt>
+      <dd>Recharts 3.11.3 with React 19, svelcharts with Svelte 5. Production builds by Vite</dd>
+    </div>
+    <div>
+      <dt>Try it yourself</dt>
+      <dd><a href="/docs/performance/#compared-with-recharts">All measurements, and how to run them</a></dd>
+    </div>
+  {/if}
+</dl>
 
 <style>
+  .choice {
+    display: inline-flex;
+    margin-bottom: 2.25rem;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .choice button {
+    padding: 0.35rem 0.9rem;
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .choice button[aria-pressed='true'] {
+    color: var(--page);
+    background: var(--ink);
+  }
+  .many {
+    gap: 0.45rem;
+  }
+  .many .lane {
+    grid-template-columns: 8.5rem minmax(0, 1fr) 5rem;
+  }
+  .many .track {
+    height: 1.5rem;
+    border-radius: 6px;
+  }
+  .many .track i {
+    border-radius: 6px;
+  }
+  .many .ms {
+    font-size: 1.05rem;
+  }
+  .many .note {
+    margin-left: 9.5rem;
+  }
+  .numbers th:not(:first-child),
+  .numbers td {
+    width: 17%;
+    padding-left: 0.75rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .numbers thead th {
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 650;
+  }
+  small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+  .own th,
+  .own td,
+  .numbers .strong {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .numbers .best {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .about {
+    max-width: 46rem;
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+    margin: 2.75rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  dt {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  dd {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+  }
   .race {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -155,8 +338,7 @@
   .track i {
     border-radius: 10px;
   }
-  .ours i,
-  .bar i {
+  .ours i {
     background: var(--chart-1);
   }
   .ms {
@@ -186,11 +368,6 @@
     cursor: pointer;
   }
 
-  .tests {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 3.5rem;
-  }
   table {
     display: table;
     width: 100%;
@@ -207,6 +384,7 @@
     border-bottom: 1px solid var(--line);
     background: none;
     color: var(--text);
+    font-size: inherit;
     font-weight: 400;
     text-align: left;
     vertical-align: middle;
@@ -217,56 +395,6 @@
     color: var(--muted);
     font-size: 0.8rem;
   }
-  thead th:nth-child(n + 3),
-  .value,
-  .factor {
-    padding-left: 1rem;
-    text-align: right;
-    white-space: nowrap;
-  }
-  .group th {
-    padding-top: 1.1rem;
-    color: var(--ink);
-    font-weight: 650;
-  }
-  tbody:nth-of-type(1) .group th {
-    padding-top: 0.25rem;
-  }
-  .group span {
-    margin-left: 0.35rem;
-    color: var(--muted);
-    font-size: 0.85rem;
-    font-weight: 400;
-  }
-  .bar {
-    width: 24%;
-    padding-left: 1rem;
-  }
-  td.bar i {
-    height: 0.6rem;
-    border-radius: 3px;
-  }
-  /* The whole width is what Recharts needs. */
-  td.bar {
-    background: linear-gradient(
-        color-mix(in oklab, var(--chart-1) 24%, var(--page)),
-        color-mix(in oklab, var(--chart-1) 24%, var(--page))
-      )
-      right center / calc(100% - 1rem) 0.6rem no-repeat;
-  }
-  .value {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .theirs {
-    color: var(--muted);
-    font-weight: 400;
-  }
-  .factor {
-    min-width: 3rem;
-    color: var(--ink);
-    font-weight: 650;
-  }
   .hidden {
     position: absolute;
     width: 1px;
@@ -274,11 +402,12 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  @media (max-width: 1000px) {
-    .tests {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.5rem;
+  @media (max-width: 900px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+  @media (max-width: 1000px) {
     .race {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -293,22 +422,28 @@
       grid-column: 1 / -1;
       height: 2.5rem;
     }
-    .note {
+    .note,
+    .many .note {
       margin: 0;
+    }
+    .many .lane {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.1rem 1rem;
+      font-size: 0.92rem;
+    }
+    .many .track {
+      height: 0.9rem;
+    }
+    .numbers th:not(:first-child),
+    .numbers td {
+      width: auto;
+      padding-left: 0.4rem;
+    }
+    .numbers small {
+      font-size: 0.68rem;
     }
     table {
       font-size: 0.88rem;
-    }
-    .bar {
-      display: none;
-    }
-    thead th:nth-child(n + 3),
-    .value,
-    .factor {
-      padding-left: 0.6rem;
-    }
-    .factor {
-      min-width: 2.5rem;
     }
   }
 </style>

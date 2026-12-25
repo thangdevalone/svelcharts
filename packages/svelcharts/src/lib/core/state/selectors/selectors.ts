@@ -21,7 +21,7 @@ import type {
 import type { ActiveTooltipProps } from '../tooltipSlice.js';
 import type { AxisRange } from './axisSelectors.js';
 
-const combineActiveCartesianProps = (
+export const combineActiveCartesianProps = (
   chartEvent: RelativePointer | undefined,
   layout: CartesianLayout,
   tooltipAxisType: AxisType | undefined,
@@ -82,6 +82,7 @@ const combineActivePolarProps = (
   return { activeIndex: String(activeIndex), activeCoordinate };
 };
 
+/** For round charts and others. Only round charts load it. */
 export const combineActiveProps = (
   chartEvent: RelativePointer | undefined,
   layout: CartesianLayout | PolarLayout | undefined,

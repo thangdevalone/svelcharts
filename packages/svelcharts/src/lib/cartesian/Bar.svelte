@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import { enableStacks } from '../state/stacks.js';
   import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelListProp } from '../component/LabelList.svelte';
@@ -74,6 +75,8 @@
     zIndex?: number;
     children?: Snippet;
   }
+
+  enableStacks();
 </script>
 
 <script lang="ts">

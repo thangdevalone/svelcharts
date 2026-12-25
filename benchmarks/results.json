@@ -1,0 +1,110 @@
+{
+  "versions": {
+    "svelte": "5.63.0",
+    "svelcharts": "0.9.0",
+    "tanstack": "1.6.1",
+    "unovis": "1.9.0",
+    "chartjs": "4.6.4",
+    "svelteplot": "0.14.2",
+    "layerchart": "2.17.1",
+    "playwright": "1.66.1",
+    "size-limit": "14.3.0",
+    "lighthouse": "13.9.1",
+    "tachometer": "0.7.2"
+  },
+  "size-limit": {
+    "svelcharts": 50,
+    "tanstack": 36,
+    "unovis": 51.5,
+    "chartjs": 56.9,
+    "svelteplot": 77.1,
+    "layerchart": 168
+  },
+  "chrome": "159",
+  "playwright": {
+    "draw 1,000": {
+      "svelcharts": 28.6,
+      "tanstack": 18.2,
+      "unovis": 24.6,
+      "chartjs": 28.1,
+      "svelteplot": 58.6,
+      "layerchart": 38.7
+    },
+    "draw 10,000": {
+      "svelcharts": 37.4,
+      "tanstack": 41.1,
+      "unovis": 30.7,
+      "chartjs": 61.6,
+      "svelteplot": 192.3,
+      "layerchart": 46.3
+    },
+    "update 1,000": {
+      "svelcharts": 9.3,
+      "tanstack": 9.7,
+      "unovis": 10.6,
+      "chartjs": 9.7,
+      "svelteplot": 18.9,
+      "layerchart": 12.7
+    },
+    "pointer 10,000": {
+      "svelcharts": 3.8,
+      "tanstack": 5.9,
+      "unovis": 4.3,
+      "chartjs": 1.8,
+      "svelteplot": 3.5,
+      "layerchart": 6.1
+    }
+  },
+  "lighthouse": {
+    "svelcharts": {
+      "score": 100,
+      "blocking time": 30
+    },
+    "tanstack": {
+      "score": 100,
+      "blocking time": 14
+    },
+    "unovis": {
+      "score": 100,
+      "blocking time": 0
+    },
+    "chartjs": {
+      "score": 100,
+      "blocking time": 61
+    },
+    "svelteplot": {
+      "score": 92,
+      "blocking time": 341
+    },
+    "layerchart": {
+      "score": 100,
+      "blocking time": 42
+    }
+  },
+  "tachometer": {
+    "svelcharts": {
+      "low": 34.3,
+      "high": 42
+    },
+    "tanstack": {
+      "low": 39.9,
+      "high": 47
+    },
+    "unovis": {
+      "low": 52.2,
+      "high": 57.4
+    },
+    "chartjs": {
+      "low": 60,
+      "high": 70.4
+    },
+    "svelteplot": {
+      "low": 187.7,
+      "high": 208.6
+    },
+    "layerchart": {
+      "low": 43.9,
+      "high": 51.8
+    }
+  }
+}

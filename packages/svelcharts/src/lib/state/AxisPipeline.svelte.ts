@@ -11,33 +11,26 @@ import type {
 import type { GraphicalItemSettings } from '../core/state/graphicalItemsSlice.js';
 import {
   combineAllAppliedValues,
-  combineAreasDomain,
   combineAxisDomain,
   combineAxisDomainWithNiceTicks,
   combineAxisTicks,
   combineCategoricalDomain,
   combineDisplayedData,
   combineDomainOfAllAppliedNumericalValuesIncludingErrorValues,
-  combineDomainOfStackGroups,
-  combineDotsDomain,
   combineDuplicateDomain,
   combineGraphicalItemsData,
   combineGraphicalItemsSettings,
   combineGraphicalItemTicks,
-  combineLinesDomain,
   combineNiceTicks,
   combineNumericalDomain,
   combineNumericTicksDomain,
-  combineStackGroups,
   combineStackOffsetTypeOfAxis,
   filterGraphicalNotStackedItems,
-  filterReferenceElements,
   getDomainDefinition,
   implicitXAxis,
   implicitYAxis,
   implicitZAxis,
   itemAxisPredicate,
-  mergeDomains,
 } from '../core/state/selectors/axisSelectors.js';
 import {
   combineCalculatedPadding,
@@ -49,7 +42,6 @@ import {
 } from '../core/state/selectors/combiners/cartesianLayout.js';
 import { combineAxisRangeWithReverse } from '../core/state/selectors/combiners/combineAxisRangeWithReverse.js';
 import { combineConfiguredScale } from '../core/state/selectors/combiners/combineConfiguredScale.js';
-import { combineDisplayedStackedData } from '../core/state/selectors/combiners/combineDisplayedStackedData.js';
 import { combineRealScaleType } from '../core/state/selectors/combiners/combineRealScaleType.js';
 import { combineTicksOfTooltipAxis } from '../core/state/selectors/tooltipSelectors.js';
 import { isStackedGraphicalItem } from '../core/state/types/StackedGraphicalItem.js';
@@ -59,6 +51,7 @@ import { createTextEstimator, getTextMeasurer, type TextMeasurer } from '../core
 import type { CartesianTickItem, TickItem } from '../core/util/types.js';
 import { rechartsScaleFactory } from '../core/util/scale/RechartsScale.js';
 import type { ChartState } from './ChartState.svelte.js';
+import { extras } from './extras.js';
 import { stable } from './reactivity.svelte.js';
 
 export type CartesianAxisKind = 'xAxis' | 'yAxis';
@@ -133,8 +126,8 @@ export class AxisPipeline {
   #stackedItems = $derived(this.items.filter(isStackedGraphicalItem));
 
   stackGroups = $derived.by(() =>
-    combineStackGroups(
-      combineDisplayedStackedData(
+    extras.stacks?.combineStackGroups(
+      extras.stacks.combineDisplayedStackedData(
         this.#stackedItems,
         this.#chart.chartData,
         this.#chart.tooltipAxis.settings as BaseCartesianAxis,
@@ -147,23 +140,7 @@ export class AxisPipeline {
 
   #referenceDomain = $derived.by(() => {
     const { references } = this.#chart;
-    if (references.length === 0) return undefined;
-    const own = filterReferenceElements(references, this.kind, this.id);
-    const { kind } = this;
-    return mergeDomains(
-      combineDotsDomain(
-        own.filter((settings) => settings.element === 'dot'),
-        kind,
-      ),
-      combineAreasDomain(
-        own.filter((settings) => settings.element === 'area'),
-        kind,
-      ),
-      combineLinesDomain(
-        own.filter((settings) => settings.element === 'line'),
-        kind,
-      ),
-    );
+    return references.length === 0 ? undefined : extras.domainOfReferences?.(references, this.kind, this.id);
   });
 
   #numericalDomain = $derived.by(
@@ -174,7 +151,7 @@ export class AxisPipeline {
         this.#domainFromUser,
         this.#stackedItems.length === 0
           ? undefined
-          : combineDomainOfStackGroups(
+          : extras.stacks?.combineDomainOfStackGroups(
               this.stackGroups,
               this.#chart.chartData,
               this.kind,

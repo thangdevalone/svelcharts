@@ -78,35 +78,15 @@
   </section>
 
   <section class="speed container">
-    <h2>Faster than Recharts, about half the size</h2>
+    <h2>Faster than Recharts, less than half the size</h2>
     <p class="lead">
-      The same charts in both libraries: svelcharts is faster in {data.bench.faster} of {data.bench.count} tests, and as fast
-      in the other. The components and props have the same names, so
+      The same charts in both libraries: svelcharts is faster in {data.bench.faster === data.bench.count
+        ? 'all'
+        : `${data.bench.faster} of`}
+      {data.bench.count} tests. The components and props have the same names, so
       <a href="/docs/migrate/">moving over takes few changes</a>.
     </p>
     <Speed bench={data.bench} />
-    <h3 class="hidden">How this was measured</h3>
-    <dl>
-      <div>
-        <dt>Tool</dt>
-        <dd>
-          Our own <a href="{github}/tree/main/packages/parity/bench">open benchmark</a>, run by Playwright in Chrome 159
-          on a desktop
-        </dd>
-      </div>
-      <div>
-        <dt>Time</dt>
-        <dd>How long the main thread is busy, from the Chrome DevTools Protocol. The median of 3 to 9 runs</dd>
-      </div>
-      <div>
-        <dt>Versions</dt>
-        <dd>Recharts 3.11.3 with React 19, svelcharts with Svelte 5. Production builds by Vite</dd>
-      </div>
-      <div>
-        <dt>Try it yourself</dt>
-        <dd><a href="/docs/performance/#compared-with-recharts">All measurements, and how to run them</a></dd>
-      </div>
-    </dl>
   </section>
 
   <section class="examples" aria-labelledby="examples">
@@ -267,22 +247,6 @@
   .versions + :global(.code) {
     margin-block: 0.5rem 0;
   }
-  dl {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.25rem 2.5rem;
-    margin: 2.75rem 0 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-  dt {
-    color: var(--ink);
-    font-weight: 650;
-  }
-  dd {
-    margin: 0.15rem 0 0;
-    color: var(--muted);
-  }
 
   /* The colours of the series are too light for text. The mark beside it tells which one it is. */
   .landing :global(:is(.recharts-legend-item-text, .recharts-tooltip-item)) {
@@ -290,9 +254,6 @@
   }
 
   @media (max-width: 900px) {
-    dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
     section {
       padding-top: 4.5rem;
     }

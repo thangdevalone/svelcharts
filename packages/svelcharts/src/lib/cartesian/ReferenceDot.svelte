@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import { enableReferences } from '../state/references.js';
   import type { Fill } from '../fill/fills.js';
   import type { Snippet } from 'svelte';
   import type { LabelProp } from '../component/Label.svelte';
@@ -19,6 +20,8 @@
     shape?: Snippet<[DotProps]>;
     children?: Snippet;
   }
+
+  enableReferences();
 </script>
 
 <script lang="ts">

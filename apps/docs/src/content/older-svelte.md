@@ -81,7 +81,7 @@ They have an entry of their own here too: `import { MapChart, MapDots } from 'sv
 - **Events are props.** Write `onclick={select}`, not `on:click={select}`.
 - **Only parts of the chart go inside of a chart.** Other elements, such as your own `<defs>`, are not drawn. For gradients and patterns, see [bars](/docs/bars/).
 - **No functions for your own parts.** `useXAxisScale` and the others need Svelte 5.
-- **More to download.** The charts bring the small runtime of Svelte 5 along: about 90 KB with gzip for a line chart with axes, tooltip and legend, instead of 62.
+- **More to download.** The charts bring the small runtime of Svelte 5 along: about 75 KB with gzip for a line chart with axes, tooltip and legend, instead of 54.
 
 ## When you move to Svelte 5
 

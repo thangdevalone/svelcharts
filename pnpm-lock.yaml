@@ -377,12 +377,6 @@ importers:
       '@types/d3-shape':
         specifier: ^3.2.0
         version: 3.2.0
-      d3-shape:
-        specifier: ^3.2.1
-        version: 3.2.1
-      es-toolkit:
-        specifier: ^1.54.0
-        version: 1.54.0
       esm-env:
         specifier: ^1.2.2
         version: 1.2.2
@@ -405,9 +399,15 @@ importers:
       d3-scale:
         specifier: ^4.0.3
         version: 4.0.3
+      d3-shape:
+        specifier: ^3.2.1
+        version: 3.2.1
       decimal.js-light:
         specifier: ^2.5.1
         version: 2.5.1
+      es-toolkit:
+        specifier: ^1.54.0
+        version: 1.54.0
       i18n-iso-countries:
         specifier: ^7.14.0
         version: 7.14.0

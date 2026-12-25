@@ -1,104 +1,11 @@
+import { attributeOf } from './svgNames.js';
 import { isDataAttribute, isSvgElementPropKey } from './svgPropertiesNoEvents.js';
-
-/**
- * Props whose DOM attribute is spelled differently. Everything else, `viewBox` or `gradientUnits` for example,
- * keeps its camelCase name in SVG, so converting mechanically would be wrong.
- */
-const kebabProps = [
-  'accentHeight',
-  'alignmentBaseline',
-  'arabicForm',
-  'baselineShift',
-  'capHeight',
-  'clipPath',
-  'clipRule',
-  'colorInterpolation',
-  'colorInterpolationFilters',
-  'colorProfile',
-  'colorRendering',
-  'dominantBaseline',
-  'enableBackground',
-  'fillOpacity',
-  'fillRule',
-  'floodColor',
-  'floodOpacity',
-  'fontFamily',
-  'fontSize',
-  'fontSizeAdjust',
-  'fontStretch',
-  'fontStyle',
-  'fontVariant',
-  'fontWeight',
-  'glyphName',
-  'glyphOrientationHorizontal',
-  'glyphOrientationVertical',
-  'horizAdvX',
-  'horizOriginX',
-  'imageRendering',
-  'letterSpacing',
-  'lightingColor',
-  'markerEnd',
-  'markerMid',
-  'markerStart',
-  'overlinePosition',
-  'overlineThickness',
-  'paintOrder',
-  'pointerEvents',
-  'renderingIntent',
-  'shapeRendering',
-  'stopColor',
-  'stopOpacity',
-  'strikethroughPosition',
-  'strikethroughThickness',
-  'strokeDasharray',
-  'strokeDashoffset',
-  'strokeLinecap',
-  'strokeLinejoin',
-  'strokeMiterlimit',
-  'strokeOpacity',
-  'strokeWidth',
-  'textAnchor',
-  'textDecoration',
-  'textRendering',
-  'underlinePosition',
-  'underlineThickness',
-  'unicodeBidi',
-  'unicodeRange',
-  'unitsPerEm',
-  'vAlphabetic',
-  'vHanging',
-  'vIdeographic',
-  'vMathematical',
-  'vectorEffect',
-  'vertAdvY',
-  'vertOriginX',
-  'vertOriginY',
-  'wordSpacing',
-  'writingMode',
-  'xHeight',
-];
-
-const attributeNames = new Map<string, string>([
-  ...kebabProps.map((prop): [string, string] => [prop, prop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)]),
-  ['tabIndex', 'tabindex'],
-  ['xlinkActuate', 'xlink:actuate'],
-  ['xlinkArcrole', 'xlink:arcrole'],
-  ['xlinkHref', 'xlink:href'],
-  ['xlinkRole', 'xlink:role'],
-  ['xlinkShow', 'xlink:show'],
-  ['xlinkTitle', 'xlink:title'],
-  ['xlinkType', 'xlink:type'],
-  ['xmlBase', 'xml:base'],
-  ['xmlLang', 'xml:lang'],
-  ['xmlSpace', 'xml:space'],
-  ['xmlnsXlink', 'xmlns:xlink'],
-]);
 
 /** Handled by the components themselves, or meaningful only to React. */
 const reservedProps = new Set(['className', 'style', 'key', 'ref']);
 
 export function toAttributeName(prop: string): string {
-  return attributeNames.get(prop) ?? prop;
+  return prop === 'tabIndex' ? 'tabindex' : (attributeOf.get(prop) ?? prop);
 }
 
 const isEventHandler = (key: string, value: unknown) => key.startsWith('on') && typeof value === 'function';
@@ -125,6 +32,7 @@ export function toSvgAttributes(props: object): Record<PropertyKey, unknown> {
   return result;
 }
 
-const kebabAttributes = new Set(attributeNames.values());
+/** `stroke-width`, and `tabindex`, which has no letter in between to tell it by. */
+const kebabAttributes = new Set([...attributeOf.values(), 'tabindex']);
 
 const isKebabAttribute = (key: string) => kebabAttributes.has(key);

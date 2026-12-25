@@ -1,6 +1,5 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/polar/Radar.tsx (the parts that need no React)
 
-import last from 'es-toolkit/compat/last';
 import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import type { AxisRange } from '../state/selectors/axisSelectors.js';
 import { getValueByDataKey } from '../util/ChartUtils.js';
@@ -70,7 +69,7 @@ export function computeRadarPoints({
     const name = getValueByDataKey(entry, angleAxis.dataKey, i);
     const value = getValueByDataKey(entry, dataKey);
     const angle: number = (angleAxis.scale.map(name) ?? 0) + angleBandSize;
-    const pointValue = Array.isArray(value) ? last(value) : value;
+    const pointValue = Array.isArray(value) ? value.at(-1) : value;
     // A missing value has no position: NaN coordinates make Polygon leave a gap there and Dot skip it.
     const radius: number = isNullish(pointValue) ? NaN : (radiusAxis.scale.map(pointValue) ?? 0);
 

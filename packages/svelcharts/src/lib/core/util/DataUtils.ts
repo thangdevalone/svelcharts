@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/util/DataUtils.ts
 
-import get from 'es-toolkit/compat/get';
+import { get } from './get.js';
 import { round } from './round.js';
 import type { NonEmptyArray, Percent } from './types.js';
 

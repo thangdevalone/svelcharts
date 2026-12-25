@@ -1,6 +1,9 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/util/svgPropertiesNoEvents.ts
 // The `isValidElement` branch is gone: Svelte has no elements to read props from.
 
+import { attributeOf } from './svgNames.js';
+
+/** For types and tests. While a chart runs, `svgNames.ts` knows them. */
 export const SVGElementPropKeys = [
   'aria-activedescendant',
   'aria-atomic',
@@ -314,13 +317,8 @@ export const SVGElementPropKeys = [
 
 export type SVGElementPropKeysType = (typeof SVGElementPropKeys)[number];
 
-const SVGElementPropKeySet = new Set<string>(SVGElementPropKeys);
-
 export function isSvgElementPropKey(key: PropertyKey): boolean {
-  if (typeof key !== 'string') {
-    return false;
-  }
-  return SVGElementPropKeySet.has(key);
+  return typeof key === 'string' && (attributeOf.has(key) || key.startsWith('aria-'));
 }
 
 export type DataAttributeKeyType = `data-${string}`;

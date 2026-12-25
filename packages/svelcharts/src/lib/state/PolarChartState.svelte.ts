@@ -1,7 +1,11 @@
 import type { AxisId } from '../core/state/cartesianAxisSlice.js';
+import { combineCoordinateForDefaultIndex } from '../core/state/selectors/combiners/combineCoordinateForDefaultIndex.js';
+import { combineActiveProps } from '../core/state/selectors/selectors.js';
+import type { TooltipIndex, TooltipPayloadConfiguration } from '../core/state/tooltipSlice.js';
+import { getCursorPoints } from '../core/util/cursor/getCursorPoints.js';
 import { combinePolarViewBox, type PolarChartOptions } from '../core/state/selectors/polarAxisSelectors.js';
 import { getBandSizeOfAxis } from '../core/util/ChartUtils.js';
-import type { PolarLayout, PolarViewBoxRequired } from '../core/util/types.js';
+import type { Coordinate, PolarLayout, PolarViewBoxRequired, RelativePointer, TickItem } from '../core/util/types.js';
 import type { AxisPipeline } from './AxisPipeline.svelte.js';
 import {
   ChartState,
@@ -49,6 +53,28 @@ export class PolarChartState extends ChartState {
   /** Center, radii and angles of the chart. */
   override get polarViewBox() {
     return this.#viewBox;
+  }
+
+  override placeOf(index: TooltipIndex | undefined, series: readonly TooltipPayloadConfiguration[]) {
+    const { width, height, polarLayout, offset, tooltipAxis, polarViewBox } = this;
+    const ticks = tooltipAxis.tooltipTicks;
+    return combineCoordinateForDefaultIndex(width, height, polarLayout, offset, ticks, index, series, polarViewBox);
+  }
+  override pointNextTo(pointer: RelativePointer, orderedTicks: readonly TickItem[]) {
+    const { kind, rangeWithReverse, tooltipTicks } = this.tooltipAxis;
+    return combineActiveProps(
+      pointer,
+      this.polarLayout,
+      this.polarViewBox,
+      kind,
+      rangeWithReverse,
+      tooltipTicks,
+      orderedTicks,
+      this.offset,
+    );
+  }
+  override cursorPoints(place: Coordinate) {
+    return getCursorPoints(this.polarLayout, place, this.offset);
   }
 
   polarAxis(kind: PolarAxisKind, id: AxisId): PolarAxisPipeline {

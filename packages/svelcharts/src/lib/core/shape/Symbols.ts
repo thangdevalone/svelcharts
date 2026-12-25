@@ -1,44 +1,17 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/shape/Symbols.tsx (the parts that need no React)
 
-import {
-  type SymbolType as D3SymbolType,
-  symbolCircle,
-  symbolCross,
-  symbolDiamond,
-  symbolSquare,
-  symbolStar,
-  symbolTriangle,
-  symbolWye,
-} from 'd3-shape';
-import { upperFirst } from '../util/DataUtils.js';
+import type { SymbolType as D3SymbolType } from 'd3-shape';
 import type { SymbolType } from '../util/types.js';
+import { symbols } from './path.js';
 
 /**
  * @public
  */
 export type SizeType = 'area' | 'diameter';
 
-interface SymbolFactory {
-  [type: string]: D3SymbolType;
-}
-
-const symbolFactories: SymbolFactory = {
-  symbolCircle,
-  symbolCross,
-  symbolDiamond,
-  symbolSquare,
-  symbolStar,
-  symbolTriangle,
-  symbolWye,
-};
-
 const RADIAN = Math.PI / 180;
 
-export const getSymbolFactory = (type: SymbolType) => {
-  const name = `symbol${upperFirst(type)}`;
-
-  return symbolFactories[name] || symbolCircle;
-};
+export const getSymbolFactory = (type: SymbolType): D3SymbolType => symbols[type] ?? symbols.circle!;
 
 export const calculateAreaSize = (size: number, sizeType: SizeType, type: SymbolType) => {
   if (sizeType === 'area') {
@@ -100,5 +73,5 @@ export function getSymbolHalfWidth(type: SymbolType, size: number, sizeType: Siz
 }
 
 export const registerSymbol = (key: string, factory: D3SymbolType) => {
-  symbolFactories[`symbol${upperFirst(key)}`] = factory;
+  symbols[key] = factory;
 };

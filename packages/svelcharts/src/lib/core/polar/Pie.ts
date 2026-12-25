@@ -1,6 +1,6 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/polar/Pie.tsx (the parts that need no React)
 
-import get from 'es-toolkit/compat/get';
+import { get } from '../util/get.js';
 import type { AnimationInterpolateFn } from '../animation/AnimatedItems.js';
 import { isDataAttribute, isSvgElementPropKey } from '../util/svgPropertiesNoEvents.js';
 import type { TooltipTriggerInfo } from '../context/tooltipContext.js';
@@ -267,7 +267,11 @@ export const defaultPieAnimateItems: AnimationInterpolateFn<PieSectorDataItem, P
        */
       const paddingAngle =
         index > 0
-          ? interpolate(get(item.prev, 'paddingAngle', 0), get(item.next, 'paddingAngle', 0), animationElapsedTime)
+          ? interpolate(
+              Number(get(item.prev, 'paddingAngle', 0)),
+              Number(get(item.next, 'paddingAngle', 0)),
+              animationElapsedTime,
+            )
           : 0;
       const angle = interpolate(
         item.prev.endAngle - item.prev.startAngle,

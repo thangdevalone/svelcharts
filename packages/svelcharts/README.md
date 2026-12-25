@@ -87,8 +87,8 @@ Svelte 3 or 4 import from [`svelcharts/legacy`](https://svelcharts.modern-ui.org
 - **Familiar.** Names, props and defaults are those of Recharts 3. More than 750 drawings are compared with Recharts on
   every change and agree to 0.01 pixels.
 - **Server rendering.** With SvelteKit the finished chart is in the HTML, and it does not flicker when the page starts.
-- **Fast.** 10,000 points appear in 28 ms, compared with 208 ms in Recharts, and the bundle of a typical line chart is
-  half as large. [How this was measured](https://svelcharts.modern-ui.org/docs/performance/)
+- **Fast.** 10,000 points appear in 26 ms, compared with 211 ms in Recharts, and the bundle of a typical line chart is
+  less than half as large. [How this was measured](https://svelcharts.modern-ui.org/docs/performance/)
 - **Accessible.** Arrow keys move from point to point, screen readers hear the values, reduced motion is respected.
 
 ## Status

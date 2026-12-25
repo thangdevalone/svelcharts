@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts" module>
+  import { enableReferences } from '../state/references.js';
   import type { Snippet } from 'svelte';
   import type { LabelProp } from '../component/Label.svelte';
   import type { ReferenceLineSegment } from '../core/cartesian/ReferenceLine.js';
@@ -31,6 +32,8 @@
     shape?: Snippet<[ReferenceLineShapeProps]>;
     children?: Snippet;
   }
+
+  enableReferences();
 </script>
 
 <script lang="ts">

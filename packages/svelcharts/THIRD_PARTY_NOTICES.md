@@ -62,9 +62,9 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## d3-scale and d3-array
+## d3-scale, d3-array, d3-shape and d3-path
 
-The scales that axes use by name are a shortened port of d3-scale 4.0.3 and of the tick calculation of d3-array 3.2.5.
+The scales that axes use by name are a shortened port of d3-scale 4.0.3 and of the tick calculation of d3-array 3.2.5. Curves, stacks and symbols are a shortened port of d3-shape 3.2.0 and d3-path 3.1.0.
 
 ```
 Copyright 2010-2026 Mike Bostock

@@ -18,7 +18,7 @@
 </script>
 
 <script lang="ts">
-  import { symbol } from 'd3-shape';
+  import { drawSymbol } from '../core/shape/path.js';
   import { calculateAreaSize, getSymbolFactory } from '../core/shape/Symbols.js';
   import { isNumber } from '../core/util/DataUtils.js';
   import { toStyleString } from '../core/util/style.js';
@@ -35,11 +35,7 @@
     ...others
   }: SymbolsProps = $props();
 
-  const d = $derived(
-    symbol()
-      .type(getSymbolFactory(type))
-      .size(calculateAreaSize(size, sizeType, type))() ?? undefined,
-  );
+  const d = $derived(drawSymbol(getSymbolFactory(type), calculateAreaSize(size, sizeType, type)) || undefined);
 </script>
 
 {#if isNumber(cx) && isNumber(cy) && isNumber(size)}

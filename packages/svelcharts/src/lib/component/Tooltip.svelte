@@ -87,7 +87,6 @@
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion';
   import { hasSize, resolveTransitionProperty } from '../core/component/TooltipBoundingBox.js';
-  import { getCursorPoints } from '../core/util/cursor/getCursorPoints.js';
   import { getCursorRectangle } from '../core/util/cursor/getCursorRectangle.js';
   import { getBandSizeOfAxis } from '../core/util/ChartUtils.js';
   import { getUniqPayload } from '../core/util/payload/getUniqPayload.js';
@@ -274,7 +273,7 @@
   });
   const cursorPoints = $derived.by((): readonly Coordinate[] => {
     if (!tooltip.coordinate) return [];
-    const points = getCursorPoints(chart.layout, tooltip.coordinate, chart.offset) ?? [];
+    const points = chart.cursorPoints(tooltip.coordinate) ?? [];
     return 'points' in points ? points.points : points;
   });
   const OwnCursor = chart.options.cursor;

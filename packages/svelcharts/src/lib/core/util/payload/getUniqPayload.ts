@@ -1,7 +1,5 @@
 // Ported from Recharts 3.11.3 (MIT), commit c4491f1: src/util/payload/getUniqPayload.ts
 
-import uniqBy from 'es-toolkit/compat/uniqBy';
-
 type UniqueFunc<T> = (entry: T) => unknown;
 
 /**
@@ -13,6 +11,15 @@ type UniqueFunc<T> = (entry: T) => unknown;
  * @public
  */
 export type UniqueOption<T> = boolean | UniqueFunc<T>;
+
+/** Keeps the first entry of each kind. */
+function uniqBy<T>(entries: ReadonlyArray<T>, by: UniqueFunc<T>): T[] {
+  const seen = new Set<unknown>();
+  return entries.filter((entry) => {
+    const key = by(entry);
+    return !seen.has(key) && seen.add(key);
+  });
+}
 
 export function getUniqPayload<T>(
   payload: ReadonlyArray<T>,
